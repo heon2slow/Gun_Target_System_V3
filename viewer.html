@@ -154,7 +154,7 @@ const ends=A=>{let a=1e9,z=-1e9;for(const g of G)if(!g.k.endsWith('_안테나'))
 const side=()=>CS[cut.ax]*cut.f; // 남기는 쪽. 슬라이더 0%는 그 반대쪽 끝
 const t2p=()=>{const[a,z]=cut.r,k=cut.t[cut.ax]/100;cut.p=side()<0?a+(z-a)*k:z-(z-a)*k};
 const fit=()=>{if(cut.ax<0)return;const[a,z]=ends(cut.ax);if(Math.abs(a-cut.r[0])+Math.abs(z-cut.r[1])<.01)return;cut.r=[a,z];cut.p=Math.min(z,Math.max(a,cut.p));cut.t[cut.ax]=100*(side()<0?cut.p-a:z-cut.p)/(z-a);cutui()}; // 덮개를 여닫아도 자르던 자리를 지킨다
-const cv3=()=>{const n=[0,0,0];if(cut.ax<0)return[0,0,0,1];const s=side();n[cut.ax]=s;return[...n,s*cut.p]};
+const cv3=()=>{const n=[0,0,0];if(cut.ax<0)return[0,0,0,1];const s=side();n[cut.ax]=s;return[...n,s*cut.p+(cut.t[cut.ax]?0:.5)]}; // 0%에서는 살짝 휜 면(리얼 렌더링)이 깎이지 않게 여유를 둔다
 const gone=g=>{if(cut.ax<0)return false;const c=cv3(),m=g.m;for(let q=0;q<8;q++){const p=[q&1?g.hi[0]:g.lo[0],q&2?g.hi[1]:g.lo[1],q&4?g.hi[2]:g.lo[2]];let d=-c[3];for(let i=0;i<3;i++)d+=c[i]*(m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i]-g.off[i]);if(d<0)return false}return true}; // 잘려서 안 보이는 부품
 function caps(L){if(cut.ax<0||!L.length)return;const A=cut.ax,B=(A+1)%3,C=(A+2)%3;gl.clear(gl.STENCIL_BUFFER_BIT);gl.enable(gl.STENCIL_TEST);
  L.forEach(g=>{if(g.f)return;const m=g.m,o=g.off,hl=lit(G.indexOf(g))?1:0;for(const b of g.s){const a=[1e9,1e9,1e9],z=[-1e9,-1e9,-1e9];for(let q=0;q<8;q++){const p=[b[q&1?6:3],b[q&2?7:4],b[q&4?8:5]];for(let i=0;i<3;i++){const w=m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i];a[i]=Math.min(a[i],w);z[i]=Math.max(z[i],w)}}
@@ -295,10 +295,10 @@ const PW=[[/^1-1_윗판/,"키보드 쪽 윗몸통입니다. 키, 스피커, 볼�
 [/^화면케이블_타이/,"화면 케이블을 윗판에 묶어 둡니다. 덮개를 여닫을 때 당기는 힘이 커넥터까지 가지 않게 합니다."],
 [/화면케이블/,"화면과 콘트롤 보드를 잇는 전선입니다. 그림 신호, 터치 신호, 전원이 지나갑니다."],
 [/^화면(_MSP4021)?$/,"입력한 숫자와 계산 결과를 보여 주는 화면입니다."]],OLD=['본체','바닥 덮개','키패드 쪽 몸체','화면 쪽 몸체','뒤판, 받침판','배터리 홀더','힌지 마개'], // OLD: 구조가 달랐던 초기 판의 부품. 설명을 붙이지 않는다
- what_=g=>BD||TG?(M.why||{})[g.k]||'':OLD.includes(g.name)?'':(PW.find(w=>w[0].test(g.k))||[0,''])[1]+(g.k=='5-1_덮개앞판'&&+VN.slice(1)>=66?' 앞쪽 손잡이는 몸통의 턱에 걸려 닫은 덮개를 잡아 줍니다.':'')+(/^1-2_바닥통/.test(g.k)&&+VN.slice(1)>=73?' 양옆 뒤쪽의 세로 홈은 안의 열을 내보내는 통풍구입니다.':'')+(+VN.slice(1)>=72?g.k=='키캡'?' 비치는 재질이라 아래 LED 빛이 올라옵니다.':/^2_베이스부/.test(g.k)?' 키마다 하나씩 붙은 LED가 키를 아래에서 비춥니다.':/^키패드케이블/.test(g.k)?' LED로 가는 신호와 5 V도 함께 지나갑니다.':'':'');
+ what_=g=>BD||TG?(M.why||{})[g.k]||'':OLD.includes(g.name)?'':(PW.find(w=>w[0].test(g.k))||[0,''])[1]+(g.k=='5-1_덮개앞판'&&+VN.slice(1)>=66?' 앞쪽 손잡이는 몸통의 턱에 걸려 닫은 덮개를 잡아 줍니다.':'')+(/^1-2_바닥통/.test(g.k)&&+VN.slice(1)>=73?' 양옆 뒤쪽의 세로 홈은 안의 열을 내보내는 통풍구입니다.':'')+(/^1-2_바닥통/.test(g.k)&&+VN.slice(1)>=77?' 왼쪽 옆면의 구멍으로 안 쓰는 안테나를 넣어 두며, 안쪽 고리와 오른쪽 벽의 컵이 양끝을 받칩니다.':'')+(+VN.slice(1)>=72?g.k=='키캡'?' 비치는 재질이라 아래 LED 빛이 올라옵니다.':/^2_베이스부/.test(g.k)?' 키마다 하나씩 붙은 LED가 키를 아래에서 비춥니다.':/^키패드케이블/.test(g.k)?' LED로 가는 신호와 5 V도 함께 지나갑니다.':'':'');
 // 모델명과 사양 [묶음, 모델, 사양]. 부품표가 바뀌면 같이 고친다. 부품이 달랐던 옛 판(PSV 앞)에는 보이지 않는다. 보드 부품은 M.spec
 const PSV=66,PS75=[[/^1-10_|^1-11_안테나뚜껑$/,"3D 프린터 출력 (업체 주문 예정)","투명 레진 8001, 오일 후처리"],
-[/^안테나뚜껑_부속/,"고무 링 14 x 1.5와 스펀지 원판","링 안지름 14, 굵기 1.5. 스펀지 지름 10, 두께 3 안팎"],
+[/^안테나뚜껑_부속/,"고무 링과 스펀지 원판",+VN.slice(1)>=77?"링 안지름 13, 굵기 1.5. 스펀지 지름 9, 두께 3 안팎":"링 안지름 14, 굵기 1.5. 스펀지 지름 10, 두께 3 안팎"],
 [/^안테나_보관/,"2.4 GHz SMA 안테나","무선 모듈에 딸린 것 사용. 모델은 길이 108, 가장 굵은 곳 지름 10. 실물 길이 미확인"],
 [/^화면케이블_커넥터/,"JST PH 14핀 플러그 (PHR-14), 접점 SPH-004T-P0.5S","14핀, 2.0 mm 간격, 32AWG 전선을 그대로 압착"],
 [/^1-8_/,"M3 황동 인서트 너트","10개, 길이 4, 바깥지름 5, 박히는 부분 지름 4.5"]],PS72=[[/^스태빌라이저/,"2u 스태빌라이저 (체리식, 윗판에 끼우는 형, 제품 미정)","Enter용 1개, 축 간격 23.876 mm (가운데에서 11.938씩). 모양은 대표 형상"],
