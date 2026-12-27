@@ -511,9 +511,9 @@ function finish(late){over=late;st='end';tEnd=late?limit():clk-t0;if(gm==1&&!lat
   if(late&&gm<2){snd(92,100);snd(92,500,120)}else[523,392,329,261].forEach((f,i)=>snd(f,125,i*175));drawEnd();hintG()}
 function randStep(){ // 랜덤슈팅의 진행
   if(rs<0){if(need[0]){if(all4(0)){mask=0;raiseFor(0);drawRun()}}else if(T4.every((t,i)=>!bit(i)||t.k>=.8))rs=clk}
-  if(rs>=0){if(drain(rt())>=bank){ // 전체 시간이 다 떨어짐: 하트가 있으면 하나를 써서 두 라운드 제한 시간만큼을 늘리고 그대로 이어 간다
+  if(rs>=0){if(drain(rt())>=bank){ // 전체 시간이 다 떨어짐: 하트가 있으면 하나를 써서 세 라운드 제한 시간만큼을 늘리고 그대로 이어 간다
       if(!hp){bank=0;byT=true;finish(false);return true}
-      const e=2*rl();hp--;bank+=e;mg='+'+e/1000+'초';mgc=C.grn;mgT=clk;snd(92,100);snd(523,90,140);snd(784,140,240);drawRun()}
+      const e=3*rl();hp--;bank+=e;mg='+'+e/1000+'초';mgc=C.grn;mgT=clk;snd(92,100);snd(523,90,140);snd(784,140,240);drawRun()}
     if(rt()>=rl()){bank-=drain(rl());used+=rl();rs+=rl();hp=Math.max(0,hp-1);if(!hp){finish(false);return true}mg='하트 -1';mgc=C.red2;mgT=clk; // 타겟은 선 채로 두고 라운드 시간만 처음부터 다시 잰다
       snd(92,100);snd(92,300,120);drawRun()}}
   shootAuto();return st!='run'||clock()}
