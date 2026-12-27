@@ -426,7 +426,8 @@ const Q={am:rgb(0xffb02e),p1:rgb(0x2f7dff),p2:rgb(0xe8473c),p1d:rgb(0x0c2656),p2
 const UPMS=200,DNMS=260,ONE=7000,CX=[64,181,299,416]; // 세우는 시간, 넘어지는 시간, 타겟 하나당 제한 시간, 타겟 자리
 // 랜덤슈팅: 한 라운드 = 타겟 수 x 3초. 전체 시간은 타이틀화면에서 고른 기본 시간에서 시작해 타겟이 서 있는 동안 줄기만 한다(돌려받지 않는다).
 // 줄어드는 빠르기 = (타겟 하나당 처음 1초는 1배, 다음 1초는 2배, 그 뒤는 3배) x (1 + 0.2 x 지난 라운드 수). 늦을수록, 뒤로 갈수록 빨리 준다
-const RONE=3000,RUP=.2,all=()=>cfg[3][2]*1000;let ro=1,hp=3,bank=0,rs=-1,used=0,mg='',mgc=0; // 라운드, 하트, 남은 전체 시간, 라운드가 시작된 때(-1 = 준비 중), 맞히는 데 쓴 시간 합
+const RONE=3000,RUP=.2,optV=j=>cfg[gm][j]*(gm==3&&j==2?cfg[3][0]:1),all=()=>optV(2)*1000; // 화면에 보이는 조건 값. 기본 시간은 타겟이 2개면 2배
+let ro=1,hp=3,bank=0,rs=-1,used=0,mg='',mgc=0; // 라운드, 하트, 남은 전체 시간, 라운드가 시작된 때(-1 = 준비 중), 맞히는 데 쓴 시간 합
 const rup=()=>1+RUP*(ro-1),late3=u=>Math.min(2,Math.floor(u/cfg[3][0]/1000)); // 얼마나 늦었나: 0 제때, 1 늦음(2배), 2 많이 늦음(3배)
 const drain=u=>{const n=cfg[3][0]*1000;return rup()*(u+Math.max(0,u-n)+Math.max(0,u-2*n))}; // u ms 동안 줄어든 전체 시간
 const rl=()=>cfg[3][0]*RONE,rt=()=>rs<0?0:clk-rs;
@@ -485,10 +486,10 @@ function preview(){T4.forEach((t,i)=>{t.hit=-1;t.dn=0;t.go=gm==4?1:gm==1?+(i%2<c
 function drawOpts(){top0();const g=GAME[gm];
   if(gm==4){text('F24','타겟 4개 연결됨 (가상)',14,74,C.txt);text('F18','맞으면 눕고, 자동을 켜면 2초 뒤 다시 섭니다',14,104,C.mid);drawCheck();return}
   g.o.forEach((o,j)=>{const y=gm==3?43+j*36:46+j*38,s=j==opt,v=cfg[gm][j],x0=176,w=196;rrect(8,y,464,34,7,s?C.line:C.bar);if(s)rrect(8,y,5,34,2,g.c);text('F18',o[0],22,y+24,s?C.wht:C.mid);
-    if(s){text('F18','←',150,y+24,v>o[1]?g.c:C.line2);text('F18','→',384,y+24,v<o[2]?g.c:C.line2)}
+    if(s){text('F18','←',150,y+24,v>o[1]?g.c:C.line2);text('F18','→',376,y+24,v<o[2]?g.c:C.line2)}
     if(gm==3&&j==1){for(let i=0;i<o[2];i++)heartBox(x0+w/2+(i-(o[2]-1)/2)*36,y+18,i<v)}
     else if(o[2]<=4){const n=o[2],q=(w-(n-1)*6)/n|0;for(let i=0;i<n;i++)rrect(x0+i*(q+6),y+11,q,12,4,i<v?g.c:C.bg)}else{rrect(x0,y+11,w,12,5,C.bg);rrect(x0,y+11,Math.max(12,w*(v-o[1]+(o[4]||1))/(o[2]-o[1]+(o[4]||1))|0),12,5,g.c)}
-    text('F24',v+o[3],462,y+26,s?C.wht:C.txt,2)});
+    text('F24',optV(j)+o[3],462,y+26,s?C.wht:C.txt,2)});
   if(gm!=3)text('F18',gm==2?'다 쓰러지면 무작위로 다시 섭니다':'제한 시간 '+limit()/1000+'초 (타겟 하나에 7초)',14,143,C.mid);if(gm==1&&streak){const q=champ+'P '+streak+'연승',w=width('F18',q)+16;rrect(468-w,124,w,25,6,champ==1?Q.p1:Q.p2);text('F18',q,476-w,142,C.wht)}cut()}
 function drawCheck(){cut();const n=T4.filter(t=>t.go).length;rect(0,112,W,38,C.bg);text('F24','섬 '+n,14,141,GAME[4].c);text('F24','누움 '+(4-n),110,141,C.mid);text('F18','자동 세우기',300,139,C.txt);rrect(410,119,56,28,14,reset?C.grn:C.line);circle(reset?452:424,133,10,C.wht);cut()}
 function sec(ms){const n=Math.floor(ms/10);return(''+Math.floor(n/100)).padStart(2,'0')+'.'+(''+n%100).padStart(2,'0')}
@@ -561,7 +562,7 @@ function gameKey(k){const n=k>='1'&&k<='4'?+k-1:-1;
   else if(st=='run'){if(n>=0)hit(n)}else if(st=='end'&&k=='ENTER')start();else if(st=='end'&&k=='ESC')setup()}
 function tap(x,y){if(scr=='game'&&y>=156&&y<288){const i=CX.findIndex(c=>Math.abs(x-c)<54);if(i>=0)hit(i)}} // 화면의 타겟을 눌러도 맞는다(가상 사격)
 function keyLit(i){const n=+KEYS[i][0]-1;return scr=='game'&&(st=='run'||gm==4)&&n>=0&&n<4&&T4[n].go==1&&(gm==4||!!bit(n))} // 서 있는 타겟 번호 키에 불을 켠다
-function gameSay(){return GAME[gm].n+'. '+(gm==4?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'기록 수정. 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+cfg[gm][j]+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. '+(gm==3?ro+'라운드, 하트 '+hp+'개. ':'')+'선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):gm==3?'끝, '+ro+'라운드 진출':'끝, '+pts+'점')}
+function gameSay(){return GAME[gm].n+'. '+(gm==4?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'기록 수정. 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+optV(j)+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. '+(gm==3?ro+'라운드, 하트 '+hp+'개. ':'')+'선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):gm==3?'끝, '+ro+'라운드 진출':'끝, '+pts+'점')}
 
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
