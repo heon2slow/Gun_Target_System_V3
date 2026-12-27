@@ -105,12 +105,12 @@ function onKey(k){const p=scr,a=sig(),n=snds.length,asked=ask,line=doc[li];doKey
   else if(p=='menu'||p=='sub'){if(!same)fx('move')}
   else if(p=='calc')fx(line.err?'no':k=='ENTER'?'ok':k=='ESC'?'del':'key')
   else if(p=='score'){if(same){if(num||k=='ESC')fx('no')}else fx(k=='ESC'?asked?'back':'del':k=='ENTER'?ask?'ask':'ok':k=='10'||k=='.'||k=='0'&&sc[sel<0?sc.length-1:sel]==10?'ten':num?'key':'move')}
-  else if(p=='game'){if(!same)fx(k=='ENTER'?'pick':'move')}
+  else if(p=='game'){if(!same)fx(k=='ENTER'||k=='ESC'?'pick':'move')}
   else if(p=='util'){if(same){if(ug==1&&tmS=='set'&&(num||k=='ENTER'||k=='ESC'))fx('no')}else fx(k=='ENTER'?swR||tmS=='run'?'ok':'stop':k=='SPACE'?'lap':k=='ESC'?tmS=='set'&&ug==1?'del':'back':num?'key':'move')}}
 function doKey(k){ // 목록에서는 숫자를 넣을 일이 없어 화살표 키(5, 2)가 Fn 없이도 듣는다
   if(k=='HOME'&&scr=='score'&&sc.length){sc=[];sel=-1;ask=one=false;return drawScore()} // 사격점수: 먼저 리셋만 하고, 빈 채로 다시 길게 눌러야 목록으로
   if(k=='HOME'){ // 한 단계 위로: 진행 중 -> 조건 고르기 -> 사격시스템 목록 -> 목록
-    if(scr=='util'){hushU=true;sub(3)}else if(scr=='game')st=='set'||gm==3?sub(2):setup();else if(scr!='menu')menu();return}
+    if(scr=='util'){hushU=true;sub(3)}else if(scr=='game')st=='set'||st=='end'||gm==3?sub(2):setup();else if(scr!='menu')menu();return}
   if(scr=='game'){gameKey(k);return}if(scr=='util'){utilKey(k);return}
   if(scr=='sub'){const o=sb,N=SL().length;if(k=='UP'||k=='5')sb=(sb+N-1)%N;else if(k=='DOWN'||k=='2')sb=(sb+1)%N;else if(k=='ENTER'){if(sg==3){ug=sb;return util()}gm=sb;opt=0;reset=false;T4.forEach(t=>{t.k=1;t.hit=-1});gm==3?(st='set',setup(),st='run'):setup();return}if(o!=sb){cut();subRow(o);cut();subRow(sb);cut();subPanel()}return}
   if(scr=='menu'){if(k=='UP'||k=='5')move(cur-1);else if(k=='DOWN'||k=='2')move(cur+1);else if(k=='ENTER')cur==0?calc():cur==1?score():cur==2||cur==3?sub(cur):app()}else if(scr=='calc')calcKey(k);else if(scr=='score')scoreKey(k);}
@@ -453,7 +453,7 @@ function field(){cut();rect(0,152,W,136,Q.field);cut();for(let i=0;i<4;i++)lane(
 function bar2(l,r,c){cut();rect(0,288,W,32,C.bar);text('F18',l,14,310,C.mid);text('F18',r,466,310,c||C.mid,2);cut()}
 const autoTx=()=>gm==1?(auto?'Space 2P 자동 켬':'Space 2P 자동 끔'):auto?'Space 자동 켬':'Space 자동 끔';
 function hintG(){if(gm==3)bar2('1~4 하나씩   + 세우기   − 눕히기',reset?'Enter 자동 켬':'Enter 자동 끔',GAME[3].c);else if(st=='set')bar2('↑↓←→ 조건   '+autoTx(),'Enter 시작',GAME[gm].c);
-  else if(st=='end')bar2('ESC 길게 나가기','Enter 다시',GAME[gm].c);else bar2((st=='run'?'1~4 쏘기   ':'')+autoTx(),'ESC 길게 그만')}
+  else if(st=='end')bar2('ESC 다시','ESC 길게 나가기',GAME[gm].c);else bar2((st=='run'?'1~4 쏘기   ':'')+autoTx(),'ESC 길게 그만')}
 function head(g=GAME[gm],t=ITEMS[2]){rect(0,0,W,40,C.bar);let x=text('F18',t,14,27,C.line2);x=text('F18',' › ',x,27,g.c);text('F24',g.n,x,29,C.wht);rect(0,38,W,2,g.c);battery();badge()}
 const top0=()=>{cut();rect(0,41,W,111,C.bg)};
 function limit(){return gm==2?cfg[2][1]*1000:cfg[gm][0]*cfg[gm][1]*ONE} // 타겟 수 x 세트 수 x 7초
@@ -512,7 +512,7 @@ function gameKey(k){const n=k>='1'&&k<='4'?+k-1:-1;
   if(k=='SPACE'&&st!='end'){auto=!auto;ta=clk+500;hintG();return}
   if(st=='set'){const o=GAME[gm].o[opt],v=cfg[gm][opt];if(k=='UP'||k=='5'||k=='DOWN'||k=='2'){opt=1-opt;drawOpts()}
     else if((k=='LEFT'||k=='1')&&v>o[1]||(k=='RIGHT'||k=='3')&&v<o[2]){cfg[gm][opt]+=k=='LEFT'||k=='1'?-1:1;preview();drawOpts()}else if(k=='ENTER')start()}
-  else if(st=='run'){if(n>=0)hit(n)}else if(st=='end'&&k=='ENTER')setup()}
+  else if(st=='run'){if(n>=0)hit(n)}else if(st=='end'&&k=='ESC')setup()}
 function tap(x,y){if(scr=='game'&&y>=156&&y<288){const i=CX.findIndex(c=>Math.abs(x-c)<54);if(i>=0)hit(i)}} // 화면의 타겟을 눌러도 맞는다(가상 사격)
 function keyLit(i){const n=+KEYS[i][0]-1;return scr=='game'&&(st=='run'||gm==3)&&n>=0&&n<4&&T4[n].go==1&&(gm==3||!!bit(n))} // 서 있는 타겟 번호 키에 불을 켠다
 function gameSay(){return GAME[gm].n+'. '+(gm==3?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+cfg[gm][j]+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. 선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):'끝, '+pts+'점')}
