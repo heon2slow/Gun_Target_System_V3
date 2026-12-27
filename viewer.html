@@ -79,7 +79,7 @@ const lvis=l=>l.ids.some(i=>!G[i].hid),lal=l=>{const a=G[l.ids[0]].al;return l.i
 const BV=QV=='keypad'?[2.64,.62-Math.PI]:[.35,.85]; // 보드의 기본 시점. 키패드는 부품이 모두 아랫면에 있어 뒤집어 놓고 내려다본다
 const BN=TG?{B:'고정부',T:'서보 포크 묶음',L:'표적 묶음',D:'뒤 뚜껑 묶음',S:'고정부',P:'고정부'}:{B:BD?M.title:'바닥 묶음',T:'키패드 윗판 묶음',L:'덮개 묶음'};
 if(BD){document.body.classList.add('bd');document.title='전자타겟시스템 '+M.title;$('nb').hidden=$('lyb').hidden=$('wi').hidden=false;$('cutb').hidden=true;$('all').setAttribute('aria-label','부품과 층 펼치기');for(const i of['hgt','hg','ast','hideg'])$(i).hidden=true;document.querySelector('[data-v]').dataset.v=BV.join()} // 보드에는 덮개, 조립 순서, 절단면이 없다
-if(TG){document.title='전자타겟시스템 '+M.title;$('hgt').firstChild.textContent='표적 각도';$('hg').setAttribute('aria-label','표적을 눕힌 각도');$('svb').hidden=false;$('ldb').hidden=!M.lid;$('ld').max=M.lidmax||0;$('swb').hidden=!M.lever;$('ast').hidden=true} // 타겟에는 덮개와 조립 순서가 없고, 표적(L)과 서보 포크(T)가 따로 돈다
+if(TG){document.title='전자타겟시스템 '+M.title;$('hgt').firstChild.textContent='표적 각도';$('hg').setAttribute('aria-label','표적을 눕힌 각도');$('svb').hidden=false;$('ldb').hidden=!M.lid;$('ld').max=M.lidmax||0;$('swb').hidden=!M.lever;$('ast').hidden=!M.steps.length} // 타겟에는 덮개가 없고(옛 판은 조립 순서도 없다), 표적(L)과 서보 포크(T)가 따로 돈다
 const WIRES=['4-7-1_스피커전선','4-7-2_볼륨전선','4-7-3_전원스위치전선','4-7-4_잔량표시전선'];
 // 조립 순서: [제목, 설명, 들어가는 묶음, 보는 높이각, 화면에 남는 큰 묶음]
 const S=M.steps.map(x=>[x.t,x.d,Object.keys(x.p),x.tp,x.vis,x.ty,x.fx,x]);
@@ -628,9 +628,9 @@ function frame(t){const dt=DT=Math.min(.25,(t-t0)/1e3);t0=t;let mv=false;for(con
  if(Math.abs(ty-yaw)+Math.abs(tp-pit)>1e-3){yaw+=(ty-yaw)*Math.min(1,dt*8);pit+=(tp-pit)*Math.min(1,dt*8);mv=true}
  if(ms.m&&W){const[x,y]=ms.m;ms.m=null;ms.v=ms.on?hit(x,y):null;dirty=true}
  if(cv.clientWidth&&cv.clientHeight&&(mv||dirty||cv.clientWidth!=W||cv.clientHeight!=H)){dirty=false;for(const g of G){const p=place(g);g.v=p.v;g.vi=p.vi;g.vis=p.vis;g.m=mat(g)}fit();cam();swst();if(RL&&RL.on)RL.begin();else draw(false);netglow();layglow();glow();labels();marks();if(ms.h!=cur.h+cur.r*1e3+cur.l*1e6){ms.h=cur.h+cur.r*1e3+cur.l*1e6;if(ms.p.length>1)mout()}}else if(RL&&RL.on&&W&&RL.anim){RL.tick();netglow();layglow();glow()}else if(RL&&RL.on&&W&&RL.n<RL.max()){RL.more(dt<.022?2:1);netglow();layglow();glow()}requestAnimationFrame(frame)}
-function go(n){hold=null;if(n>=0)ans(0);st.h=n>=0&&S[n][2].includes('키캡')&&S[n][4].includes('L')?Math.min(110,HMAX):0; /* 덮개가 달린 뒤 키캡을 끼우는 판만 덮개를 연다 */step=n;tw=0;sel=-1;zoom=1;pan=[0,0];G.forEach(g=>g.hid=false);n>=0?aim(S[n][5]||.6,S[n][3]):aim(.6,.3);cap()}
+function go(n){hold=null;if(n>=0)ans(0);st.h=n>=0&&S[n][2].includes('키캡')&&S[n][4].includes('L')?Math.min(110,HMAX):0; /* 덮개가 달린 뒤 키캡을 끼우는 판만 덮개를 연다 */if(TG&&(n>=0||step>=0)){const l=n<0?0:S[n][7].l||0;st.h=st.r=0;drv='h';st.l=l;if(n>=0&&(n!=step+1||!G.some(g=>g.b=='D'&&when(g.k)<n)))cur.l=l}/* 타겟: 단계마다 정한 만큼 뒤 뚜껑을 연다 */step=n;tw=0;sel=-1;zoom=1;pan=[0,0];G.forEach(g=>g.hid=false);n>=0?aim(S[n][5]||.6,S[n][3]):aim(.6,.3);cap()}
 const hkey=()=>G.map(g=>+g.hid).join('');
-function leave(){hold=null;if(step>=0){step=-1;st.h=0;aim(.6,.3)}zoom=1;pan=[0,0]}
+function leave(){hold=null;if(step>=0){step=-1;st.h=0;if(TG)st.l=0;aim(.6,.3)}zoom=1;pan=[0,0]}
 const exui=on=>{$('ex').checked=on;$('all').disabled=!on;if(!on)$('all').value=0};$('ex').onchange=e=>{const on=e.target.checked;hold=null;if(on)leave();else if(step<0)st.s=st.B=st.T=st.L=0;if(BD)aim(BV[0],on?(BV[1]<0?.5-Math.PI:.5):BV[1]);exui(on);cap()}; // 펼치기는 체크했을 때만 움직인다
 $('all').oninput=e=>{leave();const v=+e.target.value;st.s=Math.min(1,v);st.B=st.T=st.L=Math.max(0,v-1);cap()};
 document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const v=+b.dataset.e;if(v&&!$('ex').checked){$('ex').checked=true;$('ex').onchange({target:$('ex')})}$('all').value=v;$('all').oninput({target:$('all')})}); // 누른 단계로 바로 건너뛴다. 꺼져 있으면 펼쳐보기도 켠다
