@@ -38,7 +38,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding-botto
 <button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button>
 <button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
 <main><div id="dev"><div class="lid"><div class="glass"><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="data/sim_font.js?h=1c22ed98"></script>
+<script src="data/sim_font.js?h=deeda4ea"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -48,12 +48,12 @@ const rgb=h=>(h>>8&0xF800)|(h>>5&0x7E0)|(h>>3&0x1F);
 const C={bg:rgb(0x071326),bar:rgb(0x0d2140),line:rgb(0x1d3a66),mid:rgb(0x8fa8cc),txt:rgb(0xd5e6ff),wht:rgb(0xffffff),acc:rgb(0x39c6ff),grn:rgb(0x4be38a),red:rgb(0xe63228),red2:rgb(0xff8a80),line2:rgb(0x6480a8),blk:0};
 const D={x0:W,y0:H,x1:0,y1:0,px:0,q:[]};   // 지금 그리는 네모와 내보낼 네모 목록(px: 지금까지 내보낸 점 수)
 function cut(){if(D.x1>D.x0&&D.y1>D.y0)D.q.push([D.x0,D.y0,D.x1,D.y1]);D.x0=W;D.y0=H;D.x1=D.y1=0} // 떨어진 자리는 따로 보낸다
-let CL=0,CR=W;                       // 글자를 가로로 자르는 범위
-function mark(x0,y0,x1,y1){x0=Math.max(CL,x0);x1=Math.min(CR,x1);if(x1<=x0)return;D.x0=Math.min(D.x0,x0);D.y0=Math.min(D.y0,Math.max(0,y0));D.x1=Math.max(D.x1,x1);D.y1=Math.max(D.y1,Math.min(H,y1))}
+let CL=0,CR=W,CT=0,CB=H;             // 그림을 자르는 범위(가로, 세로)
+function mark(x0,y0,x1,y1){x0=Math.max(CL,x0);x1=Math.min(CR,x1);if(x1<=x0||y1<=CT||y0>=CB)return;D.x0=Math.min(D.x0,x0);D.y0=Math.min(D.y0,Math.max(CT,y0));D.x1=Math.max(D.x1,x1);D.y1=Math.max(D.y1,Math.min(CB,y1))}
 function dot(x,y,c,a){ // a: 0..15 농도
-  if(a<=0||x<CL||y<0||x>=CR||y>=H)return;const i=y*W+x;if(a>=15){fb[i]=c;return}
+  if(a<=0||x<CL||y<CT||x>=CR||y>=CB)return;const i=y*W+x;if(a>=15){fb[i]=c;return}
   const b=fb[i],m=(s,k)=>{const p=b>>s&k;return p+Math.round(((c>>s&k)-p)*a/15)<<s};fb[i]=m(11,31)|m(5,63)|m(0,31)}
-function rect(x,y,w,h,c){for(let j=Math.max(0,y);j<Math.min(H,y+h);j++)fb.fill(c,j*W+Math.max(0,x),j*W+Math.min(W,x+w));mark(x,y,x+w,y+h)}
+function rect(x,y,w,h,c){for(let j=Math.max(CT,y),u=Math.max(CL,x),v=Math.min(CR,x+w);j<Math.min(CB,y+h)&&v>u;j++)fb.fill(c,j*W+u,j*W+v);mark(x,y,x+w,y+h)}
 function shape(x0,y0,x1,y1,c,dist){x0=Math.floor(x0);y0=Math.floor(y0);x1=Math.ceil(x1);y1=Math.ceil(y1); // 가장자리를 부드럽게
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)dot(x,y,c,Math.round(15*Math.min(1,.5-dist(x+.5,y+.5))));mark(x0,y0,x1,y1)}
 function rrect(x,y,w,h,r,c){const X=x+w/2,Y=y+h/2;shape(x,y,x+w,y+h,c,(u,v)=>{const a=Math.abs(u-X)-w/2+r,b=Math.abs(v-Y)-h/2+r;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-r})}
@@ -100,50 +100,234 @@ function onKey(k){ // 목록에서는 숫자를 넣을 일이 없어 화살표 �
   if(scr=='game'){gameKey(k);return}
   if(scr=='sub'){const o=sb;if(k=='UP'||k=='5')sb=(sb+3)%4;else if(k=='DOWN'||k=='2')sb=(sb+1)%4;else if(k=='ENTER'){gm=sb;opt=0;reset=false;T4.forEach(t=>{t.k=1;t.hit=-1});gm==3?(st='set',setup(),st='run'):setup();return}if(o!=sb){cut();subRow(o);cut();subRow(sb);cut();subPanel()}return}
   if(scr=='menu'){if(k=='UP'||k=='5')move(cur-1);else if(k=='DOWN'||k=='2')move(cur+1);else if(k=='ENTER')cur==0?calc():cur==1?score():cur==2?sub():app()}else if(scr=='calc')calcKey(k);else if(scr=='score')scoreKey(k);}
-// ----- 일반 계산기
-// 식은 한 글자가 한 기호인 줄로 갖고 있다. S = 루트, A = 직전 답, '=' = := (x, y, z 에 값 넣기)
-const NMAX=60,HMAX=20,SHOW={'*':' × ','/':' ÷ ','+':' + ','-':' − ','=':' := ',S:'√',A:'답'};
-const ERR=['','식을 확인하세요','0으로 나눌 수 없습니다','음수의 √는 구할 수 없습니다','실수로 나타낼 수 없습니다','너무 큰 수입니다','값이 없는 문자입니다','x, y, z 바로 뒤에서 누르세요'];
-let ex='',ps=0,done=false,res='',er=0,ans=null,hist=[],hp=0,draft='',caret=true,vars={x:null,y:null,z:null};
-let S='',p=0,bad=0; // 계산 중인 식, 자리, 오류 번호
-const fail=n=>{bad=bad||n;return 0};
-function prim(){const c=S[p];if(c>='0'&&c<='9'||c=='.'){let s='',d=0;while(p<S.length&&(S[p]>='0'&&S[p]<='9'||S[p]=='.')){if(S[p]=='.')d++;s+=S[p++]}return d>1||s=='.'?fail(1):parseFloat(s)}
-  if(c=='('||c=='['){p++;const v=sum();if(p<S.length){if(S[p]!=(c=='('?')':']'))return fail(1);p++}return v} // 맨 끝의 닫는 괄호는 빠져도 된다
-  if(c=='S'){p++;const v=prim();return v<0?fail(3):Math.sqrt(v)}
-  if(c=='A'){p++;return ans==null?fail(6):ans}
-  if(c=='x'||c=='y'||c=='z'){p++;return vars[c]==null?fail(6):vars[c]}
-  return fail(1)}
-function pow(){const b=prim();if(bad||S[p]!='^')return b;p++;const e=unary();if(bad)return 0;if(b==0&&e<0)return fail(2);const v=Math.pow(b,e);return v!=v?fail(4):v}
-function unary(){if(S[p]=='-'){p++;return -unary()}if(S[p]=='+'){p++;return unary()}return pow()}
-function prod(){let v=unary();while(!bad&&p<S.length){const c=S[p];if(c=='*'){p++;v*=unary()}else if(c=='/'){p++;const d=unary();if(!bad&&d==0)return fail(2);v/=d}else if('([SAxyz'.includes(c))v*=pow();else break}return v} // 2x, 3(4+5) 처럼 곱하기를 줄여 쓴 것
-function sum(){let v=prod();while(!bad&&(S[p]=='+'||S[p]=='-')){const m=S[p++]=='-'?-1:1,b=m*prod(),r=v+b;v=Math.abs(r)<1e-14*Math.max(Math.abs(v),Math.abs(b))?0:r}return v} // 0.3-0.1-0.2 의 찌꺼기는 0으로
-function solve(s){S=s;p=0;bad=0;const v=sum();if(!bad&&p<S.length)fail(1);if(!bad&&!isFinite(v))fail(5);return v}
-function number(v){ // 유효 숫자 12자리, 세 자리마다 쉼표
-  if(v==0)return'0';const a=Math.abs(v),neg=v<0?'−':'';if(a>=1e12||a<1e-6){let[m,e]=a.toExponential(11).split('e');if(m.includes('.'))m=m.replace(/0+$/,'').replace(/\.$/,'');return neg+m+'×10^'+e.replace('+','').replace('-','−')}
-  let s=a.toFixed(Math.min(17,Math.max(0,11-Math.floor(Math.log10(a)))));if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');let[i,f]=s.split('.'),o='';for(let k=0;k<i.length;k++)o+=(k&&(i.length-k)%3==0?',':'')+i[k];return neg+o+(f?'.'+f:'')}
-function cell(s,i){return s[i]=='-'&&(!i||'+-*/^([=S'.includes(s[i-1]))?'−':SHOW[s[i]]||s[i]} // 음수 부호는 붙여 쓴다
-function shown(s){let o='';for(let i=0;i<s.length;i++)o+=cell(s,i);return o}
+// ----- 일반 계산기: 줄마다 수식을 실제 모양으로 넣는다. 입력, 커서, 계산 규칙은 기존 Calculator_Arduino 를 따른다
+// 마디: t 종류, v 글자, c 자식, p 부모. n 숫자, v 변수, o 연산자, r 가로줄 / f 분수[분자,분모], p 거듭제곱[밑,지수], q 괄호[안], s 루트[차수,안], m 행렬[행...], l 해 목록[줄...]
+// f p q s m l 의 자식은 모두 r 이다. o 의 d: × 는 가운뎃점, ÷ 는 빗금 모양. q 의 ok: 닫힘, au: 저절로 생긴 괄호
+const LMAX=50,DEEP=3;const nd=(t,v,c)=>{const n={t,v,c:c||[],p:null,d:false,x:0,y:0,w:0,a:0,b:0};for(const k of n.c)k.p=n;return n};
+const num=v=>nd('n',v),vr=v=>nd('v',v),op=v=>nd('o',v),row_=(...c)=>nd('r','',c);
+const newLine=()=>({r:row_(num('')),res:null,ok:false,def:null,err:'',h:0,top:0,sig:''});
+let doc=[newLine()],li=0,cu=null,sd='',selN=[],selS=null,scrY=0,caret=true,note='';
+const R0=()=>doc[li].r,ix=n=>n.p.c.indexOf(n),isE=n=>n.t=='n'&&n.v=='',isO=(n,v)=>!!n&&n.t=='o'&&(!v||n.v==v);
+const at=(n,s)=>{cu=n;sd=s||'';selN=[];selS=n};
+function ins(r,i,...k){for(const n of k)n.p=r;r.c.splice(i,0,...k)}
+function del(r,i,n=1){return r.c.splice(i,n)}
+function repl(o,...k){const r=o.p,i=ix(o);del(r,i);ins(r,i,...k)}
+const endOf=n=>!n.c.length?n:endOf(n.t=='f'||n.t=='p'||n.t=='s'?n.c[1]:n.c[n.c.length-1]),startOf=n=>n.c.length?startOf(n.c[0]):n;
+const inside=(n,r)=>{for(;n;n=n.p)if(n==r)return true;return false};
+const up=(n,t)=>{for(n=n.p;n;n=n.p)if(n.t==t)return n;return null}; // 가장 가까운 바깥 마디
+const depth=(n,t)=>{let k=0;for(;n;n=n.p)if(n.t==t)k++;return k};
+const hasM=n=>n.t=='m'||n.c.some(hasM),colon=r=>r.c.findIndex(n=>isO(n,':='));
+const say_=m=>{doc[li].err=m};
+function open_(n){return n.t=='o'?false:n.t=='n'?n.v==''||n.v=='-'||n.v=='.'||n.v=='-.':n.t=='v'?false:n.t=='m'&&!n.ok?true:!n.c.length||n.t=='r'&&isO(n.c[n.c.length-1])||n.c.some(open_)} // 아직 덜 쓴 식
+const pair=(a,b)=>a.t=='n'&&b.t=='v';                       // 2x 처럼 붙은 것은 한 변수 이름이다(곱하기가 아니다)
+function gap(n){if(n.t=='m')return n.c.some(r=>r.c.some(gap));return n.t=='r'&&n.c.some((k,i)=>i&&k.t!='o'&&n.c[i-1].t!='o'&&!pair(n.c[i-1],k))||n.c.some(gap)}
+const blank=r=>r.c.every(n=>n.t=='o'||isE(n));
+const touch=()=>{doc[li].res=null;doc[li].ok=false};        // 식을 고치면 결과를 지운다
+// 커서가 있던 자리의 조각을 괄호로 묶기
+const wrap=(k,au)=>{const q=nd('q','',[row_(...k)]);q.ok=true;q.au=au;return q};
+function take(){const k=selN.length?selN:[cu],r=k[0].p,i=ix(k[0]);del(r,i,k.length);return[k,r,i]}
+function cell(){const m=up(cu,'m');return m&&!selN.length?{m,r:ix(cu.p),c:ix(cu)}:null}
+function putNum(d){touch();if(selN.length){if(selN[selN.length-1]==cu&&cu.t=='n')at(cu);else drop()}
+  if(cu.t=='n'){if(d=='.'&&cu.v.includes('.'))return say_('소수점은 하나만 넣을 수 있습니다');if(cu.v.length<15)cu.v+=d;at(cu)}
+  else if(cu.t=='v'){if(d=='.')return say_('변수 이름에는 점을 쓸 수 없습니다');if(cu.v.length<8)cu.v+=d}
+  else{const n=num(d);repl(cu,n);at(n)}}                  // 다른 덩어리 위에서 숫자를 누르면 그 덩어리를 바꾼다
+function putVar(c){touch();if(selN.length)drop();if(cu.t=='v'){if(cu.v.length<8)cu.v+=c;return}const n=vr(c);if(cell()&&cu.v){cu.t='v';cu.v+=c;return} // 행렬 칸은 한 덩어리로
+  
+  if(cu.t=='n'&&cu.v!=''||cu.t=='o')ins(cu.p,ix(cu)+1,n);else repl(cu,n);at(n)}
+function drop(){const[,r,i]=take(),n=num('');ins(r,i,n);at(n)}
+function neg(n){if(up(n,'p')&&n.p.p.t=='p'&&n.p==n.p.p.c[1]){n.v='-';at(n);return}const k=num('-'),q=wrap([k]);repl(n,q);at(k)} // 음수는 괄호 안에, 지수에서는 괄호 없이
+function putOp(c){
+  if(cell())return say_('행렬 안에서는 숫자와 변수만 쓸 수 있습니다');touch();
+  if(selN.length>1){const[k,r,i]=take(),q=wrap(k,true),e=num('');ins(r,i,q,op(c),e);at(e);return}
+  const n=selN[0]||cu,r=n.p,i=ix(n),pv=r.c[i-1],nx=r.c[i+1];selN=[];
+  if(isE(n)){
+    if(isO(pv,'*')&&c=='*'){pv.d=!pv.d;return}                 // × 를 거듭 누르면 × 와 · 가 바뀐다
+    if(isO(pv,'/')&&c=='/'){if(pv.d)pv.d=false;else{del(r,i);frac(pv)}return} // ÷ 를 거듭 누르면 ÷ → 분수 → / → ÷
+    if(c=='/'&&r.p&&r.p.t=='f'&&r==r.p.c[1]&&r.c.length==1){const f=r.p,k=f.c[0].c,o=op('/'),e=num('');o.d=true;repl(f,k.length>1?wrap(k):k[0],o,e);at(e);return}
+    if(pv&&!isO(pv)){if(nx&&!isO(nx)){const o=op(c);repl(n,o);at(o)}return}
+    if(c=='-')neg(n);return}
+  if(isO(n)){if(n.v==':=')return;if(c=='/'&&n.v=='/'){if(n.d)n.d=false;else frac(n);return}
+    if(c=='*'&&n.v=='*')n.d=!n.d;else{n.v=c;n.d=false}if(nx&&isE(nx))at(nx);else at(n);return}
+  if(n.v=='-')return;const o=op(c);if(nx&&!isO(nx)){ins(r,i+1,o);at(o);return}
+  const e=num('');ins(r,i+1,o,e);at(e)}
+function frac(o){const r=o.p,i=ix(o),a=r.c[i-1],b=r.c[i+1];if(!a||isO(a))return;if(depth(o,'f')>=DEEP){at(o);return say_('분수는 세 겹까지 쓸 수 있습니다')}
+  if(hasM(a)||b&&hasM(b)){at(o);return say_('행렬은 분수에 넣을 수 없습니다')}const kb=b&&!isO(b),up_=a.t=='q'&&a.au?a.c[0].c:[a],dn=kb?b:num('');
+  del(r,i-1,kb?3:2);const f=nd('f','',[row_(...up_),row_(dn)]);ins(r,i-1,f);at(endOf(dn))}
+function putPow(){touch();if(!selN.length){
+    if(isE(cu)&&cu.p.p&&cu.p.p.t=='p'&&cu.p==cu.p.p.c[1]&&cu.p.c.length==1){const w=cu.p.p,k=bare(w.c[0]),s=root_(k);repl(w,s);at(endOf(s.c[1]));return} // ^ 를 거듭 누르면 루트로
+    if(isE(cu)||isO(cu)||cu.v=='-')return say_('거듭제곱할 값이 없습니다')}
+  if(cell())return say_('행렬 안에서는 숫자와 변수만 쓸 수 있습니다');const k0=selN.length?selN:[cu];if(k0.some(n=>isO(n,':=')))return;if(k0.some(hasM))return say_('행렬은 거듭제곱할 수 없습니다');if(depth(k0[0],'p')>=DEEP)return say_('거듭제곱은 세 겹까지 쓸 수 있습니다');
+  const[k,r,i]=take(),e=num(''),b=k.length>1||'fps'.includes(k[0].t)?wrap(k,true):k[0];ins(r,i,nd('p','',[row_(b),row_(e)]));at(e)}
+const bare=r=>r.c.length==1&&r.c[0].t=='q'&&r.c[0].au?r.c[0].c[0].c:r.c;
+const root_=k=>nd('s','',[row_(num('2')),row_(...k)]);
+function putRoot(){touch();if(cell())return say_('행렬 안에서는 숫자와 변수만 쓸 수 있습니다');const k0=selN.length?selN:[cu];if(k0.some(n=>isO(n,':='))||!selN.length&&isO(cu))return;if(k0.some(hasM))return say_('행렬에는 루트를 씌울 수 없습니다');if(depth(k0[0],'s')>=DEEP)return say_('루트는 세 겹까지 쓸 수 있습니다');
+  const[k,r,i]=take(),s=root_(k);ins(r,i,s);at(startOf(s.c[1]))}
+function putParen(){touch();if(cell())return say_('행렬 안에서는 숫자와 변수만 쓸 수 있습니다');if(selN.some(n=>isO(n,':=')))return;
+  if(!selN.length&&(isE(cu)||isO(cu))){const e=num(''),q=wrap([e]);q.ok=false;if(isE(cu))repl(cu,q);else ins(cu.p,ix(cu)+1,q);at(e);return}
+  const[k,r,i]=take(),q=wrap(k);ins(r,i,q);at(q,'close')}    // 값이 있으면 그 값을 괄호로 묶는다
+function closeParen(){if(selN.length)return putParen();const q=up(cu,'q');if(!q)return;if(!q.ok&&open_(q.c[0]))return say_('괄호 안의 식을 마저 쓰세요');q.ok=true;at(q,'close')}
+function putColon(){const r=R0();if(blank(r))return;if(colon(r)>=0)return say_('한 줄에는 :=를 하나만 쓸 수 있습니다');trimE();if(open_(r))return say_('식을 마저 쓰세요');if(gap(r))return say_('연산자를 마저 넣으세요');touch();const e=num('');ins(r,r.c.length,op(':='),e);at(e)}
+// 행렬: [ 시작과 다음 행, Space 다음 열, ] 완성
+function matOpen(){const k=cell();touch();if(k&&!k.m.ok){const w=k.m.c[0].c.length,r=k.m.c[k.r];if(r.c.some(open_))return say_('이 행의 칸을 모두 채우세요');const n=row_(...Array.from({length:w},()=>num('')));ins(k.m,k.r+1,n);at(n.c[0]);return}
+  if(k)return;if(!isE(cu)&&!isO(cu))return say_('행렬 앞에는 연산자가 필요합니다');const e=num(''),m=nd('m','',[row_(e)]);m.ok=false;if(isE(cu))repl(cu,m);else ins(cu.p,ix(cu)+1,m);at(e)}
+function matNext(k){const r=k.m.c[k.r];touch();if(k.c+1<r.c.length)return at(r.c[k.c+1]);if(k.m.c.length>1)return k.m.c[k.r+1]?at(k.m.c[k.r+1].c[0]):say_('첫 행과 열 수가 같아야 합니다');if(r.c.length>=5)return say_('행렬은 5열까지 쓸 수 있습니다');const e=num('');ins(r,k.c+1,e);at(e)}
+function matClose(){const m=up(cu,'m');if(!m||m.ok)return;if(m.c.some(r=>r.c.some(open_)))return say_('행렬의 칸을 모두 채우세요');m.ok=true;at(m);selN=[m]}
+// 커서
+function into(n){return n.t=='q'&&n.ok?at(n,'open'):n.c.length?into(n.c[0]):at(n)}
+function into_(n){return n.t=='q'&&n.ok?at(n,'close'):n.c.length?into_(n.t=='f'||n.t=='p'||n.t=='s'?n.c[1]:n.c[n.c.length-1]):at(n)}
+function trimE(){const r=cu.p;if(!isE(cu)||r.c.length<2||up(cu,'m'))return false;const i=ix(cu);del(r,i);at(endOf(r.c[Math.max(0,i-1)]));return true} // 빈칸을 두고 떠나면 빈칸을 없앤다
+function goRight(){if(selN.length==1&&selN[0].c.length)return into(selN[0].c[0]);selN=[];if(isE(cu)&&cu.p.c.length>1&&!up(cu,'m')){const r=cu.p,i=ix(cu);del(r,i);return r.c[i]?into(r.c[i]):at(endOf(r.c[i-1]))}
+  if(gap(R0()))return say_('연산자를 마저 넣으세요');if(sd=='open')return into(cu.c[0]);
+  for(let n=cu;n.p;){const g=n.p,i=ix(n);if(g.t=='r'){if(g.c[i+1])return into(g.c[i+1])}else if('psm'.includes(g.t)){if(g.c[i+1])return into(g.c[i+1])}else if(g.t=='q'&&g.ok)return at(g,'close');n=g}at(cu,sd)}
+function goLeft(){if(selN.length==1&&selN[0].c.length)return at(endOf(selN[0]));selN=[];if(trimE())return;
+  if(gap(R0()))return say_('연산자를 마저 넣으세요');if(sd=='close')return into_(cu.c[0]);
+  for(let n=cu;n.p;){const g=n.p,i=ix(n);if(g.t=='r'||'psm'.includes(g.t)){if(i)return into_(g.c[i-1])}else if(g.t=='q'&&g.ok)return at(g,'open');n=g}at(cu,sd)}
+function stuck(){const r=R0();if(blank(r))return false;if(isE(cu))trimE();if(gap(r)){say_('연산자를 마저 넣으세요');return true}if(open_(r)){say_('식을 마저 쓰세요');return true}return false}
+function hop(d){const g=selN.length==1&&selN[0].t=='f'?selN[0]:null;if(g)return at(d<0?endOf(g.c[0]):startOf(g.c[1]));
+  for(let n=cu;n.p;n=n.p){if(n.p.t=='f'&&ix(n)==(d<0?1:0))return at(d<0?endOf(n.p.c[0]):startOf(n.p.c[1]));if(n.p.t=='m'&&n.p.c[ix(n)+d]){const k=cell();if(k)return at(n.p.c[ix(n)+d].c[k.c])}}
+  if(stuck())return;if(!blank(R0())&&!doc[li].ok){if(d>0)return enter();if(!commit())return}
+  if(!doc[li+d])return;li+=d;at(startOf(R0()));if(d<0&&!R0().c.length)at(R0())}
+function widen(){ // Space: 한 겹 바깥까지 고른다. 끝까지 가면 처음 자리로
+  const k=cell();if(k&&!k.m.ok)return matNext(k);const same=(a,b)=>a.length==b.length&&a.every((n,i)=>n==b[i]);
+  if(!selN.length){if(isE(cu)&&(ix(cu)||cu.p.p&&(cu.p.p.t=='p'||cu.p.p.t=='s')&&(cu.p.p.t=='p'?1:0)==ix(cu.p)))return say_('빈칸을 먼저 채우세요');if(k){selS=cu;selN=[k.m];return}selS=cu;selN=[cu]}
+  const r=selN[0].p,z=r==R0()?colon(r):-1,i=ix(selN[0]),lv=z<0?r.c:i>z?r.c.slice(z+1):r.c.slice(0,z);
+  if(!same(selN,lv)&&lv.length>1){selN=lv.slice();return}
+  if(r.p&&r.p.t!='m'){selN=[r.p];return}if(r.p){selN=[r.p.p?r.p:selN[0]];return}
+  at(selS)}
+// 지우기: 직전에 넣은 것 하나
+function back(){const L=doc[li],r0=L.r;if(L.res||L.ok){L.res=null;L.ok=false}
+  if(selN.length)return drop();
+  if(sd){const k=cu.c[0].c;repl(cu,...k);return at(endOf(k[k.length-1]))}
+  if((cu.t=='n'||cu.t=='v')&&cu.v!=''){cu.v=cu.v.slice(0,-1);if(cu.t=='v'&&cu.v&&!/[xyz]/.test(cu.v))cu.t='n';if(cu.t=='v'&&!cu.v){const r=cu.p,i=ix(cu);if(i&&r.c[i-1].t=='n'&&!cell()){del(r,i);at(r.c[i-1])}else{const e=num('');repl(cu,e);at(e)}}return}
+  const k=cell();if(k){const{m,r,c}=k,R=m.c[r],last=c==R.c.length-1;m.ok=false;
+    if(!r&&!c){if(m.c.length==1&&R.c.length==1){const e=num('');repl(m,e);at(e)}return}
+    if(!r&&last&&m.c.length==1){del(R,c);return at(R.c[c-1])}if(c)return at(R.c[c-1]);if(R.c.every(isE))del(m,r);return at(endOf(m.c[r-1]))}
+  const r=cu.p,i=ix(cu);
+  if(isO(cu)){const nx=r.c[i+1],pv=r.c[i-1];if(pv&&nx&&!isE(nx)){const e=num('');repl(cu,e);return at(e)}del(r,i,nx&&isE(nx)?2:1);return at(pv?endOf(pv):r.c.length?startOf(r.c[0]):(ins(r,0,num('')),r.c[0]))}
+  if(r.c.length>1){const pv=r.c[i-1],nx=r.c[i+1];if(isO(pv)){del(r,i-1,2);if(!r.c.length)ins(r,0,num(''));return at(i>1?endOf(r.c[i-2]):startOf(r.c[0]))}
+    if(pv){del(r,i);return at(endOf(pv))}del(r,i,isO(nx)&&r.c.length>2?2:1);return at(startOf(r.c[0]))}
+  const g=r.p;if(!g){if(doc.length>1){doc.splice(li,1);li=Math.max(0,li-1);recalc();at(endOf(R0()))}return}
+  const back_=k=>{repl(g,...k);at(endOf(k[k.length-1]))};
+  if(g.t=='q')return back_([num('')]);if(g.t=='p')return back_(bare(g.c[0]));if(g.t=='s')return back_(ix(r)?[num('')]:g.c[1].c);
+  if(g.t=='f')return back_(ix(r)?g.c[0].c:open_(g.c[1])?[num('')]:g.c[1].c)}
+// ----- 계산: 값은 숫자, 해 두 개의 목록, 행렬 {m:[[..]]}
+const bad=m=>{throw m};let busy=[];
+const each=(a,b,f)=>{const A=Array.isArray(a)?a:[a],B=Array.isArray(b)?b:[b];if(A.length>1&&B.length>1&&A.length!=B.length)bad('해의 개수가 다릅니다'); // 해가 둘이면 같은 순서끼리만 계산한다
+  const o=(A.length>1?A:B).map((_,i)=>{const v=f(A.length>1?A[i]:A[0],B.length>1?B[i]:B[0]);if(!isFinite(v))bad(v!=v?'실수로 나타낼 수 없습니다':'너무 큰 수입니다');return v});return o.length>1&&Math.abs(o[0]-o[1])>1e-9?o:o[0]};
+const tidy=(v,a,b)=>Math.abs(v)<1e-14*Math.max(Math.abs(a),Math.abs(b))?0:v;
+function calc2(a,b,o){const A=a.m,B=b.m;if(!A&&!B)return each(a,b,(x,y)=>o=='+'?tidy(x+y,x,y):o=='-'?tidy(x-y,x,y):o=='*'?x*y:y==0?bad('0으로 나눌 수 없습니다'):x/y);
+  if(o=='/')bad('행렬로는 나눌 수 없습니다');if(Array.isArray(a)||Array.isArray(b))bad('해가 둘인 값은 행렬과 계산할 수 없습니다');
+  if(o=='*'){if(!A||!B){const k=A?b:a;return{m:(A||B).map(r=>r.map(v=>v*k))}}if(A[0].length!=B.length)bad('곱할 수 없는 크기의 행렬입니다');return{m:A.map(r=>B[0].map((_,j)=>r.reduce((s,v,i)=>s+v*B[i][j],0)))}}
+  if(!A||!B)bad('행렬과 숫자는 더하거나 뺄 수 없습니다');if(A.length!=B.length||A[0].length!=B[0].length)bad('행렬의 크기가 다릅니다');return{m:A.map((r,i)=>r.map((v,j)=>o=='+'?v+B[i][j]:v-B[i][j]))}}
+const fold=k=>{const o=[];for(let i=0;i<k.length;i++)if(k[i+1]&&pair(k[i],k[i+1])){o.push(vr(k[i].v+k[i+1].v));i++}else o.push(k[i]);return o};
+function look(name,R){for(let i=R-1;i>=0;i--){const d=doc[i].def;if(!d||d.n!=name)continue;if(!d.e)return d.v; // 정의한 식을 쓰는 자리에서 다시 계산한다
+    if(busy.includes(name))throw{loop:1};busy.push(name);try{return seq(d.e,R)}catch(e){if(e.loop)throw e;return d.v}finally{busy.pop()}}
+  bad("변수 '"+name+"'의 값이 없습니다"+(/^[\d.]/.test(name)?' (곱하기는 ×)':''))}
+const flat=(v,m)=>v.m?bad(m):v;
+function val(n,R){
+  if(n.t=='n')return n.v==''||isNaN(+n.v)?bad('식을 마저 쓰세요'):+n.v;if(n.t=='v')return look(n.v,R);if(n.t=='r')return seq(n.c,R);if(n.t=='q')return seq(n.c[0].c,R);
+  if(n.t=='m')return{m:n.c.map(r=>r.c.map(k=>{const v=val(k,R);return typeof v=='number'?v:bad('행렬 칸에는 숫자 하나만 넣을 수 있습니다')}))};
+  const a=flat(val(n.c[0],R),'행렬은 여기에 쓸 수 없습니다'),b=flat(val(n.c[1],R),'행렬은 여기에 쓸 수 없습니다');
+  if(n.t=='f')return calc2(a,b,'/');if(n.t=='p')return each(a,b,(x,y)=>x==0&&y<0?bad('0으로 나눌 수 없습니다'):Math.pow(x,y));
+  return each(b,a,(x,d)=>d==0?bad('0제곱근은 없습니다'):x<0?d%2==0||d%1?bad('음수의 제곱근은 구할 수 없습니다'):-nth(-x,d):nth(x,d))}
+const nth=(x,d)=>{const v=d==2?Math.sqrt(x):Math.pow(x,1/d),k=Math.round(v);return Math.pow(k,d)==x?k:v};
+function seq(kids,R){const k=fold(kids);if(!k.length||k.length%2==0||k.some((n,i)=>i%2!=(n.t=='o'?1:0)))bad('연산자를 마저 넣으세요');const v=k.map(n=>n.t=='o'?n.v:val(n,R));
+  for(let i=1;i<v.length;)if(v[i]=='*'||v[i]=='/'){v.splice(i-1,3,calc2(v[i-1],v[i+1],v[i]))}else i+=2;let s=v[0];for(let i=1;i<v.length;i+=2)s=calc2(s,v[i+1],v[i]);return s}
+// 방정식: 미지수가 한 번이면 거꾸로 풀고, 여러 번이면 2차까지 계수를 모아 푼다
+const EP=1e-9,nz=v=>Math.abs(v)<=EP?bad('0으로 나눌 수 없습니다'):v,cnt=(n,x)=>n.t=='v'?+(n.v==x):n.t=='r'?fold(n.c).reduce((s,k)=>s+(k.t=='r'?0:cnt(k,x)),0):n.c.reduce((s,k)=>s+cnt(k,x),0);
+function solver(x,R){
+  const one=n=>{const v=n.t=='#'?seq(n.k,R):val(n,R);return typeof v=='number'?v:bad(v.m?'행렬이 든 방정식은 풀 수 없습니다':'해가 둘인 변수는 방정식에 넣을 수 없습니다')};
+  const terms=r=>{const o=[[1,[]]];for(const n of fold(r.c))if(isO(n,'+')||isO(n,'-'))o.push([n.v=='-'?-1:1,[]]);else o[o.length-1][1].push(n);return o},has=k=>k.some(n=>cnt(n,x));
+  const roots=(g,n)=>n%2==0?g<-EP?bad('실수 해가 없습니다'):Math.abs(g)<=EP?[0]:[nth(g,n),-nth(g,n)]:g<0?[-nth(-g,n)]:[nth(g,n)];
+  const inv=(n,g)=>{if(n.t=='v')return[g];if(n.t=='q')return inv(n.c[0],g);if(n.t=='m')bad('행렬이 든 방정식은 풀 수 없습니다');
+    if(n.t=='f')return cnt(n.c[0],x)?inv(n.c[0],g*nz(one(n.c[1]))):inv(n.c[1],one(n.c[0])/nz(g));
+    if(n.t=='p'){if(cnt(n.c[1],x))bad('지수에 있는 미지수는 풀 수 없습니다');const e=one(n.c[1]),k=Math.round(e);if(Math.abs(e-k)>EP||Math.abs(k)>6||!k)bad('지수는 6 이하의 정수만 풀 수 있습니다');return roots(k<0?1/nz(g):g,Math.abs(k)).flatMap(v=>inv(n.c[0],v))}
+    if(n.t=='s'){if(cnt(n.c[0],x))bad('루트 차수의 미지수는 풀 수 없습니다');const d=one(n.c[0]);if(d%1||d<1||d>6)bad('루트 차수는 1~6만 풀 수 있습니다');if(d%2==0&&g<-EP)bad('실수 해가 없습니다');return inv(n.c[1],Math.pow(g,d))}
+    let k=0,w=null;for(const t of terms(n))if(has(t[1]))w=t;else k+=t[0]*one({t:'#',k:t[1]});
+    let a=1,b=1,y=null,o='*',top=true;for(const m of w[1])if(m.t=='o')o=m.v;else if(cnt(m,x)){y=m;top=o=='*'}else if(o=='/')b*=nz(one(m));else a*=one(m);
+    const z=w[0]*(g-k);return inv(y,top?z*b/nz(a):a/nz(z*b))};
+  const mul=(p,q)=>{const o=[0,0,0,0,0];p.forEach((a,i)=>q.forEach((b,j)=>o[i+j]+=a*b));if(Math.abs(o[3])>EP||Math.abs(o[4])>EP)bad('2차를 넘는 방정식은 풀 수 없습니다');return o.slice(0,3)};
+  const poly=n=>{if(n.t!='r'&&!cnt(n,x))return[one(n),0,0];if(n.t=='v')return[0,1,0];if(n.t=='q')return poly(n.c[0]);
+    if(n.t=='f'){if(cnt(n.c[1],x))bad('분모의 미지수가 여러 번 나와 풀 수 없습니다');const d=nz(one(n.c[1]));return poly(n.c[0]).map(v=>v/d)}
+    if(n.t=='p'){if(cnt(n.c[1],x))bad('지수에 있는 미지수는 풀 수 없습니다');const e=one(n.c[1]);if(e%1||e<0||e>2)bad('2차를 넘는 방정식은 풀 수 없습니다');let o=[1,0,0];for(let i=0;i<e;i++)o=mul(o,poly(n.c[0]));return o}
+    if(n.t=='s')bad('루트 안의 미지수가 여러 번 나와 풀 수 없습니다');if(n.t!='r')bad('풀 수 없는 식입니다');
+    const s=[0,0,0];for(const[g,k]of terms(n)){let o='*',p=[1,0,0];for(const m of k)if(m.t=='o')o=m.v;else if(o=='/'){if(cnt(m,x))bad('분모의 미지수가 여러 번 나와 풀 수 없습니다');const d=nz(one(m));p=p.map(v=>v/d)}else p=mul(p,poly(m));p.forEach((v,i)=>s[i]+=g*v)}return s};
+  return(l,r)=>{const L=cnt(l,x),Q=cnt(r,x);let o;if(L+Q==1)o=L?inv(l,one(r)):inv(r,one(l));else{const p=poly(l),q=poly(r),[c,b,a]=p.map((v,i)=>v-q[i]);
+      if(Math.abs(a)>EP){const d=b*b-4*a*c;if(d<-EP)bad('실수 해가 없습니다');const h=Math.sqrt(Math.max(0,d));o=[(-b-h)/2/a,(-b+h)/2/a]}else if(Math.abs(b)>EP)o=[-c/b];else bad(Math.abs(c)<=EP?'해가 무수히 많습니다':'해가 없습니다')}
+    o=o.map(v=>Math.abs(v-Math.round(v))<=1e-8?Math.round(v):v).sort((a,b)=>a-b);if(o.some(v=>!isFinite(v)))bad('너무 큰 수입니다');return o.length>1&&o[1]-o[0]>1e-7?o:o[0]}}
+const names=(k,s=new Set())=>{for(const n of fold(k))if(n.t=='v')s.add(n.v);else for(const c of n.c)names(c.t=='r'?c.c:[c],s);return s};
+const known=(n,R)=>{for(let i=R-1;i>=0;i--)if(doc[i].def&&doc[i].def.n==n)return true;return false};
+const numeric=(k,R)=>{try{return typeof seq(k,R)=='number'}catch(e){if(e.loop)throw e;return false}};
+function rowRun(R){ // 한 줄 계산: := 줄은 값을 정하고, 아니면 결과를 돌려준다
+  const L=doc[R],k=L.r.c,z=k.findIndex(n=>isO(n,':='));L.def=null;busy=[];if(z<0)return seq(k,R);
+  const a=k.slice(0,z),b=k.slice(z+1),fa=fold(a),fb=fold(b),put=(n,e)=>{L.def={n,v:seq(e,R),e};try{look(n,R+1)}catch(x){if(x.loop){L.def=null;throw x}}return null};
+  if(fa.length==1&&fa[0].t=='v')return put(fa[0].v,b);
+  if(fb.length==1&&fb[0].t=='v'){let ok=true;try{seq(a,R)}catch(e){ok=false;if([...names(a)].every(n=>known(n,R)))throw e}if(ok)return put(fb[0].v,a)}
+  const A=[...names(a)],B=[...names(b)],ua=A.filter(n=>!known(n,R)),ub=B.filter(n=>!known(n,R));let s,u;
+  if(A.length&&!B.length){s=A;u=ua}else if(B.length&&!A.length){s=B;u=ub}else if(ua.length&&!ub.length)s=u=ua;else if(ub.length&&!ua.length)s=u=ub;else if(ua.length&&ub.length&&new Set([...ua,...ub]).size==1)s=u=ua;else s=u=[];
+  const x=u.length==1?u[0]:!u.length&&s.length==1?s[0]:'';if(!x)bad('미지수가 하나인 식만 풀 수 있습니다');
+  L.def={n:x,v:solver(x,R)(row_c(a),row_c(b)),e:null};return null}
+const row_c=k=>({t:'r',v:'',c:k});
+const why=e=>e.loop?'변수가 서로를 불러 값을 정할 수 없습니다':typeof e=='string'?e:'계산할 수 없습니다';
+function recalc(){for(let i=0;i<doc.length;i++){const L=doc[i];if(!L.ok){L.def=null;continue}try{const v=rowRun(i);L.res=v==null?null:tree(v)}catch(e){L.res=isO(L.r.c.find(n=>isO(n,':=')))?null:row_(nd('e','값 없음'))}}} // 값이 바뀌면 아래 줄이 모두 따라 바뀐다
+function commit(){const L=doc[li];try{const v=rowRun(li);L.res=v==null?null:tree(v);L.ok=true;const d=L.def;note=d?d.n+' = '+(d.v.m?'행렬':[].concat(d.v).map(number).join(' 또는 '))+' 저장':'';recalc();return true}catch(e){L.def=null;L.res=null;L.ok=false;recalc();say_(why(e));return false}}
+function enter(){const m=up(cu,'m');if(m&&!m.ok)return say_('] 를 눌러 행렬을 완성하세요');if(blank(R0())||stuck()||!commit())return;if(li==doc.length-1){if(doc.length>=LMAX)return say_('50줄까지 쓸 수 있습니다');doc.push(newLine())}li++;at(startOf(R0()))}
+function tree(v){const g=x=>nd('g',number(x));return v.m?row_(Object.assign(nd('m','',v.m.map(r=>row_(...r.map(g)))),{ok:true})):Array.isArray(v)?row_(nd('l','',v.map(x=>row_(g(x))))):row_(g(v))}
+const comma=s=>{let[i,f]=s.split('.'),o='';for(let k=0;k<i.length;k++)o+=(k&&(i.length-k)%3==0?',':'')+i[k];return o+(f==null?'':'.'+f)};
+function number(v){const a=Math.abs(v),s=v<0?'−':'';if(a&&(a>=1e15||a<5e-6)){let[m,e]=a.toExponential(5).split('e');return s+m.replace(/\.?0+$/,'')+'×10^'+e.replace('+','').replace('-','−')} // 소수 다섯째 자리까지, 세 자리마다 쉼표
+  let t=a.toFixed(5).replace(/\.?0+$/,'');return(t=='0'?'':s)+comma(t)}
+// ----- 그리기: 크기를 재고(size), 자리를 주고(put_), 그린다(ink). y 는 글자 기준선
+const FS=['F24','F18'],AX=[8,6],AS=[20,15],DS=[5,4],SY={'+':'+','-':'−',':=':':=','=':'='};
+const sym=n=>n.v=='*'?(n.d?'·':'×'):n.v=='/'?(n.d?'/':'÷'):SY[n.v];
+const lab=n=>n.t=='o'?sym(n):n.t=='n'?(n.v[0]=='-'?'−'+comma(n.v.slice(1)):comma(n.v)):n.v;
+const deg2=n=>n.c[0].c.length==1&&n.c[0].c[0].v=='2'&&!inside(cu,n.c[0]); // 차수 2는 커서가 있을 때만 보인다
+function size(n,l){n.l=l;const F=FS[l],ax=AX[l];
+  if(!'rfpqsml'.includes(n.t)){n.w=n.t=='n'&&!n.v?(l?11:14):width(F,lab(n))+(n.t=='o'?(l?6:12):0);n.a=AS[l];n.b=DS[l];return}
+  const[a,b]=n.c;for(const k of n.c)size(k,n.t=='f'?(depth(n,'f')>1?1:l):n.t=='p'&&k==b||n.t=='s'&&k==a?1:l);
+  if(n.t=='r'){n.w=n.c.reduce((s,k)=>s+k.w,0);n.a=Math.max(AS[l],...n.c.map(k=>k.a));n.b=Math.max(DS[l],...n.c.map(k=>k.b))}
+  if(n.t=='f'){n.w=Math.max(a.w,b.w)+10;n.a=ax+4+a.b+a.a;n.b=Math.max(DS[l],b.a+4-ax+b.b)}
+  if(n.t=='p'){n.w=a.w+b.w+1;n.a=a.a-9+b.a+b.b;n.b=a.b}
+  if(n.t=='q'){n.w=a.w+18;n.a=a.a+1;n.b=a.b+1}
+  if(n.t=='s'){n.k=deg2(n)?0:Math.max(0,a.w-6);n.w=n.k+18+b.w+3;n.a=b.a+5;if(!deg2(n))n.a=Math.max(n.a,Math.ceil((b.a+b.b)*.45)-b.b+a.a+a.b);n.b=b.b+1}
+  if(n.t=='m'||n.t=='l'){const w=n.cw=n.c[0].c.map((_,j)=>Math.max(...n.c.map(r=>r.c[j].w))),h=n.c.reduce((s,r)=>s+r.a+r.b+4,0);n.w=w.reduce((s,v)=>s+v+12,0)+(n.t=='m'?12:4);n.a=(h>>1)+ax;n.b=h-n.a+1}}
+function put_(n,x,y){n.x=x;n.y=y;const[a,b]=n.c,ax=AX[n.l];if(n.t=='r')for(const k of n.c){put_(k,x,y);x+=k.w}
+  if(n.t=='f'){put_(a,x+(n.w-a.w>>1),y-ax-3-a.b);put_(b,x+(n.w-b.w>>1),y-ax+4+b.a)}if(n.t=='p'){put_(a,x,y);put_(b,x+a.w+1,y-a.a+9-b.b)}if(n.t=='q')put_(a,x+9,y);
+  if(n.t=='s'){put_(b,x+n.k+18,y);put_(a,x,y+b.b-Math.ceil((b.a+b.b)*.45)-a.b)}
+  if(n.t=='m'||n.t=='l'){let v=y-n.a+2;for(const r of n.c){v+=r.a;r.x=x;r.y=v;let u=x+(n.t=='m'?12:14);r.c.forEach((k,j)=>{put_(k,n.t=='m'?u+(n.cw[j]-k.w>>1):u,v);u+=n.cw[j]+12});v+=r.b+4}}}
+function curve(x,y0,y1,s,c){const m=(y0+y1)/2,h=(y1-y0)/2;shape(x-1,y0,x+8,y1,c,(u,v)=>{const t=(v-m)/h;return Math.abs(u-(s>0?x+1+5*t*t:x+6-5*t*t))-.9})}
+function ink(n,R){const F=FS[n.l],{x,y,w,a,b}=n,ax=AX[n.l],c=C.acc;
+  if(n.t=='n'){if(n.v)text(F,lab(n),x,y,C.wht);else{const h=n.l?13:17;rect(x+2,y-h+1,w-4,h,C.line);rect(x+3,y-h+2,w-6,h-2,n==cu&&caret?C.txt:C.bg)}return}
+  if(n.t=='g')return text(F,n.v,x,y,C.wht);if(n.t=='e')return text(F,n.v,x,y,C.red2);if(n.t=='o')return text(F,sym(n),x+(n.l?3:6),y,n.v==':='||n.v=='='?Q.am:c);
+  if(n.t=='v'){const r=n.p,i=ix(n),q=r.c[i-1],full=(q&&pair(q,n)?q.v:'')+n.v,z=colon(doc[R].r),tgt=doc[R].def&&doc[R].def.n==full||r==doc[R].r&&z>=0&&(fold(r.c.slice(0,z)).length==1&&i<z||fold(r.c.slice(z+1)).length==1&&i>z),ok=tgt||known(full,R);
+    text(F,n.v,x,y,ok?C.grn:C.red2);if(!ok)for(let u=0;u<w;u++){const v=u%6;mark(x+u,y+3,x+u+1,y+6);dot(x+u,y+3+(v<3?v:6-v>2?2:6-v),C.red2,15)}return}
+  if(n.t=='f')rect(x+2,y-ax,w-4,2,c);if(n.t=='q'){curve(x+1,y-a,y+b,1,c);if(n.ok)curve(x+w-9,y-a,y+b,-1,c);else curve(x+w-9,y-a,y+b,-1,C.line)}
+  if(n.t=='s'){const k=x+n.k,h=(a+b)*.4;line(k+2,y+b-h,k+5,y+b-h-1,2,c);line(k+5,y+b-h-1,k+9,y+b-2,2.4,c);line(k+9,y+b-2,k+15,y-n.c[1].a-3,2,c);rect(k+15,y-n.c[1].a-4,w-n.k-16,2,c);if(deg2(n))return ink(n.c[1],R)}
+  if(n.t=='m'){for(const[u,s]of[[x+3,1],[x+w-5,-1]]){rect(u,y-a+1,2,a+b-2,c);rect(s>0?u:u-4,y-a+1,6,2,c);rect(s>0?u:u-4,y+b-3,6,2,c)}}if(n.t=='l'){rect(x+4,y-a+2,2,a+b-4,c);rect(x+4,y-a+2,6,2,c);rect(x+4,y+b-4,6,2,c)}
+  for(const k of n.c)ink(k,R)}
+const code=n=>n.t+(n.v||'')+(n.d?'!':'')+(n.ok?'.':'')+(n==cu?'@'+sd:'')+(selN.includes(n)?'#':'')+'('+n.c.map(code).join()+')';
+const X0=44,X1=472,Y0=42,Y1=286;
+function box(){const k=selN.length?selN:[cu],z=k[k.length-1];return[k[0].x,Math.min(...k.map(n=>n.y-n.a)),z.x+z.w,Math.max(...k.map(n=>n.y+n.b))]}
+function drawDoc(all){let y=0;doc.forEach(L=>{size(L.r,0);let a=L.r.a,b=L.r.b;if(L.res){size(L.res,0);a=Math.max(a,L.res.a);b=Math.max(b,L.res.b)}L.a=a;L.h=Math.max(36,a+b+12);L.pad=(L.h-a-b)>>1;if(L.err)L.h+=22;L.top=y;y+=L.h});
+  const L=doc[li],vh=Y1-Y0,o=scrY;if(L.top+L.h-scrY>vh)scrY=L.top+L.h-vh;if(L.top<scrY)scrY=L.top;scrY=Math.max(0,Math.min(scrY,Math.max(0,y-vh)));if(o!=scrY)all=true;
+  CT=Y0;CB=Y1;doc.forEach((l,i)=>{const g=[l.top,l.h,i==li,i==li&&caret,code(l.r),l.res?code(l.res):'',l.err,[...names(l.r.c)].map(n=>known(n,i)).join('')].join('|');if(!all&&g==l.sig)return;l.sig=g;const t=Y0+l.top-scrY;if(t+l.h<=Y0||t>=Y1)return;cut();drawLine(l,i,t);cut()});
+  const e=Y0+y-scrY;if(e<Y1&&(all||e!=endY)){cut();rect(0,e,W,Y1-e,C.bg);cut()}endY=e;CT=0;CB=H}
+let endY=0;
+function drawLine(L,i,t){const me=i==li;rect(0,t,W,L.h,me?C.bar:C.bg);if(me)rect(0,t,4,L.h,C.acc);text('F18',''+(i+1),34,t+L.pad+L.a,me?C.acc:C.line2,2);const y=t+L.pad+L.a,rw=L.res?L.res.w+width('F24','=')+16:0,lim=X1-rw,w=L.r.w;put_(L.r,X0,y);
+  let off=0;if(me&&w>lim-X0){const b=box();off=Math.max(0,Math.min(b[2]-lim+30,w-(lim-X0)+4));if(b[0]-off<X0)off=Math.max(0,b[0]-X0-10);put_(L.r,X0-off,y)}
+  CL=X0-2;CR=Math.min(X1,lim);if(me){const b=box(),e=!selN.length&&isE(cu);if(sd){const x=sd=='open'?b[0]:b[2]-9;rrect(x,b[1],9,b[3]-b[1],2,C.line2)}else if(!e){rrect(b[0]-1,b[1],b[2]-b[0]+2,b[3]-b[1],3,caret?C.acc:C.line);rrect(b[0]+1,b[1]+2,b[2]-b[0]-2,b[3]-b[1]-4,2,C.line)}}
+  ink(L.r,i);CL=0;CR=W;if(!me&&w>lim-X0)text('F18','…',lim-14,y,C.mid);
+  if(L.res){const x=Math.min(X0+w,lim);text('F24','=',x+8,y,Q.am);put_(L.res,x+width('F24','=')+16,y);ink(L.res,i)}
+  if(L.err)text('F18',L.err,X0,t+L.h-9,C.red2)}
+function drawHint(){cut();rect(0,288,W,32,C.bar);const k=cell(),q=note?[note,C.grn]:k&&!k.m.ok?['Space 다음 열   [ 다음 행   ] 완성',C.txt]:[selN.length?'Space 더 넓게   ESC 지우기':cu.p&&cu.p.p?'Space 바깥으로   ESC 지우기':'Space 묶기   ESC 지우기',C.mid];text('F18',fit('F18',q[0],310),14,310,q[1]);text('F18','ESC 길게 목록으로',466,310,C.mid,2);cut()}
 function fit(f,s,w){if(width(f,s)<=w)return s;while(width(f,s+'…')>w)s=s.slice(0,-1);return s+'…'}
-function drawVars(){cut();rect(0,40,W,30,C.bg);['x','y','z'].forEach((k,i)=>{const X=14+i*154;text('F18',k,X,61,C.acc);text('F18',vars[k]==null?'없음':fit('F18',number(vars[k]),122),X+16,61,vars[k]==null?C.line2:C.txt)});rect(0,70,W,1,C.line);cut()}
-function drawHist(){cut();rect(0,72,W,84,C.bg);const n=hist.length-(done&&!er?1:0);for(let k=0;k<3;k++){const h=hist[n-3+k];if(!h)continue;const y=92+k*28,r='= '+h[1];text('F18',r,466,y,C.txt,2);text('F18',fit('F18',shown(h[0]),436-width('F18',r)),14,y,C.mid)}rect(0,156,W,1,C.line);cut()}
-function drawInput(){cut();rect(0,158,W,44,C.bg);let c=0,t=0;for(let i=0;i<ex.length;i++){const w=width('F24',cell(ex,i));if(i<ps)c+=w;t+=w}
-  const off=Math.max(0,Math.min(c-(t-c>40?400:448),Math.max(0,t-448)));CL=14;CR=466;let x=14-off;for(let i=0;i<ex.length;i++)x=text('F24',cell(ex,i),x,189,C.wht);if(!done&&caret)rect(13+c-off<14?14:13+c-off,167,2,28,C.acc);CL=0;CR=W;cut()}
-function drawResult(){cut();rect(0,204,W,82,C.bg);if(er)text('F24',ERR[er],466,256,C.red2,2);else if(res){const f=width('F40','= '+res)>452?'F24':'F40';text(f,'= '+res,466,260,C.wht,2)}cut()}
-function drawHint(){cut();rect(0,288,W,32,C.bar);text('F18',ex?'ESC 지우기   Space 답':'Space 답',14,310,C.mid);text('F18','ESC 길게 목록으로',466,310,C.mid,2);cut()}
-function calc(){scr='calc';ex='';ps=0;done=false;er=0;res='';hp=hist.length;caret=true;frame(ITEMS[0],'','');drawVars();drawHist();drawInput();drawResult();drawHint();D.q=[];mark(0,0,W,H)}
-function edit(s,q){const e=!ex!=!s,h=done&&!er;ex=s;ps=q;done=false;caret=true;if(h)drawHist();if(er||res){er=0;res='';drawResult()}drawInput();if(e)drawHint()}
-function put(c){if(done&&!er){const s='+-*/^'.includes(c)?'A':'';if((s+c).length)edit(s+c,s.length+1);hp=hist.length;return}if(ex.length<NMAX)edit(ex.slice(0,ps)+c+ex.slice(ps),ps+1)}
-function warn(n){er=n;res='';drawResult()}
-function enter(){if(!ex||done)return;let k='',s=ex;if(s[1]=='='){k=s[0];s=s.slice(2)}const v=solve(s);if(bad){warn(bad);return} // 틀리면 식을 그대로 두고 고치게 한다
-  ans=v;er=0;res=number(v);if(k){vars[k]=v;drawVars()}hist.push([ex,res]);if(hist.length>HMAX)hist.shift();hp=hist.length;done=true;drawHist();drawInput();drawResult()}
-function recall(d){const n=hist.length;if(done&&!er)hp=n-1;const q=hp+d;if(q<0||q>n||(q==n&&hp==n))return;if(hp==n)draft=ex;hp=q;const s=q==n?draft:hist[q][0];edit(s,s.length)}
-function calcKey(k){
-  if(k=='ESC'){const q=done?ex.length:ps;if(q)edit(ex.slice(0,q-1)+ex.slice(q),q-1)}
-  else if(k=='ENTER')enter();else if(k=='UP')recall(-1);else if(k=='DOWN')recall(1);
-  else if(k=='LEFT')edit(ex,done?ex.length:Math.max(0,ps-1));else if(k=='RIGHT')edit(ex,done?ex.length:Math.min(ex.length,ps+1));
-  else if(k==':='){if(!done&&ps==1&&'xyz'.includes(ex[0])&&ex[1]!='=')put('=');else if(!done)warn(7)}
-  else if(k=='SPACE'){if(ans!=null)put('A')}else put(k=='SQRT'?'S':k)}
-function tick(){if(scr=='calc'&&!done){caret=!caret;drawInput()}} // 0.5초마다 부른다: 커서 깜박임
+function calc(){scr='calc';note='';selN=[];li=doc.length-1;if(!blank(R0())&&doc[li].ok&&doc.length<LMAX){doc.push(newLine());li++}at(endOf(R0()));caret=true;frame(ITEMS[0],'','');drawDoc(true);drawHint();D.q=[];mark(0,0,W,H)}
+function calcKey(k){doc[li].err='';note='';caret=true;const L=doc[li];
+  if(k=='ESC')back();else if(k=='ENTER')enter();else if(k=='UP')hop(-1);else if(k=='DOWN')hop(1);else if(k=='LEFT')goLeft();else if(k=='RIGHT')goRight();else if(k=='SPACE')widen();
+  else if(k==':=')putColon();else if(k=='SQRT')putRoot();else if(k=='^')putPow();else if(k=='(')putParen();else if(k==')')closeParen();else if(k=='[')matOpen();else if(k==']')matClose();
+  else if('xyz'.includes(k))putVar(k);else if('+-*/'.includes(k))putOp(k);else putNum(k);if(!L.ok&&L.def)recalc();drawDoc();drawHint()}
+const str=n=>n.t=='r'?n.c.map(str).join(''):n.t=='f'?'{'+str(n.c[0])+'|'+str(n.c[1])+'}':n.t=='p'?str(n.c[0])+'^{'+str(n.c[1])+'}':n.t=='q'?'('+str(n.c[0])+(n.ok?')':''):n.t=='s'?'√'+(str(n.c[0])=='2'?'':'<'+str(n.c[0])+'>')+'{'+str(n.c[1])+'}':n.t=='m'||n.t=='l'?'['+n.c.map(r=>r.c.map(str).join(', ')).join('; ')+']':isE(n)?'□':n.t=='o'?' '+sym(n)+' ':lab(n); // 화면 읽기와 시험용
+const calcSay=()=>(li+1)+'번째 줄 '+str(R0())+(doc[li].res?' = '+str(doc[li].res):'')+(doc[li].err?'. '+doc[li].err:'')+(li&&doc[li-1].ok&&blank(R0())?'. 윗줄 '+str(doc[li-1].r)+(doc[li-1].res?' = '+str(doc[li-1].res):''):'');
+function tick(){if(scr=='calc'){caret=!caret;drawDoc()}} // 0.5초마다 부른다: 커서 깜박임
 
 // ----- 사격용 계산기: 한 발 0~10점
 // 숫자를 누르면 바로 한 발로 들어간다. 1 다음에 0을 누르면 10점이 된다(1점과 0점을 따로 넣으려면 사이에 +)
@@ -275,7 +459,7 @@ function gameSay(){return GAME[gm].n+'. '+(gm==3?'섬 '+T4.filter(t=>t.go).lengt
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
 function boot(n){ // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
-  if(n==0){scr='boot';fn=false;escT=-1;cur=sb=0;cfg=[[4,1],[2,1],[4,15],[]];auto=false;streak=champ=0;snds.length=0;sc=[];ans=null;hist=[];draft='';vars={x:null,y:null,z:null};rect(0,0,W,H,C.blk);return 350}
+  if(n==0){scr='boot';fn=false;escT=-1;cur=sb=0;cfg=[[4,1],[2,1],[4,15],[]];auto=false;streak=champ=0;snds.length=0;sc=[];doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0]);rect(0,0,W,H,C.blk);return 350}
   if(n==1){rect(0,0,W,H,C.bg);const L=FN.LOGO;bitmap(L.d,0,L.w,L.h,(W-L.w)>>1,34,C.acc);text('F40','전자타겟시스템',240,222,C.wht,1);rrect(120,250,240,10,5,C.line)}
   if(n<=5){rrect(120,250,48*n,10,5,C.acc);rect(120,272,240,28,C.bg);text('F18',STEPS[n-1],240,292,C.mid,1);return n==5?650:420}
   menu();return 0}
@@ -288,7 +472,7 @@ const cx=$('lcd').getContext('2d'),im=cx.createImageData(W,H),out=new Uint32Arra
 let said='';
 function flush(){cut();play();for(const[x0,y0,x1,y1]of D.q){for(let y=y0;y<y1;y++)for(let x=x0,i=y*W+x;x<x1;x++,i++){const p=fb[i],r=p>>11,g=p>>5&63,b=p&31;out[i]=0xff000000|(b<<3|b>>2)<<16|(g<<2|g>>4)<<8|(r<<3|r>>2)}
   cx.putImageData(im,0,0,x0,y0,x1-x0,y1-y0);D.px+=(x1-x0)*(y1-y0)}D.q=[];
-  const say=scr=='boot'?'켜지는 중':scr=='menu'?'목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨':scr=='calc'?'일반 계산기. '+(ex?shown(ex):'빈 식')+(er?'. '+ERR[er]:res?' = '+res:''):scr=='score'?'사격점수 계산기. '+sc.length+'회, 총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?'사격시스템 하위 목록, '+(sb+1)+'번 '+GAME[sb].n+' 선택됨':scr=='game'?gameSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
+  const say=scr=='boot'?'켜지는 중':scr=='menu'?'목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨':scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+sc.length+'회, 총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?'사격시스템 하위 목록, '+(sb+1)+'번 '+GAME[sb].n+' 선택됨':scr=='game'?gameSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
 // 키캡 글자는 실물 각인과 같다. [큰 글자, 작은 글자, 모양]
 const CAP=[['7','x'],['8','y'],['9','z'],['÷','√'],['ESC','←','red sm esc'],['4','['],['5','↑'],['6',']'],['×','^'],['Space','','sm'],['1','←'],['2','↓'],['3','→'],['−',''],['Enter',':=\n=','gry sm ent'],['FN','','gry sm'],['0','('],['.',')'],['+','']];
 const NM={'÷':'나누기','×':'곱하기','−':'빼기','+':'더하기','.':'점','FN':'Fn'},FI=15,EI=4,btns=CAP.map(([a,b,c],i)=>{const e=document.createElement('button');e.type='button';e.className=c||'';e.setAttribute('aria-label',(NM[a]||a)+(KEYS[i][1]?', Fn과 함께 '+b.split('\n')[0]:i==EI?', 1초 누르면 목록으로':''));
