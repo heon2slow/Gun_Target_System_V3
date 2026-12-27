@@ -436,7 +436,7 @@ function subRow(i){const y=90+i*50,s=i==sb;rect(46,y,254,44,C.bg);const m=sg==2,
 function subPanel(){const g=SL()[sb];rect(308,46,164,238,C.bg);rrect(308,46,164,238,7,C.bar);sg==2?gicon(sb,390,122):uicon(sb,390,122);g.d.forEach((s,i)=>text('F18',s,390,216+i*24,C.txt,1))}
 function gicon(i,x,y){const c=GAME[i].c;
   if(i==0){rrect(x-7,y-62,14,14,3,C.txt);line(x+34,y-38,x+42,y-46,8,C.txt);circle(x,y,46,C.txt);circle(x,y,38,C.bg);arc(x,y,29,9,-1.57,1.2,c);line(x,y,x+17,y-19,5,c);circle(x,y,5,C.wht)}
-  if(i==1){figure(x-30,y+46,1,Q.p1,C.wht);figure(x+30,y+46,1,Q.p2,C.wht)}
+  if(i==1){figure(x-34,y+46,1,Q.p1,C.wht);figure(x+34,y+46,1,Q.p2,C.wht)}
   if(i==2){for(const[r,q]of[[50,C.txt],[39,C.line],[28,C.txt],[16,c]])circle(x,y,r,q);[[-22,-18],[20,-26],[27,16],[-14,26],[2,-2]].forEach(p=>{circle(x+p[0],y+p[1],6,C.bg);circle(x+p[0],y+p[1],3,Q.gold)})}
   if(i==3){figure(x,y+40,1,Q.body,c);for(const r of[44,56]){arc(x,y-4,r,5,-.6,.6,c);arc(x,y-4,r,5,2.55,3.15,c);arc(x,y-4,r,5,-3.15,-2.55,c)}}}
 // 실물 표적판(70 x 110 mm)의 외곽: [바닥에서 높이, 가운데에서 폭의 반]. 높이 110 mm 를 92점으로 줄였다
@@ -444,7 +444,7 @@ const PLATE=[[0,12.7],[.8,15],[2,17],[2.8,17.8],[4.6,19],[23.3,28.4],[25.2,29.1]
 function figure(x,y,k,c,c2){ // 표적판. (x, y) = 바닥 가운데, k: 선 정도(1 = 높이 92)
   const s=Math.max(k,.07),h=92*s;let i=0,py=-1;
   shape(x-31,y-h-1,x+31,y,c,(X,Y)=>{const v=(y-Y)/s;if(v>=92)return(v-92)*s+.5;if(Y!=py){py=Y;i=0;while(PLATE[i+1][0]<v)i++}const p=PLATE[i],q=PLATE[i+1],m=(q[1]-p[1])/(q[0]-p[0]);return(Math.abs(X-x)-p[1]-m*(v-p[0]))/Math.hypot(1,m/s)});
-  if(k>.3)for(const[r,q]of[[17,Q.ring],[12,c],[7,c2]])shape(x-r-1,y-(42+r)*k-1,x+r+1,y-(42-r)*k+1,q,(X,Y)=>(Math.hypot(X-x,(y-Y)/k-42)-r)*Math.max(k,.35))}
+  if(k>.3)for(const[r,q]of[[18,Q.ring],[13,c],[6,c2]])shape(x-r-1,y-(42+r)*k-1,x+r+1,y-(42-r)*k+1,q,(X,Y)=>(Math.hypot(X-x,(y-Y)/k-42)-r)*Math.max(k,.35))}
 function side(i){return gm==1?(i<2?Q.p1:Q.p2):GAME[gm].c}
 function lane(i,force){const t=T4[i],x=CX[i],hot=t.hit>=0&&clk-t.hit<220?1:0,use=st=='set'||st=='wait'||gm==3||bit(i),key=[t.k.toFixed(2),hot,use,gm,st=='run'].join();if(!force&&key==t.old)return false;t.old=key;
   const up=t.k>.05,c=side(i);cut();rect(x-55,156,110,130,Q.field);rrect(x-52,158,104,126,8,up?Q.lane:C.bar);if(up&&use)rrect(x-52,158,104,4,2,c);rrect(x-52,250,104,34,8,Q.floor);rect(x-52,250,104,10,Q.floor);
@@ -531,10 +531,17 @@ function boot(n){ // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0
 // ===== 브라우저 쪽: 글꼴 풀기, 화면 내보내기, 누르기 =====
 const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 for(const k in SIMFONT)FN[k]={...SIMFONT[k],d:un(SIMFONT[k].d)};
-const cx=$('lcd').getContext('2d'),im=cx.createImageData(W,H),out=new Uint32Array(im.data.buffer);
+// 480 x 320 을 보이는 크기의 실제 화소에 맞춰 면적 평균으로 옮긴다. 브라우저에 맡기면 줄일 때 가는 선과 간격이 한쪽만 얇아진다
+const cv=$('lcd'),cx=cv.getContext('2d');let im,out,DW=0,DH=0,WX,WY;
+const span=(n,N)=>Array.from({length:n},(_,i)=>{const a=i*N/n,b=(i+1)*N/n,q=[];for(let k=Math.floor(a);k<b-1e-6;k++)q.push(k,(Math.min(b,k+1)-Math.max(a,k))/(b-a));return q}); // 화소마다 [원본 자리, 몫, ...]
+function fit(){const w=Math.min(1440,Math.max(120,Math.round(cv.getBoundingClientRect().width*devicePixelRatio))),h=Math.round(w*H/W);if(w==DW)return;DW=cv.width=w;DH=cv.height=h;im=cx.createImageData(w,h);out=new Uint32Array(im.data.buffer);WX=span(w,W);WY=span(h,H);blit(0,0,W,H)}
+function blit(x0,y0,x1,y1){const a=Math.floor(x0*DW/W),b=Math.min(DW,Math.ceil(x1*DW/W)),c=Math.floor(y0*DH/H),d=Math.min(DH,Math.ceil(y1*DH/H));
+  for(let y=c;y<d;y++){const v=WY[y];for(let x=a;x<b;x++){const u=WX[x];let R=0,G=0,B=0;for(let j=0;j<v.length;j+=2)for(let i=0;i<u.length;i+=2){const p=fb[v[j]*W+u[i]],m=v[j+1]*u[i+1];R+=(p>>11)*m;G+=(p>>5&63)*m;B+=(p&31)*m}
+    out[y*DW+x]=0xff000000|Math.round(B*255/31)<<16|Math.round(G*255/63)<<8|Math.round(R*255/31)}}
+  cx.putImageData(im,0,0,a,c,b-a,d-c)}
+new ResizeObserver(fit).observe(cv);addEventListener('resize',fit);
 let said='';
-function flush(){cut();if(hushU){hushU=false;hush()}play();for(const[x0,y0,x1,y1]of D.q){for(let y=y0;y<y1;y++)for(let x=x0,i=y*W+x;x<x1;x++,i++){const p=fb[i],r=p>>11,g=p>>5&63,b=p&31;out[i]=0xff000000|(b<<3|b>>2)<<16|(g<<2|g>>4)<<8|(r<<3|r>>2)}
-  cx.putImageData(im,0,0,x0,y0,x1-x0,y1-y0);D.px+=(x1-x0)*(y1-y0)}D.q=[];
+function flush(){if(!DW)fit();cut();if(hushU){hushU=false;hush()}play();for(const[x0,y0,x1,y1]of D.q){blit(x0,y0,x1,y1);D.px+=(x1-x0)*(y1-y0)}D.q=[];
   const say=scr=='boot'?'켜지는 중':scr=='menu'?'목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨':scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+sc.length+'회, 총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?ITEMS[sg]+' 하위 목록, '+(sb+1)+'번 '+SL()[sb].n+' 선택됨':scr=='game'?gameSay():scr=='util'?utilSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
 // 키캡 글자는 실물 각인과 같다. [큰 글자, 작은 글자, 모양]
 const CAP=[['7','x'],['8','y'],['9','z'],['÷','√'],['ESC','←','red sm esc'],['4','['],['5','↑'],['6',']'],['×','^'],['Space','','sm'],['1','←'],['2','↓'],['3','→'],['−','('],['Enter',':=\n=','gry sm ent'],['FN','','gry sm'],['0',''],['.','10'],['+',')']];
