@@ -420,7 +420,7 @@ const GAME=[ // 색은 모두 국방색(사격시스템의 색). 이름, 색, �
   {n:'타임어택',c:Q2.ol,d:['모두 쓰러뜨리는','데 걸린 시간을','잽니다'],o:[['타겟 수',1,4,'개'],['세트 수',1,4,'세트']]},
   {n:'1 대 1 대전',c:Q2.ol,d:['자기 타겟을 먼저','다 쓰러뜨리면','이깁니다'],o:[['한 사람 타겟',1,2,'개'],['세트 수',1,4,'세트']]},
   {n:'하이스코어',c:Q2.ol,d:['정한 시간 동안','몇 개나 맞히는지','겨룹니다'],o:[['타겟 수',1,4,'개'],['제한 시간',5,30,'초']]},
-  {n:'랜덤슈팅',c:Q2.ol,d:['무작위로 서는','타겟을 맞혀 몇','라운드까지 갈까'],o:[['한 라운드 타겟',1,2,'개'],['하트',1,3,'개'],['기본 시간',10,60,'초',5]]},
+  {n:'랜덤슈팅',c:Q2.ol,d:['무작위로 서는','타겟을 맞혀 몇','라운드까지 갈까'],o:[['한 라운드 타겟',1,2,'개'],['하트',1,5,'개'],['기본 시간',10,60,'초',5]]},
   {n:'타겟 점검',c:Q2.ol,d:['타겟을 세우고','눕히며 상태를','확인합니다'],o:[]}];
 const Q={am:rgb(0xffb02e),p1:rgb(0x2f7dff),p2:rgb(0xe8473c),p1d:rgb(0x0c2656),p2d:rgb(0x4a1518),field:rgb(0x0a1a33),floor:rgb(0x152b4d),lane:rgb(0x173259),slab:rgb(0x3b5680),body:rgb(0xe9eef6),ring:rgb(0x2a3b57),gold:rgb(0xffd84a)};
 const UPMS=200,DNMS=260,ONE=7000,CX=[64,181,299,416]; // 세우는 시간, 넘어지는 시간, 타겟 하나당 제한 시간, 타겟 자리
@@ -486,7 +486,7 @@ function drawOpts(){top0();const g=GAME[gm];
   if(gm==4){text('F24','타겟 4개 연결됨 (가상)',14,74,C.txt);text('F18','맞으면 눕고, 자동을 켜면 2초 뒤 다시 섭니다',14,104,C.mid);drawCheck();return}
   g.o.forEach((o,j)=>{const y=gm==3?43+j*36:46+j*38,s=j==opt,v=cfg[gm][j],x0=176,w=196;rrect(8,y,464,34,7,s?C.line:C.bar);if(s)rrect(8,y,5,34,2,g.c);text('F18',o[0],22,y+24,s?C.wht:C.mid);
     if(s){text('F18','←',150,y+24,v>o[1]?g.c:C.line2);text('F18','→',384,y+24,v<o[2]?g.c:C.line2)}
-    if(gm==3&&j==1){for(let i=0;i<o[2];i++)heartBox(x0+w/2+(i-1)*36,y+18,i<v)}
+    if(gm==3&&j==1){for(let i=0;i<o[2];i++)heartBox(x0+w/2+(i-(o[2]-1)/2)*36,y+18,i<v)}
     else if(o[2]<=4){const n=o[2],q=(w-(n-1)*6)/n|0;for(let i=0;i<n;i++)rrect(x0+i*(q+6),y+11,q,12,4,i<v?g.c:C.bg)}else{rrect(x0,y+11,w,12,5,C.bg);rrect(x0,y+11,Math.max(12,w*(v-o[1]+1)/(o[2]-o[1]+1)|0),12,5,g.c)}
     text('F24',v+o[3],462,y+26,s?C.wht:C.txt,2)});
   if(gm!=3)text('F18',gm==2?'다 쓰러지면 무작위로 다시 섭니다':'제한 시간 '+limit()/1000+'초 (타겟 하나에 7초)',14,143,C.mid);if(gm==1&&streak){const q=champ+'P '+streak+'연승',w=width('F18',q)+16;rrect(468-w,124,w,25,6,champ==1?Q.p1:Q.p2);text('F18',q,476-w,142,C.wht)}cut()}
@@ -514,7 +514,7 @@ function randStep(){ // 랜덤슈팅의 진행
   shootAuto();return st!='run'||clock()}
 function heart(x,y,d,c){shape(x-d*1.3,y-d*1.3,x+d*1.3,y+d+1,c,(X,Y)=>{const u=Math.abs(X-x),v=Y-y;return Math.min((u+Math.abs(v)-d)*.71,Math.hypot(u-d/2,v+d/2)-d*.707)})}
 function heartBox(x,y,on){heart(x,y,12.5,on?C.wht:C.mid);heart(x,y,9.6,on?C.red:C.bg);if(on)circle(x-5,y-5,2.4,C.wht)} // 하트 그릇: 찬 하트는 흰 테두리와 반짝임, 빈 하트는 테두리만
-function hearts(){const n=cfg[3][1];for(let i=0;i<n;i++)heartBox(454-(n-1-i)*31,59,i<hp)} // 오른쪽부터 빈다
+function hearts(){const n=cfg[3][1];for(let i=0;i<n;i++)heartBox(454-(n-1-i)*30,59,i<hp)} // 오른쪽부터 빈다
 function shootAuto(){if(!auto||clk<ta)return;const a=[0,1,2,3].filter(i=>bit(i)&&T4[i].go&&T4[i].k>.8&&(gm!=1||i>1));if(a.length){hit(a[Math.floor(rnd()*a.length)]);ta=clk+350+rnd()*750}} // 가상 사수. 대전에서는 2P만 맡는다
 // 위쪽 상황판
 function blockP(s,lit){const x=s?322:8,c=s?Q.p2:Q.p1,n=cfg[1][1];rrect(x,46,150,100,9,lit?c:s?Q.p2d:Q.p1d);text('F40',(s+1)+'P',x+75,92,lit?C.wht:C.mid,1);const w=26,x0=x+75-(n*w+(n-1)*6)/2;for(let i=0;i<n;i++)rrect(x0+i*(w+6),108,w,14,4,i<sets[s]?Q.gold:C.bg);text('F18',sets[s]+' / '+n+' 세트',x+75,141,lit?C.wht:C.mid,1)}
@@ -524,7 +524,7 @@ function drawRun(){top0();const g=GAME[gm];
   if(gm==2){text('F18','점수',14,66,C.mid);text('F84',''+pts,56,130,C.wht)}
   if(gm==3){text('F18','라운드',14,60,C.mid);text('F84',''+ro,14,137,C.wht);hearts()}
   tOld='';cut();clock()}
-function clockR(){const a=Math.max(0,bank-drain(rt())),b=Math.max(0,rl()-rt()),z=pace(rt()),s=sec(a)+sec(b)+mg+z,A=all();if(s==tOld)return false;tOld=s;cut();rect(220,46,150,28,C.bg);if(rs<0&&mg)text('F18',mg,220,66,mgc);else text('F18','시간 ×'+z.toFixed(1),220,66,z<2?C.mid:z<3?Q.gold:C.red2);cut();rect(220,74,250,76,C.bg);
+function clockR(){const a=Math.max(0,bank-drain(rt())),b=Math.max(0,rl()-rt()),z=pace(rt()),s=sec(a)+sec(b)+mg+z,A=all();if(s==tOld)return false;tOld=s;cut();rect(220,46,98,28,C.bg);if(rs<0&&mg)text('F18',mg,220,66,mgc);else text('F18','시간 ×'+z.toFixed(1),220,66,z<2?C.mid:z<3?Q.gold:C.red2);cut();rect(220,74,250,76,C.bg);
   [['전체 시간',a,A],['이번 라운드',b,rl()]].forEach(([t,v,m],j)=>{const y=j*37,f=v/m,q=f<.25;text('F18',t,220,92+y,C.mid);text('F24',sec(v),466,94+y,q?C.red2:C.wht,2);rect(220,99+y,246,9,C.bar);rect(220,99+y,246*f|0,9,q?C.red:j?Q.gold:GAME[3].c)});cut();return true}
 function clock(){if(gm==3)return clockR();const e=clk-t0,l=limit(),v=gm==2?Math.max(0,l-e):e,s=sec(v),f=Math.max(0,1-e/l),q=f<.25?C.red:GAME[gm].c;if(s==tOld)return false;tOld=s;cut();
   if(gm==0){rect(105,46,262,76,C.bg);text('F84',s,240,114,C.wht,1);cut();rect(14,132,452,10,C.bar);rect(14,132,452*f|0,10,q)}
