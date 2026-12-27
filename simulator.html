@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전자타겟시스템 - 소프트웨어 시뮬레이션</title>
+<style>
+:root{color-scheme:light;--ink:#1d2329;--sub:#59636e;--acc:#0b6bcb;--vh:100vh;--u:min(calc((100vw - 16px)/120),calc((var(--vh) - 72px)/176))}
+@supports(height:100dvh){:root{--vh:100dvh}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{min-height:var(--vh);display:flex;flex-direction:column;align-items:center;background:#e4e8ec;color:var(--ink);font:15px/1.4 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+header{flex:none;display:flex;gap:8px;padding:10px 8px 8px}
+.btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:20px;border:1px solid #c3cad2;background:#fff;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn svg{width:18px;height:18px}.btn.home{background:#0f4c81;border-color:#0f4c81;color:#fff}
+.btn:hover{border-color:var(--acc)}.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding-bottom:8px}
+/* 기기: 1u = 1 mm. 화면 83.52 x 55.68, 키 간격 19.05, 키 18.4 는 실제 치수 */
+#dev{display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lid,.base{width:calc(120*var(--u));background:linear-gradient(#fdfdfd,#eff1f3);border:1px solid #cdd3d9;border-radius:calc(4*var(--u));box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) #2a3a4a33;display:flex;align-items:center;justify-content:center}
+.lid{height:calc(76*var(--u))}.base{height:calc(90*var(--u))}
+.hinge{width:calc(92*var(--u));height:calc(6*var(--u));background:repeating-linear-gradient(90deg,#d5dade 0 calc(18.2*var(--u)),#aeb6be calc(18.2*var(--u)) calc(18.4*var(--u)))}
+.glass{padding:calc(3*var(--u)) calc(6*var(--u));background:#0b0d10;border-radius:calc(1.5*var(--u))}
+#lcd{display:block;width:calc(83.52*var(--u));height:calc(55.68*var(--u));background:#000}
+#kb{display:grid;grid-template-columns:repeat(5,calc(19.05*var(--u)));grid-template-rows:repeat(4,calc(19.05*var(--u)))}
+#kb button{--g:0;position:relative;margin:calc(.32*var(--u));padding:0;border:1px solid #c6ccd3;border-radius:calc(2*var(--u));background:#eceff2;color:#15191d;font:500 calc(5.6*var(--u))/1 Arial,"Malgun Gothic",sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:0}
+#kb button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--led,#6fd0ff);opacity:var(--g);transition:opacity .5s ease-out;box-shadow:0 0 calc(2.5*var(--u)) var(--led,#6fd0ff)}
+#kb button.hit::before,#kb button.fnl::before{transition:none}#kb button.fnl{--g:.75}#kb button.hit{--g:1}
+#kb i{position:absolute;inset:calc(1.7*var(--u)) calc(2*var(--u)) calc(2.3*var(--u));border-radius:calc(1.6*var(--u));background:linear-gradient(#fff,#f6f7f8);box-shadow:0 1px calc(.8*var(--u)) #2a3a4a55;font-style:normal;transition:transform .06s}
+#kb button.dn i{transform:translateY(calc(.7*var(--u)));box-shadow:0 0 1px #2a3a4a88}
+#kb button.red i{background:linear-gradient(#e63228,#d4261d);color:#fff}#kb button.gry i{background:linear-gradient(#a3a9af,#989ea4)}
+#kb b,#kb s{position:absolute;font-weight:inherit;text-decoration:none;white-space:nowrap}
+#kb b{left:0;right:0;top:54%;transform:translateY(-50%);text-align:center}#kb s{left:12%;top:9%;font-size:calc(3.7*var(--u))}
+#kb .sm b{font-size:calc(3.8*var(--u));top:50%}#kb .esc b{top:36%}#kb .esc s{left:0;right:0;top:auto;bottom:14%;text-align:center}
+#kb .ent{grid-column:5;grid-row:3/5}#kb .ent b{top:auto;bottom:4%;transform:none}#kb .ent s{left:0;right:0;top:16%;text-align:center;font-size:calc(4.6*var(--u));white-space:pre;line-height:1.9}
+#kb button[aria-pressed=true]::after{content:"";position:absolute;right:calc(3.4*var(--u));top:calc(3*var(--u));width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;background:#0b6bcb;box-shadow:0 0 0 calc(.35*var(--u)) #fff}
+@media(orientation:landscape) and (max-height:560px){:root{--u:min(calc((100vw - 16px)/244),calc((var(--vh) - 58px)/91))}#dev{flex-direction:row;gap:calc(2*var(--u))}.hinge{display:none}.lid{height:calc(90*var(--u))}header{padding:6px 8px}.btn{height:36px}main{padding-bottom:4px}}
+@media(prefers-reduced-motion:reduce){#kb i,#kb button::before{transition:none}}
+</style></head><body>
+<header><a class="btn home" href="./"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2h2.7V20h5v-5.6h3.6V20h5v-8.8h2.7z"/></svg>첫 화면으로</a>
+<button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button></header>
+<main><div id="dev"><div class="lid"><div class="glass"><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
+<script src="data/sim_font.js"></script>
+<script id="ui">
+// ===== 기기에서 돌아갈 부분 =====
+// 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
+// Teensy 4.1(RAM 1 MB)과 ST7796S 에 그대로 옮길 수 있게 네모, 둥근 네모, 원, 호, 선, 비트맵 글자만 쓴다.
+const W=480,H=320,fb=new Uint16Array(W*H);
+const rgb=h=>(h>>8&0xF800)|(h>>5&0x7E0)|(h>>3&0x1F);
+const C={bg:rgb(0x071326),bar:rgb(0x0d2140),line:rgb(0x1d3a66),mid:rgb(0x8fa8cc),txt:rgb(0xd5e6ff),wht:rgb(0xffffff),acc:rgb(0x39c6ff),grn:rgb(0x4be38a),red:rgb(0xe63228),blk:0};
+const D={x0:W,y0:H,x1:0,y1:0,px:0,q:[]};   // 지금 그리는 네모와 내보낼 네모 목록(px: 지금까지 내보낸 점 수)
+function cut(){if(D.x1>D.x0&&D.y1>D.y0)D.q.push([D.x0,D.y0,D.x1,D.y1]);D.x0=W;D.y0=H;D.x1=D.y1=0} // 떨어진 자리는 따로 보낸다
+function mark(x0,y0,x1,y1){D.x0=Math.min(D.x0,Math.max(0,x0));D.y0=Math.min(D.y0,Math.max(0,y0));D.x1=Math.max(D.x1,Math.min(W,x1));D.y1=Math.max(D.y1,Math.min(H,y1))}
+function dot(x,y,c,a){ // a: 0..15 농도
+  if(a<=0||x<0||y<0||x>=W||y>=H)return;const i=y*W+x;if(a>=15){fb[i]=c;return}
+  const b=fb[i],m=(s,k)=>{const p=b>>s&k;return p+Math.round(((c>>s&k)-p)*a/15)<<s};fb[i]=m(11,31)|m(5,63)|m(0,31)}
+function rect(x,y,w,h,c){for(let j=Math.max(0,y);j<Math.min(H,y+h);j++)fb.fill(c,j*W+Math.max(0,x),j*W+Math.min(W,x+w));mark(x,y,x+w,y+h)}
+function shape(x0,y0,x1,y1,c,dist){x0=Math.floor(x0);y0=Math.floor(y0);x1=Math.ceil(x1);y1=Math.ceil(y1); // 가장자리를 부드럽게
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)dot(x,y,c,Math.round(15*Math.min(1,.5-dist(x+.5,y+.5))));mark(x0,y0,x1,y1)}
+function rrect(x,y,w,h,r,c){const X=x+w/2,Y=y+h/2;shape(x,y,x+w,y+h,c,(u,v)=>{const a=Math.abs(u-X)-w/2+r,b=Math.abs(v-Y)-h/2+r;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-r})}
+function circle(X,Y,r,c){shape(X-r-1,Y-r-1,X+r+1,Y+r+1,c,(u,v)=>Math.hypot(u-X,v-Y)-r)}
+function arc(X,Y,r,t,a0,a1,c){shape(X-r-t,Y-r-t,X+r+t,Y+r+t,c,(u,v)=>{const a=Math.atan2(v-Y,u-X);return a<a0||a>a1?9:Math.abs(Math.hypot(u-X,v-Y)-r)-t/2})}
+function line(x0,y0,x1,y1,t,c){const p=x1-x0,q=y1-y0,l=p*p+q*q||1;shape(Math.min(x0,x1)-t,Math.min(y0,y1)-t,Math.max(x0,x1)+t,Math.max(y0,y1)+t,c,(u,v)=>{const k=Math.max(0,Math.min(1,((u-x0)*p+(v-y0)*q)/l));return Math.hypot(u-x0-k*p,v-y0-k*q)-t/2})}
+const FN={};let missing='';
+function bitmap(d,o,w,h,x,y,c){const s=w+1>>1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const b=d[o+j*s+(i>>1)];dot(x+i,y+j,c,i&1?b&15:b>>4)}mark(x,y,x+w,y+h)}
+const glyph=(f,c)=>FN[f].g[c]||(missing+=c,FN[f].g['?']);
+function width(f,s){let n=0;for(const c of s)n+=glyph(f,c)[4];return n}
+function text(f,s,x,y,c,al){ // y: 글자 기준선, al: 0 왼쪽, 1 가운데, 2 오른쪽
+  if(al)x-=al==1?width(f,s)>>1:width(f,s);for(const k of s){const g=glyph(f,k);if(g[0])bitmap(FN[f].d,g[5],g[0],g[1],x+g[2],y-g[3],c);x+=g[4]}return x}
+
+// ----- 키패드: 위에서부터 왼쪽에서 오른쪽 순서. [기본, Fn 조합]. 빈 칸은 조합 없음
+const KEYS=[['7','x'],['8','y'],['9','z'],['/','SQRT'],['ESC','BACK'],['4','['],['5','UP'],['6',']'],['*','^'],['SPACE',''],['1','LEFT'],['2','DOWN'],['3','RIGHT'],['-',''],['ENTER',':='],['FN',''],['0','('],['.',')'],['+','']];
+let fn=false; // Fn 1회용: 한 번 누르면 다음 키 하나에만 걸리고 저절로 풀린다. 다시 누르면 취소
+function press(i){if(scr=='boot')return;const k=KEYS[i];if(k[0]=='FN'){fn=!fn;badge();return}
+  const c=fn?k[1]:k[0];if(fn){fn=false;badge()}if(c)onKey(c)}
+
+// ----- 화면들
+const ITEMS=['일반 계산기','사격용 계산기','사격시스템','놀이','설정'];
+let scr='boot',cur=0;
+function badge(){cut();rect(352,6,40,28,C.bar);if(fn){rrect(352,7,40,26,6,C.acc);text('F18','Fn',372,26,C.bg,1)}cut()}
+function battery(){const x=424,y=10,c=C.txt;rrect(x,y,38,20,3,c);rrect(x+2,y+2,34,16,2,C.bar);rect(x+39,y+6,4,8,c);for(let i=0;i<4;i++)rect(x+4+i*8,y+4,6,12,C.grn)}
+function frame(title,hint,right){rect(0,0,W,H,C.bg);rect(0,0,W,40,C.bar);text('F24',title,14,29,C.txt);battery();badge();D.q=[];mark(0,0,W,H);rect(0,288,W,32,C.bar);text('F18',hint,14,310,C.mid);text('F18',right,466,310,C.mid,2)}
+function icon(i,x,y,bg){ // 가운데 (x, y), 약 110 x 110
+  if(i==0){rrect(x-42,y-55,84,110,10,C.txt);rrect(x-32,y-45,64,24,4,C.bg);text('F18','123',x+27,y-26,C.acc,2);for(let r=0;r<4;r++)for(let c=0;c<3;c++)rrect(x-32+c*23,y-13+r*16,18,12,3,c==2&&r==3?C.acc:C.line)}
+  if(i==1){[[54,C.txt],[43,C.line],[32,C.txt],[21,C.line],[10,C.red]].forEach(q=>circle(x,y,q[0],q[1]));[[-14,-17],[16,6],[4,-4]].forEach(p=>{circle(x+p[0],y+p[1],6,C.bg);circle(x+p[0],y+p[1],4,C.acc)})}
+  if(i==2){rrect(x-28,y-34,56,56,5,C.txt);circle(x,y-6,20,C.line);circle(x,y-6,12,C.txt);circle(x,y-6,5,C.red);rect(x-4,y+22,8,22,C.mid);rrect(x-34,y+42,68,10,4,C.mid);for(const r of[36,48]){arc(x,y-6,r+4,5,-.55,.55,C.acc);arc(x,y-6,r+4,5,2.6,3.15,C.acc);arc(x,y-6,r+4,5,-3.15,-2.6,C.acc)}}
+  if(i==3){circle(x-32,y+14,24,C.txt);circle(x+32,y+14,24,C.txt);rrect(x-52,y-32,104,52,24,C.txt);rrect(x-39,y-11,28,9,2,C.line);rrect(x-29.5,y-20.5,9,28,2,C.line);circle(x+18,y-2,6,C.acc);circle(x+34,y-10,6,C.red)}
+  if(i==4){for(let k=0;k<8;k++){const a=k*Math.PI/4;line(x,y,x+Math.cos(a)*44,y+Math.sin(a)*44,18,C.txt)}circle(x,y,38,C.txt);circle(x,y,17,bg)}}
+function row(i){const y=43+i*49,s=i==cur;rect(8,y,292,46,C.bg);rrect(8,y,292,46,7,s?C.acc:C.bar);text('F24',(i+1)+'.',22,y+32,s?C.bg:C.acc);text('F24',ITEMS[i],52,y+32,s?C.bg:C.txt)}
+function panel(){rect(308,43,164,242,C.bg);rrect(308,43,164,242,7,C.bar);icon(cur,390,164,C.bar)}
+function menu(){scr='menu';frame('목록','Fn+5 ↑   Fn+2 ↓','Enter 선택');for(let i=0;i<5;i++)row(i);panel()}
+function move(n){const o=cur;cur=(n+5)%5;if(cur!=o){cut();row(o);cut();row(cur);cut();panel()}}
+function app(){scr='app';frame(ITEMS[cur],'ESC 목록으로','');icon(cur,240,120,C.bg);text('F24','화면 준비 중',240,232,C.wht,1);text('F18','이 기능은 다음 단계에서 만듭니다',240,264,C.mid,1)}
+function onKey(k){if(scr=='menu'){if(k=='UP')move(cur-1);else if(k=='DOWN')move(cur+1);else if(k>='1'&&k<='5')move(+k-1);else if(k=='ENTER')app()}else if(scr=='app'&&k=='ESC')menu()}
+// 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
+const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
+function boot(n){ // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
+  if(n==0){scr='boot';fn=false;cur=0;rect(0,0,W,H,C.blk);return 350}
+  if(n==1){rect(0,0,W,H,C.bg);const L=FN.LOGO;bitmap(L.d,0,L.w,L.h,(W-L.w)>>1,34,C.acc);text('F40','전자타겟시스템',240,222,C.wht,1);rrect(120,250,240,10,5,C.line)}
+  if(n<=5){rrect(120,250,48*n,10,5,C.acc);rect(120,272,240,28,C.bg);text('F18',STEPS[n-1],240,292,C.mid,1);return n==5?650:420}
+  menu();return 0}
+</script>
+<script>
+// ===== 브라우저 쪽: 글꼴 풀기, 화면 내보내기, 누르기 =====
+const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+for(const k in SIMFONT)FN[k]={...SIMFONT[k],d:un(SIMFONT[k].d)};
+const cx=$('lcd').getContext('2d'),im=cx.createImageData(W,H),out=new Uint32Array(im.data.buffer);
+function flush(){cut();for(const[x0,y0,x1,y1]of D.q){for(let y=y0;y<y1;y++)for(let x=x0,i=y*W+x;x<x1;x++,i++){const p=fb[i],r=p>>11,g=p>>5&63,b=p&31;out[i]=0xff000000|(b<<3|b>>2)<<16|(g<<2|g>>4)<<8|(r<<3|r>>2)}
+  cx.putImageData(im,0,0,x0,y0,x1-x0,y1-y0);D.px+=(x1-x0)*(y1-y0)}D.q=[];
+  $('lcd').setAttribute('aria-label',scr=='boot'?'켜지는 중':scr=='menu'?'목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨':ITEMS[cur]+', 화면 준비 중');btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])));btns[FI].setAttribute('aria-pressed',fn)}
+// 키캡 글자는 실물 각인과 같다. [큰 글자, 작은 글자, 모양]
+const CAP=[['7','x'],['8','y'],['9','z'],['÷','√'],['ESC','←','red sm esc'],['4','['],['5','↑'],['6',']'],['×','^'],['Space','','sm'],['1','←'],['2','↓'],['3','→'],['−',''],['Enter',':=\n=','gry sm ent'],['FN','','gry sm'],['0','('],['.',')'],['+','']];
+const NM={'÷':'나누기','×':'곱하기','−':'빼기','+':'더하기','.':'점','FN':'Fn'},FI=15,btns=CAP.map(([a,b,c],i)=>{const e=document.createElement('button');e.type='button';e.className=c||'';e.setAttribute('aria-label',(NM[a]||a)+(KEYS[i][1]?', Fn과 함께 '+b.split('\n')[0]:''));
+  e.innerHTML='<i><s></s><b></b></i>';e.querySelector('s').textContent=b;e.querySelector('b').textContent=a;$('kb').append(e);
+  e.addEventListener('pointerdown',v=>{if(v.button)return;v.preventDefault();hit(i);e.classList.add('dn')});for(const n of['pointerup','pointerleave','pointercancel'])e.addEventListener(n,()=>e.classList.remove('dn'));
+  e.addEventListener('click',v=>{if(!v.detail)hit(i)});e.addEventListener('contextmenu',v=>v.preventDefault());return e}); // detail 0: 화면 읽기 프로그램 등
+function hit(i){const e=btns[i];e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),90);press(i);flush()}
+// 컴퓨터 자판: 숫자와 기호는 그대로, 방향키는 Fn 조합, F 는 Fn
+const PC={'/':3,Escape:4,'*':8,' ':9,'-':13,Enter:14,f:15,F:15,'.':17,'+':18},AR={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',Backspace:'BACK'};
+addEventListener('keydown',v=>{if(v.ctrlKey||v.altKey||v.metaKey||v.isComposing||v.target.closest('.btn')&&(v.key=='Enter'||v.key==' '))return;let i=/^\d$/.test(v.key)?KEYS.findIndex(k=>k[0]==v.key):PC[v.key];
+  if(AR[v.key]){i=KEYS.findIndex(k=>k[1]==AR[v.key]);if(!fn)hit(FI)}else if(i==null||v.repeat){if(i!=null)v.preventDefault();return}v.preventDefault();hit(i)});
+let tm=0;function on(n=0){clearTimeout(tm);const t=boot(n);flush();if(t)tm=setTimeout(on,t,n+1)}
+$('again').onclick=()=>{on();$('again').blur()};on();
+</script></body></html>
