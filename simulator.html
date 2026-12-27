@@ -91,7 +91,7 @@ function icon(i,x,y,bg){ // 가운데 (x, y), 약 110 x 110
   if(i==4){for(let k=0;k<8;k++){const a=k*Math.PI/4;line(x,y,x+Math.cos(a)*44,y+Math.sin(a)*44,18,C.txt)}circle(x,y,38,C.txt);circle(x,y,17,bg)}}
 function row(i){const y=43+i*49,s=i==cur;rect(8,y,292,46,C.bg);rrect(8,y,292,46,7,s?C.acc:C.bar);text('F24',(i+1)+'.',22,y+32,s?C.bg:C.acc);text('F24',ITEMS[i],52,y+32,s?C.bg:C.txt)}
 function panel(){rect(308,43,164,242,C.bg);rrect(308,43,164,242,7,C.bar);icon(cur,390,164,C.bar)}
-function wipe(){cfg=[[4,1],[2,1],[4,15],[1,3,30],[]];auto=false;sb=streak=champ=0;sc=[];sel=-1;one=ask=false;doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0])} // 목록으로 나가면 쓰던 내용을 모두 지운다
+function wipe(){cfg=[[4,1],[2,1],[4,15],[1,3,60],[]];auto=false;sb=streak=champ=0;sc=[];sel=-1;one=ask=false;doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0])} // 목록으로 나가면 쓰던 내용을 모두 지운다
 function menu(){scr='menu';wipe();frame('전자타겟시스템','↑ ↓ 이동','Enter 선택');for(let i=0;i<5;i++)row(i);panel()}
 function move(n){const o=cur;cur=(n+5)%5;if(cur!=o){cut();row(o);cut();row(cur);cut();panel()}}
 function app(){scr='app';frame(ITEMS[cur],'','ESC 길게 목록으로');icon(cur,240,120,C.bg);text('F24','화면 준비 중',240,232,C.wht,1);text('F18','이 기능은 다음 단계에서 만듭니다',240,264,C.mid,1)}
@@ -420,7 +420,7 @@ const GAME=[ // 색은 모두 국방색(사격시스템의 색). 이름, 색, �
   {n:'타임어택',c:Q2.ol,d:['모두 쓰러뜨리는','데 걸린 시간을','잽니다'],o:[['타겟 수',1,4,'개'],['세트 수',1,4,'세트']]},
   {n:'1 대 1 대전',c:Q2.ol,d:['자기 타겟을 먼저','다 쓰러뜨리면','이깁니다'],o:[['한 사람 타겟',1,2,'개'],['세트 수',1,4,'세트']]},
   {n:'하이스코어',c:Q2.ol,d:['정한 시간 동안','몇 개나 맞히는지','겨룹니다'],o:[['타겟 수',1,4,'개'],['제한 시간',5,30,'초']]},
-  {n:'랜덤슈팅',c:Q2.ol,d:['무작위로 서는','타겟을 맞혀 몇','라운드까지 갈까'],o:[['한 라운드 타겟',1,2,'개'],['하트',1,5,'개'],['기본 시간',30,90,'초',10]]},
+  {n:'랜덤슈팅',c:Q2.ol,d:['무작위로 서는','타겟을 맞혀 몇','라운드까지 갈까'],o:[['한 라운드 타겟',1,2,'개'],['하트',1,5,'개'],['기본 시간',30,100,'초',10]]},
   {n:'타겟 점검',c:Q2.ol,d:['타겟을 세우고','눕히며 상태를','확인합니다'],o:[]}];
 const Q={am:rgb(0xffb02e),p1:rgb(0x2f7dff),p2:rgb(0xe8473c),p1d:rgb(0x0c2656),p2d:rgb(0x4a1518),field:rgb(0x0a1a33),floor:rgb(0x152b4d),lane:rgb(0x173259),slab:rgb(0x3b5680),body:rgb(0xe9eef6),ring:rgb(0x2a3b57),gold:rgb(0xffd84a)};
 const UPMS=200,DNMS=260,ONE=7000,CX=[64,181,299,416]; // 세우는 시간, 넘어지는 시간, 타겟 하나당 제한 시간, 타겟 자리
@@ -432,7 +432,7 @@ let ro=1,hp=3,bank=0,rs=-1,used=0,mg='',mgc=0,mgT=0,byT=false; // byT: 전체 �
 const rup=()=>1+RUP*(ro-1),late3=u=>Math.min(2,Math.floor(u/cfg[3][0]/1000)); // 얼마나 늦었나: 0 제때, 1 늦음(2배), 2 많이 늦음(3배)
 const drain=u=>{const n=cfg[3][0]*1000;return rup()*(u+Math.max(0,u-n)+Math.max(0,u-2*n))}; // u ms 동안 줄어든 전체 시간
 const rl=()=>cfg[3][0]*RONE,rt=()=>rs<0?0:clk-rs;
-let sb=0,gm=0,st='set',opt=0,cfg=[[4,1],[2,1],[4,15],[1,3,30],[]],auto=false,reset=false,clk=0,last=0,t0=0,tw=0,ta=0,tEnd=0,mask=0,down=0,need=[0,0],sets=[0,0],pts=0,win=0,over=false,streak=0,champ=0,tOld='',lampN=-1;
+let sb=0,gm=0,st='set',opt=0,cfg=[[4,1],[2,1],[4,15],[1,3,60],[]],auto=false,reset=false,clk=0,last=0,t0=0,tw=0,ta=0,tEnd=0,mask=0,down=0,need=[0,0],sets=[0,0],pts=0,win=0,over=false,streak=0,champ=0,tOld='',lampN=-1;
 let rnd=Math.random;const T4=[0,1,2,3].map(()=>({k:1,go:1,hit:-1,dn:0,old:''})); // k: 0 누움..1 섬, go: 가려는 쪽, hit: 맞은 때, dn: 넘어진 때
 const snds=[];const snd=(f,ms,at=0)=>snds.push([f,ms,at]); // 스피커로 낼 소리: 주파수, 길이, 몇 ms 뒤
 const bit=i=>mask>>i&1,all4=v=>T4.every(t=>t.k==v);
