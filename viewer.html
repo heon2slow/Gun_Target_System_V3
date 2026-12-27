@@ -353,7 +353,7 @@ const PSV=66,PS75=[[/^1-10_|^1-11_안테나뚜껑$|^1-12_|^모드선택링|^4-3-
 [/^화면나사/,"M3 x 5 둥근머리 볼트 (ISO 7380)","4개"],
 [/^덮개나사/,"M3 x 6 둥근머리 볼트 (ISO 7380)","4개"]],
  spec_=g=>{const s=BD||TG?(M.spec||{})[g.k]:+VN.slice(1)>=PSV&&((+VN.slice(1)>=75&&PS75.find(w=>w[0].test(g.k)))||(+VN.slice(1)>=72&&PS72.find(w=>w[0].test(g.k)))||(+VN.slice(1)>=71&&PS71.find(w=>w[0].test(g.k)))||PS.find(w=>w[0].test(g.k))||[]).slice(1);return s&&s.length?'모델: '+s[0]+'\n사양: '+s[1]+(g.k.startsWith('4-1_')&&+VN.slice(1)>=70?' (납땜 없이 갈아 끼우는 홀더)':'')+'\n':''};
-let note=false,noteK='',pop=''; /* pop: 열린 아이콘 상자(한 번에 하나). 부품을 골라도 열려 있고, 숨기기와 투명도 버튼을 누르면 닫힌다 */ // 고른 부품·배선·레이어의 설명은 버튼을 눌러야 상자로 펼친다. 다른 것을 고르면 다시 접힌다
+let note=false,noteK='',pop=''; /* pop: 열린 아이콘 상자(한 번에 하나). 부품을 고르거나 안에서 무언가를 해도 열려 있다 */ // 고른 부품·배선·레이어의 설명은 버튼을 눌러야 상자로 펼친다. 다른 것을 고르면 다시 접힌다
 let PH=0,pk='',p0=null; // 세로 화면에서 아래에 뜬 상자의 높이와, 상자를 열 때의 화면 자리
 const POP=[['hp','hi',BD?'숨기기, 투명도, 레이어':'숨기기, 투명도, 절단면'],['kp','ki',BD?'조작 (펼치기)':TG?'조작 (표적, 서보, 펼치기)':'조작 (덮개, 펼치기)'],['vp','vi','보는 방향'],['ep','ei','환경'],['np','wi','연결된 배선']];
 function noteui(d){const on=nets.find(n=>n.on)||nets[0],fold=!!d&&!(step>=0&&sel<0)&&(sel>=0||ly>=0||(BD&&nets.length>0)),k=[sel,ly,BD&&on?on.n:''].join('|');if(k!=noteK){noteK=k;note=false}
@@ -363,9 +363,9 @@ function noteui(d){const on=nets.find(n=>n.on)||nets[0],fold=!!d&&!(step>=0&&sel
 // 기능은 한 번에 하나만: 다른 아이콘을 누르면 하던 재기와 조립 순서를 끝낸다. 고른 부품과 보는 방향은 그대로 둔다
 let asmend=null;function solo(k){if(k!='ms'&&ms.on){ms.p=[];mset(false)}if(k!='ast'&&step>=0){const s=sel,a=ty,b=tp;asmend();aim(a,b);sel=s}}
 $('ci').onclick=()=>{note=!note;pop='';if(ms.on)solo('ast');cap()};for(const[b,k]of POP)$(k).onclick=()=>{solo(k);pop=pop==b?'':b;note=false;cap()};
-// 상자는 숨기기와 투명도 버튼을 눌렀을 때만 저절로 닫힌다. 보는 방향, 환경, 조작, 절단면, 배선은 직접 닫을 때까지 열어 둔다
+// 상자는 저절로 닫히지 않는다. 아이콘을 다시 누르거나 다른 아이콘을 누를 때까지 열어 둔다
 {for(const t of['pointerup','pointercancel'])addEventListener(t,()=>document.querySelectorAll('.gr').forEach(x=>x.classList.remove('gr')),true);
-for(const[b,k]of POP){const x=$(b);if(b=='hp')x.addEventListener('click',e=>{const q=e.target.closest('button');if(q&&!q.matches('.lr,[data-c],#cf')&&pop){pop='';cap();$(k).focus({preventScroll:true})}});x.addEventListener('pointerdown',e=>{if(e.target.type=='range'&&!e.target.disabled)x.classList.add('gr')})}}
+for(const[b]of POP){const x=$(b);x.addEventListener('pointerdown',e=>{if(e.target.type=='range'&&!e.target.disabled)x.classList.add('gr')})}}
 function cap(){let t,d;if(step>=0&&sel<0){t=d=''}else if(BD&&nets.length&&sel<0){const n=nets.find(n=>n.on)||nets[0];t='배선 '+netnm(n.n);d='이어진 핀 '+M.net[n.n].p.length+'개: '+pins(n.n)}else if(ly>=0){const l=LY[ly];t=l.nm;d=LS[l.k][1]+(l.k=='부품'?' 모두 '+l.ids.length+'개입니다.':'')}else if(sel>=0){const g=G[sel];t=g.name;const y=what_(g);d=(y&&y+'\n')+spec_(g)+(BD?'크기 ':(g.as?g.as+' 묶음':BN[g.b])+'에 들어 있습니다. 크기 ')+size(g)}else if(BD){t=M.title;d=st.B>.05?'부품과 기판의 층을 벌린 모습입니다. 오른쪽 이름을 누르면 그 레이어가 선택됩니다.':st.s>.05?'부품을 떼어 낸 모습':DESC[QV]}else{t=st.s<.05?'':(st.B||st.T||st.L)?'묶음 속까지 펼침':'큰 묶음으로 펼침';d=''}$('ct').textContent=t;noteui(d);
  netui();lyui();$('vH').textContent=(TG?Math.round(st.h*2)/2:Math.round(st.h))+'°';$('hg').value=st.h;if(TG){$('vS').textContent=Math.round(st.r)+'°';$('sg').value=st.r;$('vD').textContent=st.l+'°';$('ld').value=st.l}hideui();$('inr').disabled=!G.some(g=>g.al<1);stepui();dirty=true}
 let drag=null,play=false;
@@ -810,7 +810,7 @@ function shortest(a,b){let A=ent(a),B=ent(b);if(!A.length||!B.length)return null
 const fx=x=>(Math.abs(x)<.005?0:x).toFixed(2),mm=x=>fx(x)+' mm';
 // 찍은 두 곳이 무엇인지(점, 직선, 원, 평면, 원기둥 …) 가려서 둘 사이의 최단 거리를 앞세우고, 축 사이 거리와 각도를 덧붙인다
 const axd=(q,p)=>{const v=sub(p,q.C);return len(add(v,q.X,-dot(v,q.X)))}; // 축에서 점까지
-function mout(){const p=ms.p,lp=p[p.length-1];$('mb').hidden=!ms.on&&!p.length;$('mc').textContent=ms.on?'취소':'지우기';$('mg').hidden=ms.on;const al=lp&&lp.alt;$('mn').hidden=!(al&&al.length>1);if(al&&al.length>1){$('mn').textContent=`겹친 다른 곳 ${al.indexOf(lp)+1}/${al.length}`;$('mn').title='같은 자리에 겹쳐 보이는 다른 면이나 선으로 바꿉니다'}cv.classList.toggle('ms',ms.on);if(!p.length){$('mr').textContent=ms.on?'첫 번째 자리를 누르세요.':'';ms.s=null;dirty=true;return}
+function mout(){const p=ms.p,lp=p[p.length-1];$('mb').hidden=!ms.on&&!p.length;$('mc').textContent=ms.on&&!p.length?'끝내기':'지우기';$('mg').hidden=ms.on;const al=lp&&lp.alt;$('mn').hidden=!(al&&al.length>1);if(al&&al.length>1){$('mn').textContent=`겹친 다른 곳 ${al.indexOf(lp)+1}/${al.length}`;$('mn').title='같은 자리에 겹쳐 보이는 다른 면이나 선으로 바꿉니다'}cv.classList.toggle('ms',ms.on);if(!p.length){$('mr').textContent=ms.on?'첫 번째 자리를 누르세요.':'';ms.s=null;dirty=true;return}
  const de=(q,i)=>`${i+1}. ${q.g.name} · ${kind(q)}${dia(q)?`, 지름 <b class="big">${mm(dia(q))}</b>`:''}${q.k=='e'&&!(rnd(q)&&q.sh.cl)&&q.len?', 길이 '+mm(q.len):''}`;let h=p.map(de).join('<br>');ms.s=null;
  if(p.length==1)h+='<br>두 번째 자리를 누르세요.';else{
   const Q=p.map(q=>({q,P:asm(q,q.l),N:q.k=='f'&&q.sh.k=='p'?rot(q.g.m,q.sh.n):null,D:q.dir?rot(q.g.m,q.dir):null,X:(rnd(q)||q.k=='f'&&q.sh.k=='n')&&q.sh.ax?uni(rot(q.g.m,q.sh.ax)):null,C:q.k!='p'&&q.sh.c?asm(q,q.sh.c):null})),[A,B]=Q,d=sub(B.P,A.P),lr=v=>`좌우 ${fx(Math.abs(v[0]))} / 앞뒤 ${fx(Math.abs(v[1]))} / 높이 ${fx(Math.abs(v[2]))}`,mv=cur.h!=st.h||cur.r!=st.r||cur.l!=st.l,pp=p[0].k=='p'&&p[1].k=='p',ln=[],add_=(t,v)=>ln.push(`${t} <b>${v}</b>`);
@@ -879,7 +879,7 @@ function marks(){let h='';if(ly>=0&&LY[ly].k!='부품'){const g=G[LY[ly].ids[0]]
   const rt=x>W-190;h+=`<text x="${x+(rt?-14:14)}" y="${y<40?y+26:y-14}" text-anchor="${rt?'end':'start'}" font-size="14" font-weight="700" fill="#0b6be0" stroke="#fff" stroke-width="4" paint-order="stroke">${v.g.name} · ${what(v)}</text>`}
  if(h)sv.insertAdjacentHTML('beforeend',h)}
 
-const mset=on=>{ms.on=on;ms.v=ms.m=null;$('ms').title=on?'치수 재기 취소':'치수 재기';$('ms').setAttribute('aria-label',$('ms').title);$('ms').setAttribute('aria-pressed',on);mout()};$('mg').onclick=$('ms').onclick=()=>{solo('ms');ms.p=[];pop='';note=false;if(!ms.on)sel=ly=-1;cap();mset(!ms.on)};$('mc').onclick=()=>{ms.p=[];mset(false)};$('mn').onclick=()=>{const q=ms.p[ms.p.length-1],A=q.alt,n=A[(A.indexOf(q)+1)%A.length];n.alt=A;ms.p[ms.p.length-1]=n;mout()}; // 한 번 누르면 한 번만 잰다. 두 자리를 찍으면 저절로 끝난다
+const mset=on=>{ms.on=on;ms.v=ms.m=null;$('ms').title=on?'치수 재기 취소':'치수 재기';$('ms').setAttribute('aria-label',$('ms').title);$('ms').setAttribute('aria-pressed',on);mout()};$('mg').onclick=$('ms').onclick=()=>{solo('ms');ms.p=[];pop='';note=false;if(!ms.on)sel=ly=-1;cap();mset(!ms.on)};$('mc').onclick=()=>{const on=ms.on&&ms.p.length>0;ms.p=[];mset(on)};$('mn').onclick=()=>{const q=ms.p[ms.p.length-1],A=q.alt,n=A[(A.indexOf(q)+1)%A.length];n.alt=A;ms.p[ms.p.length-1]=n;mout()}; // 아이콘을 다시 누를 때까지 계속 잰다. 두 자리를 찍은 뒤 또 찍으면 새로 재기 시작한다
 const pts=new Map(),zoomAt=(x,y,k,dx,dy)=>{const z=clamp(zoom*k,.3,20),f=z/zoom;x-=W/2+CO[0];y-=H/2+CO[1];pan=[x-(x-dx-pan[0])*f,y-(y-dy-pan[1])*f];zoom=z;dirty=true};cv.oncontextmenu=e=>e.preventDefault();
 // 돌리는 중심: 전체가 맞춰진 화면이면 보이는 물체 전체의 가운데(null), 확대하거나 옮긴 화면이면 잡은 자리의 표면. 빈 곳을 잡으면 화면 가운데에 있는 부품, 그것도 없으면 전체의 가운데
 const pivot=d=>{if(zoom==1&&!pan[0]&&!pan[1])return null;const h=hit1(d.x,d.y,d.i)||hit1(W/2,H/2);let p=h&&toW(h.g.m,h.l);if(!p){const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const g of G)if(g.vis)for(let q=0;q<8;q++)toW(g.m,[q&1?g.hi[0]:g.lo[0],q&2?g.hi[1]:g.lo[1],q&4?g.hi[2]:g.lo[2]]).forEach((x,i)=>{a[i]=Math.min(a[i],x);b[i]=Math.max(b[i],x)});if(a[0]>b[0])return null;p=a.map((x,i)=>(x+b[i])/2)}const[x,y]=s2(p);return{p,x,y,px:V.px}};
@@ -890,7 +890,7 @@ cv.onpointermove=e=>{if(ms.on&&!pts.size){const b=cv.getBoundingClientRect();ms.
   zoomAt((e.clientX+q[0])/2-c.left,(e.clientY+q[1])/2-c.top,d1/Math.max(d0,1),dx/2,dy/2)}pts.set(e.pointerId,[e.clientX,e.clientY]);drag.mv+=Math.abs(dx)+Math.abs(dy);if(drag.mv>=5)ms.v=ms.m=null;dirty=true;if(pts.size>1||drag.two)return;
  if(drag.b==2||drag.b==1){pan[0]+=dx;pan[1]+=dy}
  else{if(!drag.rot){drag.rot=true;drag.piv=pivot(drag)}yaw=ty=yaw-dx*.008*drag.up;pit=tp=pit+dy*.008}};
-cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(drag&&drag.mv<(e.pointerType=='touch'?10:5)&&drag.b==0){if(ms.on){const b=cv.getBoundingClientRect(),q=hit(e.clientX-b.left,e.clientY-b.top);if(q){ms.p.push(q);ms.p.length>1?mset(false):mout()}}else{const b=cv.getBoundingClientRect();choose(drag.i,e.clientX-b.left,e.clientY-b.top)}}if(!pts.size)drag=null;dirty=true};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(drag&&drag.mv<(e.pointerType=='touch'?10:5)&&drag.b==0){if(ms.on){const b=cv.getBoundingClientRect(),q=hit(e.clientX-b.left,e.clientY-b.top);if(q){if(ms.p.length>1)ms.p=[];ms.p.push(q);mout()}}else{const b=cv.getBoundingClientRect();choose(drag.i,e.clientX-b.left,e.clientY-b.top)}}if(!pts.size)drag=null;dirty=true};
 cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();zoomAt(e.clientX-b.left,e.clientY-b.top,Math.exp(-e.deltaY*.0012),0,0)},{passive:false});
 window.__v={LY,setly,ly:()=>ly,cur,netAt,nets:()=>nets,choose,shortest,mout,cam:()=>({zoom,pan,yaw,pit}),G,st,S,go,cut,cutui,ms,hit,s2,toW};cap();$('wt').remove();requestAnimationFrame(frame)})().catch(e=>{const w=document.getElementById('wt')||document.getElementById('ct');w.textContent='3D를 불러오지 못했습니다';document.getElementById('cd').textContent=String(e)});
 </script></body></html>
