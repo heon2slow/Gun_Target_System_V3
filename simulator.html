@@ -105,7 +105,7 @@ function onKey(k){const p=scr,a=sig(),n=snds.length,asked=ask,line=doc[li];doKey
   else if(p=='menu'||p=='sub'){if(!same)fx('move')}
   else if(p=='calc')fx(line.err?'no':k=='ENTER'?'ok':k=='ESC'?'del':'key')
   else if(p=='score'){if(same){if(num||k=='ESC')fx('no')}else fx(k=='ESC'?asked?'back':'del':k=='ENTER'?ask?'ask':'ok':k=='10'||k=='.'||k=='0'&&sc[sel<0?sc.length-1:sel]==10?'ten':num?'key':'move')}
-  else if(p=='game'){if(!same)fx(k=='ENTER'?'pick':'move')}
+  else if(p=='game'){if(!same)fx(k=='ENTER'?'pick':k=='ESC'?'back':'move')}
   else if(p=='util'){if(same){if(ug==1&&tmS=='set'&&(num||k=='ENTER'||k=='ESC'))fx('no')}else fx(k=='ENTER'?swR||tmS=='run'?'ok':'stop':k=='SPACE'?'lap':k=='ESC'?tmS=='set'&&ug==1?'del':'back':num?'key':'move')}}
 function doKey(k){ // 목록에서는 숫자를 넣을 일이 없어 화살표 키(5, 2)가 Fn 없이도 듣는다
   if(k=='HOME'&&scr=='score'&&sc.length){sc=[];sel=-1;ask=one=false;return drawScore()} // 사격점수: 먼저 리셋만 하고, 빈 채로 다시 길게 눌러야 목록으로
@@ -455,7 +455,7 @@ function field(){cut();rect(0,152,W,136,Q.field);cut();for(let i=0;i<4;i++)lane(
 function bar2(l,r,c){cut();rect(0,288,W,32,C.bar);text('F18',l,14,310,C.mid);text('F18',r,466,310,c||C.mid,2);cut()}
 const autoTx=()=>gm==1?(auto?'Space 2P 자동 켬':'Space 2P 자동 끔'):auto?'Space 자동 켬':'Space 자동 끔';
 function hintG(){if(gm==3)bar2('1~4 하나씩   + 세우기   − 눕히기',reset?'Enter 자동 켬':'Enter 자동 끔',GAME[3].c);else if(st=='set')bar2('↑↓←→ 조건   '+autoTx(),'Enter 시작',GAME[gm].c);
-  else if(st=='end')bar2('ESC 타이틀화면으로','Enter 다시',GAME[gm].c);else bar2((st=='run'?'1~4 쏘기   ':'')+autoTx(),'ESC 길게 그만')}
+  else if(st=='end')bar2('ESC 타이틀화면으로',gm==1?'Enter 다음 대결':'Enter 다시',GAME[gm].c);else bar2((st=='run'?'1~4 쏘기   ':'')+autoTx(),'ESC 길게 그만')}
 function head(g=GAME[gm],t=ITEMS[2]){rect(0,0,W,40,C.bar);let x=text('F18',t,14,27,C.line2);x=text('F18',' › ',x,27,g.c);text('F24',g.n,x,29,C.wht);rect(0,38,W,2,g.c);battery();badge()}
 const top0=()=>{cut();rect(0,41,W,111,C.bg)};
 function limit(){return gm==2?cfg[2][1]*1000:cfg[gm][0]*cfg[gm][1]*ONE} // 타겟 수 x 세트 수 x 7초
@@ -467,7 +467,7 @@ function drawOpts(){top0();const g=GAME[gm];
     if(s){text('F18','←',150,y+24,v>o[1]?g.c:C.line2);text('F18','→',384,y+24,v<o[2]?g.c:C.line2)}
     if(o[2]<=4){const n=o[2],q=(w-(n-1)*6)/n|0;for(let i=0;i<n;i++)rrect(x0+i*(q+6),y+11,q,12,4,i<v?g.c:C.bg)}else{rrect(x0,y+11,w,12,5,C.bg);rrect(x0,y+11,Math.max(12,w*(v-o[1]+1)/(o[2]-o[1]+1)|0),12,5,g.c)}
     text('F24',v+o[3],462,y+26,s?C.wht:C.txt,2)});
-  text('F18',gm==2?'다 쓰러지면 무작위로 다시 섭니다':'제한 시간 '+limit()/1000+'초 (타겟 하나에 7초)',14,143,C.mid);if(gm==1&&streak)text('F18',champ+'P '+streak+'연승',462,143,Q.gold,2);cut()}
+  text('F18',gm==2?'다 쓰러지면 무작위로 다시 섭니다':'제한 시간 '+limit()/1000+'초 (타겟 하나에 7초)',14,143,C.mid);if(gm==1&&streak){const q=champ+'P '+streak+'연승',w=width('F18',q)+16;rrect(468-w,124,w,25,6,champ==1?Q.p1:Q.p2);text('F18',q,476-w,142,C.wht)}cut()}
 function drawCheck(){cut();const n=T4.filter(t=>t.go).length;rect(0,112,W,38,C.bg);text('F24','섬 '+n,14,141,GAME[3].c);text('F24','누움 '+(4-n),110,141,C.mid);text('F18','자동 세우기',300,139,C.txt);rrect(410,119,56,28,14,reset?C.grn:C.line);circle(reset?452:424,133,10,C.wht);cut()}
 function sec(ms){const n=Math.floor(ms/10);return(''+Math.floor(n/100)).padStart(2,'0')+'.'+(''+n%100).padStart(2,'0')}
 // 진행: 준비(모두 눕히고 2~7초 무작위로 기다림) -> 신호음과 함께 세움 -> 끝
@@ -514,7 +514,7 @@ function gameKey(k){const n=k>='1'&&k<='4'?+k-1:-1;
   if(k=='SPACE'&&st!='end'){auto=!auto;ta=clk+500;hintG();return}
   if(st=='set'){const o=GAME[gm].o[opt],v=cfg[gm][opt];if(k=='UP'||k=='5'||k=='DOWN'||k=='2'){opt=1-opt;drawOpts()}
     else if((k=='LEFT'||k=='1')&&v>o[1]||(k=='RIGHT'||k=='3')&&v<o[2]){cfg[gm][opt]+=k=='LEFT'||k=='1'?-1:1;preview();drawOpts()}else if(k=='ENTER')start()}
-  else if(st=='run'){if(n>=0)hit(n)}else if(st=='end'&&k=='ENTER')setup();else if(st=='end'&&k=='ESC')sub(2)}
+  else if(st=='run'){if(n>=0)hit(n)}else if(st=='end'&&k=='ENTER')start();else if(st=='end'&&k=='ESC')setup()}
 function tap(x,y){if(scr=='game'&&y>=156&&y<288){const i=CX.findIndex(c=>Math.abs(x-c)<54);if(i>=0)hit(i)}} // 화면의 타겟을 눌러도 맞는다(가상 사격)
 function keyLit(i){const n=+KEYS[i][0]-1;return scr=='game'&&(st=='run'||gm==3)&&n>=0&&n<4&&T4[n].go==1&&(gm==3||!!bit(n))} // 서 있는 타겟 번호 키에 불을 켠다
 function gameSay(){return GAME[gm].n+'. '+(gm==3?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+cfg[gm][j]+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. 선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):'끝, '+pts+'점')}
