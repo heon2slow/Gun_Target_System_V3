@@ -105,7 +105,7 @@ function place(g){ // 이동량과 표시 여부
   v[2]+=cab?48*a:(g.b!='B'?100*a:0)+(g.b=='L'?105*b:0);return{v,vi,vis}}
  g.rx=0;
  const gn=g.n;e??=cur.B;if(g.one)e=cur.B;let v=[0,1,2].map(i=>g.o[i]*o+gn[i]*e),vi=[0,0,0];if(g.b=='L'&&!g.one){vi=v;v=[0,0,0]} // vi: 덮개와 함께 기울어지는 이동. one: 고정부와 한 부품인 움직이는 조각(경첩 잎, 스위치 레버)은 고정부를 따라 펼친다
- if(TG)return{v,vi,vis};
+ if(TG){if(g.as){const y=[0,1,2].map(i=>g.o[i]*o+g.x[i]*e),z=[0,1,2].map(i=>gn[i]*e);if(g.b=='L'&&!g.one){v=y;vi=z}else{v=y.map((q,i)=>q+z[i]);vi=[0,0,0]}}return{v,vi,vis}} // 타겟: o 묶음, x 속까지 펼칠 때 묶음이 더 가는 거리, n 묶음 안에서 가는 거리. 묶음은 표적을 눕혀도 같은 쪽으로 간다
  if(g.b!='B')v[2]+=100*a+(step>=0?0:167*eB+113*eT);if(g.b=='L')v[2]+=105*b+(step>=0?0:(208-113)*eT);
  if(/^(볼륨(?!나사)|4-3-2_볼륨|1-4_볼륨받침)/.test(g.k))v[1]-=5*Math.min(1,e*6);
  const q=slv(g);if(q)v=v.map((x,i)=>x+q[i]);return{v,vi,vis}}
@@ -183,6 +183,7 @@ function swst(){if(!M.lever)return;const d=press(),on=swon&&d>=M.lever.on;$('vW'
  if(swf&&!drag){zoom=2.6;const p=scr(SWC);pan=[pan[0]+W/2-p[0],pan[1]+H/2-p[1]];cam()}}
 function labels(){let L=[];const sw=M.lever&&cur.s<.05&&SWB.vis&&swon?scr(SWB):null;const open=BD&&cur.B>.3;if(open)LY.forEach((l,j)=>{const a=l.ids.filter(i=>G[i].vis).map(i=>edge(G[i])).sort((a,b)=>b[0]-a[0])[0];if(a)L.push([l.nm,a,j==ly,1,j])});if($('lb').checked){if(step>=0){for(const k of[...S[step][2],...(S[step][7].mv||[]).slice(0,1)]){const g=G[ix[k]];if(g.vis&&!gone(g)&&k!='화면케이블_몸체구간')L.push([g.name,scr(g),lit(ix[k])])}}
  else if(BD)for(const g of G){if(!g.ly&&g.vis&&!gone(g))L.push([g.name,scr(g),lit(G.indexOf(g))])}
+ else if(TG&&G[0].as){if(cur.s>.25){const open=cur.B>.25,seen=new Set;for(const g of G)if(g.vis&&!gone(g)){const k=open?g.pa:g.as;if(seen.has(k))continue;seen.add(k);L.push([open?g.name:g.as,scr(g),sel>=0&&(open?G[sel].pa==k:G[sel].as==k)])}}}
  else if(cur.s>.25){for(const b of'LTBDSP'){const ga=G.filter(g=>g.b==b&&g.vis);const open=(cur[b]??cur.B)>.25;const inn=ga.filter(g=>!g.outer&&!g.one);if(!open&&inn.length){const mg=inn.find(g=>g.main)||inn[0];L.push([BN[b],scr(mg),sel>=0&&lit(G.indexOf(mg))])}for(const g of ga)if(!TFB.includes(g.k)&&!gone(g)&&(!TG||g.first))if(g.outer||open){if(g.nm&&!g.outer&&!/부시/.test(g.name)&&!g.first)continue;L.push([g.nm&&g.outer==0&&!/부시/.test(g.name)?nm(g.pa):g.name,scr(g),lit(G.indexOf(g))])}}}}
  const few=Math.floor((H-BH-100)/17)*2;if(BD&&L.length>few)L=L.filter(l=>l[2]||l[3]||!/^(R|C|D|Q|F|SW|H)\d/.test(l[0]));if(step<0&&!BD&&L.length>few)L=L.filter(l=>l[2]||!/나사|너트|전선|장식|자석|고무발/.test(l[0])||/힌지/.test(l[0])); // 좁은 화면에서는 작은 부품 이름표를 뺀다
  const sd=[[],[]];L.sort((a,b)=>a[1][1]-b[1][1]);L.forEach((l,i)=>{const r=l[3]||L.length<9?1:open?0:i%2;sd[r].push(l)});
@@ -352,7 +353,7 @@ const PSV=66,PS75=[[/^1-10_|^1-11_안테나뚜껑$|^1-12_|^모드선택링|^4-3-
 [/^화면나사/,"M3 x 5 둥근머리 볼트 (ISO 7380)","4개"],
 [/^덮개나사/,"M3 x 6 둥근머리 볼트 (ISO 7380)","4개"]],
  spec_=g=>{const s=BD||TG?(M.spec||{})[g.k]:+VN.slice(1)>=PSV&&((+VN.slice(1)>=75&&PS75.find(w=>w[0].test(g.k)))||(+VN.slice(1)>=72&&PS72.find(w=>w[0].test(g.k)))||(+VN.slice(1)>=71&&PS71.find(w=>w[0].test(g.k)))||PS.find(w=>w[0].test(g.k))||[]).slice(1);return s&&s.length?'모델: '+s[0]+'\n사양: '+s[1]+(g.k.startsWith('4-1_')&&+VN.slice(1)>=70?' (납땜 없이 갈아 끼우는 홀더)':'')+'\n':''};
-let note=false,noteK='',pop=''; /* pop: 열린 아이콘 상자(한 번에 하나). 부품을 골라도 열려 있고, 안에서 무언가를 하면 닫힌다 */ // 고른 부품·배선·레이어의 설명은 버튼을 눌러야 상자로 펼친다. 다른 것을 고르면 다시 접힌다
+let note=false,noteK='',pop=''; /* pop: 열린 아이콘 상자(한 번에 하나). 부품을 골라도 열려 있고, 숨기기와 투명도 버튼을 누르면 닫힌다 */ // 고른 부품·배선·레이어의 설명은 버튼을 눌러야 상자로 펼친다. 다른 것을 고르면 다시 접힌다
 let PH=0,pk='',p0=null; // 세로 화면에서 아래에 뜬 상자의 높이와, 상자를 열 때의 화면 자리
 const POP=[['hp','hi',BD?'숨기기, 투명도, 레이어':'숨기기, 투명도, 절단면'],['kp','ki',BD?'조작 (펼치기)':TG?'조작 (표적, 서보, 펼치기)':'조작 (덮개, 펼치기)'],['vp','vi','보는 방향'],['ep','ei','환경'],['np','wi','연결된 배선']];
 function noteui(d){const on=nets.find(n=>n.on)||nets[0],fold=!!d&&!(step>=0&&sel<0)&&(sel>=0||ly>=0||(BD&&nets.length>0)),k=[sel,ly,BD&&on?on.n:''].join('|');if(k!=noteK){noteK=k;note=false}
@@ -362,10 +363,10 @@ function noteui(d){const on=nets.find(n=>n.on)||nets[0],fold=!!d&&!(step>=0&&sel
 // 기능은 한 번에 하나만: 다른 아이콘을 누르면 하던 재기와 조립 순서를 끝낸다. 고른 부품과 보는 방향은 그대로 둔다
 let asmend=null;function solo(k){if(k!='ms'&&ms.on){ms.p=[];mset(false)}if(k!='ast'&&step>=0){const s=sel,a=ty,b=tp;asmend();aim(a,b);sel=s}}
 $('ci').onclick=()=>{note=!note;pop='';if(ms.on)solo('ast');cap()};for(const[b,k]of POP)$(k).onclick=()=>{solo(k);pop=pop==b?'':b;note=false;cap()};
-{let ptr=false;const off=k=>{if(!pop)return;pop='';cap();$(k).focus({preventScroll:true})}; // 상자 안에서 무언가를 하면 상자를 닫는다. 이어서 써야 하는 것(펼쳐보기·절단해보기 체크, 자르는 방향, 레이어 이름)과 키보드로 바꾸는 값은 열어 둔다
-addEventListener('pointerdown',()=>ptr=true,true);addEventListener('keydown',()=>ptr=false,true);for(const t of['pointerup','pointercancel'])addEventListener(t,()=>document.querySelectorAll('.gr').forEach(x=>x.classList.remove('gr')),true);
-for(const[b,k]of POP){const x=$(b);x.addEventListener('click',e=>{const q=e.target.closest('button');if(q&&!q.matches('.lr,[data-c]'))off(k)});x.addEventListener('pointerdown',e=>{if(e.target.type=='range'&&!e.target.disabled)x.classList.add('gr')});x.addEventListener('change',e=>{if(ptr&&!['ex','cc'].includes(e.target.id))off(k)})}}
-function cap(){let t,d;if(step>=0&&sel<0){t=d=''}else if(BD&&nets.length&&sel<0){const n=nets.find(n=>n.on)||nets[0];t='배선 '+netnm(n.n);d='이어진 핀 '+M.net[n.n].p.length+'개: '+pins(n.n)}else if(ly>=0){const l=LY[ly];t=l.nm;d=LS[l.k][1]+(l.k=='부품'?' 모두 '+l.ids.length+'개입니다.':'')}else if(sel>=0){const g=G[sel];t=g.name;const y=what_(g);d=(y&&y+'\n')+spec_(g)+(BD?'크기 ':BN[g.b]+'에 들어 있습니다. 크기 ')+size(g)}else if(BD){t=M.title;d=st.B>.05?'부품과 기판의 층을 벌린 모습입니다. 오른쪽 이름을 누르면 그 레이어가 선택됩니다.':st.s>.05?'부품을 떼어 낸 모습':DESC[QV]}else{t=st.s<.05?'':(st.B||st.T||st.L)?'묶음 속까지 펼침':'큰 묶음으로 펼침';d=''}$('ct').textContent=t;noteui(d);
+// 상자는 숨기기와 투명도 버튼을 눌렀을 때만 저절로 닫힌다. 보는 방향, 환경, 조작, 절단면, 배선은 직접 닫을 때까지 열어 둔다
+{for(const t of['pointerup','pointercancel'])addEventListener(t,()=>document.querySelectorAll('.gr').forEach(x=>x.classList.remove('gr')),true);
+for(const[b,k]of POP){const x=$(b);if(b=='hp')x.addEventListener('click',e=>{const q=e.target.closest('button');if(q&&!q.matches('.lr,[data-c],#cf')&&pop){pop='';cap();$(k).focus({preventScroll:true})}});x.addEventListener('pointerdown',e=>{if(e.target.type=='range'&&!e.target.disabled)x.classList.add('gr')})}}
+function cap(){let t,d;if(step>=0&&sel<0){t=d=''}else if(BD&&nets.length&&sel<0){const n=nets.find(n=>n.on)||nets[0];t='배선 '+netnm(n.n);d='이어진 핀 '+M.net[n.n].p.length+'개: '+pins(n.n)}else if(ly>=0){const l=LY[ly];t=l.nm;d=LS[l.k][1]+(l.k=='부품'?' 모두 '+l.ids.length+'개입니다.':'')}else if(sel>=0){const g=G[sel];t=g.name;const y=what_(g);d=(y&&y+'\n')+spec_(g)+(BD?'크기 ':(g.as?g.as+' 묶음':BN[g.b])+'에 들어 있습니다. 크기 ')+size(g)}else if(BD){t=M.title;d=st.B>.05?'부품과 기판의 층을 벌린 모습입니다. 오른쪽 이름을 누르면 그 레이어가 선택됩니다.':st.s>.05?'부품을 떼어 낸 모습':DESC[QV]}else{t=st.s<.05?'':(st.B||st.T||st.L)?'묶음 속까지 펼침':'큰 묶음으로 펼침';d=''}$('ct').textContent=t;noteui(d);
  netui();lyui();$('vH').textContent=(TG?Math.round(st.h*2)/2:Math.round(st.h))+'°';$('hg').value=st.h;if(TG){$('vS').textContent=Math.round(st.r)+'°';$('sg').value=st.r;$('vD').textContent=st.l+'°';$('ld').value=st.l}hideui();$('inr').disabled=!G.some(g=>g.al<1);stepui();dirty=true}
 let drag=null,play=false;
 const aim=(y,p)=>{const T=2*Math.PI;yaw-=Math.round((yaw-y)/T)*T;pit-=Math.round((pit-p)/T)*T;ty=y;tp=p}; // 여러 바퀴 돌린 뒤에도 가까운 쪽으로 돌아온다
@@ -666,7 +667,7 @@ function lyui(){if(!BD)return;LY.forEach((l,j)=>{const[b,s]=l.ui,v=lvis(l),a=lal
  const n=$('lpn');n.hidden=ly<0;if(ly<0)return;const l=LY[ly],a=lal(l);if(n.previousSibling!=l.ui[0])l.ui[0].after(n); // 고른 레이어 바로 아래에 펼친다
  $('lhd').textContent=lvis(l)?'숨기기':'보이기';$('vL').textContent=a==null?'일부 투명':Math.round(100-a*100)+'%';$('lsh').disabled=LY.every(lvis);document.querySelectorAll('[data-lo]').forEach(b=>b.setAttribute('aria-pressed',a!=null&&+b.dataset.lo==Math.round(100-a*100)))}
 $('hide').onclick=()=>{if(sel<0)return;mates(sel).forEach(i=>G[i].hid=true);sel=-1;cap()};
-$('hideg').onclick=()=>{if(sel<0)return;const u=g=>g.one?'B':g.b,b=u(G[sel]);G.forEach(g=>{if(u(g)==b)g.hid=true});sel=-1;cap()};
+$('hideg').onclick=()=>{if(sel<0)return;const u=g=>g.as||(g.one?'B':g.b),b=u(G[sel]);G.forEach(g=>{if(u(g)==b)g.hid=true});sel=-1;cap()};
 $('only').onclick=()=>{if(sel<0)return;const m=mates(sel);G.forEach((g,i)=>g.hid=!m.includes(i));cap()};
 document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(sel<0)return;mates(sel).forEach(i=>G[i].al=1-b.dataset.o/100);cap()});$('opx').onclick=()=>{G.forEach(g=>g.al=g.a0);cap()};
 const CLR=G.filter(g=>/^(1-1_윗판|1-2_바닥통|1-3_배터리받침|1-4_볼륨받침|볼륨받침|1-5_스피커누름판|1-6_힌지덮개|1-9_USB받침대|1-10_안테나받침|1-11_안테나뚜껑|1-12_안테나파이프|모드선택링|4-3-7_모드선택받침|5-1_덮개앞판|5-2_덮개뒤판|배터리뚜껑|6-5_힌지핀|키캡_본체|키캡$)/.test(g.k));$('clr').hidden=BD||!CLR.length;let clear;const clr=on=>{clear=on;if(!BD)CLR.forEach(g=>g.al=g.a0=on?.2:1);$('clx').checked=on};clr(true);$('clx').onchange=e=>{clr(e.target.checked);cap()}; // 투명 레진으로 뽑는 케이스 부품과 키캡 투명 부분은 처음부터 투명도 80%. 체크박스로 한 번에 불투명과 오간다
