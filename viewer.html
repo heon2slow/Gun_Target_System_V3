@@ -849,6 +849,12 @@ function netAt(i,x,y){const g=G[i];if(!g||!g.sd||Math.abs(E3[2])<.03)return null
  const px=V.px,o=add(add(add([0,0,0],R,-V[12]*W*px/2+(x-W/2)*px),Up,-V[13]*H*px/2+(H/2-y)*px),E3,2000),k=(o[2]-g.lo[2]-g.off[2])/E3[2],p=sub(add(o,E3,-k),g.off),tol=Math.min(.7,6*px);let best=[tol,null],gnd=null;
  for(const n in M.net)for(const[s,a,c]of M.net[n].r)if(s==g.sd)for(let t=a;t<a+c;t+=3){const d=triD(p[0],p[1],t);if(n=='GND'){if(!d)gnd=n}else if(d<best[0]||d==0){best=[d,n];if(!d)return n}}
  return best[1]||gnd}
+let lp=null; // 마지막에 화면을 눌러 고른 것: [부품 번호, 고른 상태]
+const pst=()=>[sel,ly,nets.map(n=>n.n)].join();
+function through(x,y){const o=ray(x,y),cl=cv3(),b=pick(x,y),far=b>=0&&G[b].al==1?cast(G[b],o,cl).bt:1e9,L=[]; // 누른 자리에 겹친 부품을 앞에서부터: 투명하게 한 것들(100%도)과 맨 뒤의 불투명한 것 하나. 보드의 원래 비치는 층은 뺀다
+ G.forEach((g,i)=>{if(i!=b&&g.vis&&g.al<1&&(!BD||mod(g))){const t=cast(g,o,cl).bt;if(t<far&&t<1e8)L.push([t,i])}});if(b>=0)L.push([G[b].al==1?1e9:cast(G[b],o,cl).bt,b]);
+ const A=[],kin=(a,b)=>a==b||mates(a).includes(b)||BD&&LY.some(l=>l.ids.includes(a)&&l.ids.includes(b)&&(G[a].ly||G[b].ly));for(const[,i]of L.sort((a,b)=>a[0]-b[0]))if(!A.some(a=>kin(a,i)))A.push(i);
+ const c=sel>=0?sel:lp&&lp[1]==pst()&&(ly>=0||nets.length)?lp[0]:-1,n=c<0?-1:A.findIndex(i=>kin(c,i)),i=n<0?A[0]??-1:n<A.length-1?A[n+1]:sel>=0?sel:A[n];choose(i,x,y);lp=[i,pst()]} // 고른 것을 다시 누르면 그 너머의 것, 맨 뒤까지 갔으면 취소
 function choose(i,x,y){if(i>=0&&i==sel){sel=ly=-1;netset([]);return cap()} /* 고른 것을 다시 누르면 취소 */const l0=ly,n0=nets.map(n=>n.n).join();sel=i;ly=-1;const g=G[i];if(BD){if(!g||g.ly){const op=cur.B>.3,n=g&&(!op||/^배선/.test(g.k))?netAt(i,x,y):null;sel=-1;netset(n&&n!=n0?[n]:[]);if(g&&(op||!n)){ly=LY.findIndex(l=>l.ids.includes(i));if(ly==l0)ly=-1}}else{const d=g.k;netset(Object.keys(M.net).filter(n=>M.net[n].p.some(q=>q[0]==d)).sort((a,b)=>(a=='GND')-(b=='GND')))}}cap()}
 function netglow(){if(!nets.length)return;const any=nets.some(n=>n.on),op=cur.B>.3;gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(U.grow,0);gl.uniform2f(U.nud,0,0);
  const L=nets.filter(n=>any?n.on:!quiet(n));
@@ -892,7 +898,7 @@ cv.onpointermove=e=>{if(ms.on&&!pts.size){const b=cv.getBoundingClientRect();ms.
   zoomAt((e.clientX+q[0])/2-c.left,(e.clientY+q[1])/2-c.top,d1/Math.max(d0,1),dx/2,dy/2)}pts.set(e.pointerId,[e.clientX,e.clientY]);drag.mv+=Math.abs(dx)+Math.abs(dy);if(drag.mv>=5)ms.v=ms.m=null;dirty=true;if(pts.size>1||drag.two)return;
  if(drag.b==2||drag.b==1){pan[0]+=dx;pan[1]+=dy}
  else{if(!drag.rot){drag.rot=true;drag.piv=pivot(drag)}yaw=ty=yaw-dx*.008*drag.up;pit=tp=pit+dy*.008}};
-cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(drag&&drag.mv<(e.pointerType=='touch'?10:5)&&drag.b==0){if(ms.on){const b=cv.getBoundingClientRect(),q=hit(e.clientX-b.left,e.clientY-b.top);if(q){if(ms.p.length>1)ms.p=[];ms.p.push(q);mout()}}else{const b=cv.getBoundingClientRect();choose(drag.i,e.clientX-b.left,e.clientY-b.top)}}if(!pts.size)drag=null;dirty=true};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(drag&&drag.mv<(e.pointerType=='touch'?10:5)&&drag.b==0){if(ms.on){const b=cv.getBoundingClientRect(),q=hit(e.clientX-b.left,e.clientY-b.top);if(q){if(ms.p.length>1)ms.p=[];ms.p.push(q);mout()}}else{const b=cv.getBoundingClientRect();through(e.clientX-b.left,e.clientY-b.top)}}if(!pts.size)drag=null;dirty=true};
 cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();zoomAt(e.clientX-b.left,e.clientY-b.top,Math.exp(-e.deltaY*.0012),0,0)},{passive:false});
-window.__v={LY,setly,ly:()=>ly,cur,netAt,nets:()=>nets,choose,shortest,mout,cam:()=>({zoom,pan,yaw,pit}),G,st,S,go,cut,cutui,ms,hit,s2,toW};cap();$('wt').remove();requestAnimationFrame(frame)})().catch(e=>{const w=document.getElementById('wt')||document.getElementById('ct');w.textContent='3D를 불러오지 못했습니다';document.getElementById('cd').textContent=String(e)});
+window.__v={through,mates,sel:()=>sel,LY,setly,ly:()=>ly,cur,netAt,nets:()=>nets,choose,shortest,mout,cam:()=>({zoom,pan,yaw,pit}),G,st,S,go,cut,cutui,ms,hit,s2,toW};cap();$('wt').remove();requestAnimationFrame(frame)})().catch(e=>{const w=document.getElementById('wt')||document.getElementById('ct');w.textContent='3D를 불러오지 못했습니다';document.getElementById('cd').textContent=String(e)});
 </script></body></html>
