@@ -427,7 +427,7 @@ const UPMS=200,DNMS=260,ONE=7000,CX=[64,181,299,416]; // 세우는 시간, 넘�
 // 랜덤슈팅: 한 라운드 = 타겟 수 x 3초. 전체 시간은 타이틀화면에서 고른 기본 시간에서 시작해 타겟이 서 있는 동안 줄기만 한다(돌려받지 않는다).
 // 줄어드는 빠르기 = (타겟 하나당 처음 1초는 1배, 다음 1초는 2배, 그 뒤는 3배) x (1 + 0.2 x 지난 라운드 수). 늦을수록, 뒤로 갈수록 빨리 준다
 const RONE=3000,RUP=.2,optV=j=>cfg[gm][j]*(gm==3&&j==2?cfg[3][0]:1),all=()=>optV(2)*1000; // 화면에 보이는 조건 값. 기본 시간은 타겟이 2개면 2배
-let ro=1,hp=3,bank=0,rs=-1,used=0,mg='',mgc=0; // 라운드, 하트, 남은 전체 시간, 라운드가 시작된 때(-1 = 준비 중), 맞히는 데 쓴 시간 합
+let ro=1,hp=3,bank=0,rs=-1,used=0,mg='',mgc=0,mgT=0; // 라운드, 하트, 남은 전체 시간, 라운드가 시작된 때(-1 = 준비 중), 맞히는 데 쓴 시간 합
 const rup=()=>1+RUP*(ro-1),late3=u=>Math.min(2,Math.floor(u/cfg[3][0]/1000)); // 얼마나 늦었나: 0 제때, 1 늦음(2배), 2 많이 늦음(3배)
 const drain=u=>{const n=cfg[3][0]*1000;return rup()*(u+Math.max(0,u-n)+Math.max(0,u-2*n))}; // u ms 동안 줄어든 전체 시간
 const rl=()=>cfg[3][0]*RONE,rt=()=>rs<0?0:clk-rs;
@@ -511,7 +511,8 @@ function finish(late){over=late;st='end';tEnd=late?limit():clk-t0;if(gm==1&&!lat
 function randStep(){ // 랜덤슈팅의 진행
   if(rs<0){if(need[0]){if(all4(0)){mask=0;raiseFor(0);drawRun()}}else if(T4.every((t,i)=>!bit(i)||t.k>=.8))rs=clk}
   if(rs>=0){if(drain(rt())>=bank){bank=0;finish(false);return true}
-    if(rt()>=rl()){bank-=drain(rl());rs=-1;hp--;T4.forEach(t=>{if(t.go){t.go=0;t.dn=clk}});need[0]=1;if(!hp){finish(false);return true}mg='하트 -1';mgc=C.red2;snd(92,100);snd(92,300,120);drawRun()}}
+    if(rt()>=rl()){bank-=drain(rl());used+=rl();rs+=rl();hp--;if(!hp){finish(false);return true}mg='하트 -1';mgc=C.red2;mgT=clk; // 타겟은 선 채로 두고 라운드 시간만 처음부터 다시 잰다
+      snd(92,100);snd(92,300,120);drawRun()}}
   shootAuto();return st!='run'||clock()}
 function heart(x,y,d,c){shape(x-d*1.3,y-d*1.3,x+d*1.3,y+d+1,c,(X,Y)=>{const u=Math.abs(X-x),v=Y-y;return Math.min((u+Math.abs(v)-d)*.71,Math.hypot(u-d/2,v+d/2)-d*.707)})}
 function heartBox(x,y,on){heart(x,y,12.5,on?C.wht:C.mid);heart(x,y,9.6,on?C.red:C.bg);if(on)circle(x-5,y-5,2.4,C.wht)} // 하트 그릇: 찬 하트는 흰 테두리와 반짝임, 빈 하트는 테두리만
@@ -525,7 +526,7 @@ function drawRun(){top0();const g=GAME[gm];
   if(gm==2){text('F18','점수',14,66,C.mid);text('F84',''+pts,56,130,C.wht)}
   if(gm==3){text('F18','라운드',14,60,C.mid);text('F84',''+ro,14,137,C.wht);hearts()}
   tOld='';cut();clock()}
-function clockR(){const a=Math.max(0,bank-drain(rt())),b=Math.max(0,rl()-rt()),z=late3(rt()),Z=[C.grn,Q.gold,C.red2][z],s=sec(a)+sec(b)+mg+z,A=all();if(s==tOld)return false;tOld=s;cut();rect(220,46,98,28,C.bg);if(rs<0&&mg)text('F18',mg,220,66,mgc);else if(rs>=0)text('F18',['제때','늦음','많이 늦음'][z],220,66,Z);cut();rect(220,74,250,76,C.bg);
+function clockR(){const a=Math.max(0,bank-drain(rt())),b=Math.max(0,rl()-rt()),z=late3(rt()),M=mg&&clk-mgT<900?mg:'',Z=[C.grn,Q.gold,C.red2][z],s=sec(a)+sec(b)+M+z,A=all();if(s==tOld)return false;tOld=s;cut();rect(220,46,98,28,C.bg);if(M)text('F18',M,220,66,mgc);else if(rs>=0)text('F18',['제때','늦음','많이 늦음'][z],220,66,Z);cut();rect(220,74,250,76,C.bg);
   [['전체 시간',a,A],['이번 라운드',b,rl()]].forEach(([t,v,m],j)=>{const y=j*37,f=v/m,q=f<.25;const e=text('F18',t,220,92+y,C.mid);if(!j&&rs>=0)text('F18',(rup()*(z+1)).toFixed(1)+'배속',e+8,92,Z);text('F24',sec(v),466,94+y,q?C.red2:C.wht,2);rect(220,99+y,246,9,C.bar);rect(220,99+y,246*f|0,9,q?C.red:j?Q.gold:GAME[3].c)});cut();return true}
 function clock(){if(gm==3)return clockR();const e=clk-t0,l=limit(),v=gm==2?Math.max(0,l-e):e,s=sec(v),f=Math.max(0,1-e/l),q=f<.25?C.red:GAME[gm].c;if(s==tOld)return false;tOld=s;cut();
   if(gm==0){rect(105,46,262,76,C.bg);text('F84',s,240,114,C.wht,1);cut();rect(14,132,452,10,C.bar);rect(14,132,452*f|0,10,q)}
