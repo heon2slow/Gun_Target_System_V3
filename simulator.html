@@ -38,7 +38,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding-botto
 <button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button>
 <button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
 <main><div id="dev"><div class="lid"><div class="glass"><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="data/sim_font.js?h=d72a8762"></script>
+<script src="data/sim_font.js?h=73fab72f"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -74,7 +74,7 @@ let fn=false; // Fn 1회용: 한 번 누르면 다음 키 하나에만 걸리고
 const HOLD=1000;let escT=-1;
 function release(i){if(KEYS[i][0]=='ESC'&&escT>=0){escT=-1;onKey('ESC')}}
 function poll(now){if(escT<0||now-escT<HOLD)return false;escT=-1;onKey('HOME');return true} // 자주(50 ms 안팎) 부른다. now: 켜진 뒤 ms
-function press(i,now){clk=now;if(scr=='boot')return;const k=KEYS[i];if(k[0]=='ESC'){if(fn){fn=false;badge();fx('fn')}escT=now;return}if(k[0]=='FN'){fn=!fn;badge();fx('fn');return}
+function press(i,now){clk=now;if(scr=='boot')return;const k=KEYS[i];if(k[0]=='ESC'){if(fn){fn=false;badge();fx('fn')}escT=now;return}if(k[0]=='FN'){if(scr=='game'&&gm==1&&(st=='set'||st=='end'||st=='edit')){if(st!='edit'){editOpen();fx('pick')}return}fn=!fn;badge();fx('fn');return}
   const c=fn?k[1]:k[0];if(fn){fn=false;badge()}if(c)onKey(c)}
 
 // ----- 화면들
@@ -98,7 +98,7 @@ function app(){scr='app';frame(ITEMS[cur],'','ESC 길게 목록으로');icon(cur
 // ----- 효과음: 키를 처리한 앞뒤 상태를 견주어 고른다. 게임처럼 자기 소리를 낸 키는 그대로 둔다
 const FXS={move:[[880,32]],pick:[[880,45],[1319,80,50]],back:[[1047,45],[698,80,50]],key:[[1568,24]],fn:[[1175,28]],ten:[[1319,40],[1760,70,45]],del:[[587,36]],ok:[[1047,40],[1568,90,45]],ask:[[784,60],[784,60,90]],no:[[196,110]],stop:[[784,70]],lap:[[1976,45]],on:[[523,90],[659,90,95],[784,90,190],[1047,180,285]]};
 const fx=n=>FXS[n].forEach(q=>snd(...q));
-const sig=()=>scr=='menu'?cur:scr=='sub'?sb:scr=='score'?sc+'|'+sel+ask:scr=='game'?st+opt+cfg.join('/')+auto+reset+T4.map(t=>t.go):scr=='util'?tv+tmS+swR+(swA>0)+laps.length+'|'+lapY:'';
+const sig=()=>scr=='menu'?cur:scr=='sub'?sb:scr=='score'?sc+'|'+sel+ask:scr=='game'?st+opt+'|'+[er,ew,es]+'|'+cfg.join('/')+auto+reset+T4.map(t=>t.go):scr=='util'?tv+tmS+swR+(swA>0)+laps.length+'|'+lapY:'';
 function onKey(k){const p=scr,a=sig(),n=snds.length,asked=ask,line=doc[li];doKey(k);if(snds.length>n)return;const same=scr==p&&sig()==a,num=k=='10'||k=='.'||k>='0'&&k<='9'&&k.length==1;
   if(k=='HOME'){if(!same)fx('back')}
   else if(scr!=p)fx(k=='ESC'?'back':'pick')
@@ -454,12 +454,24 @@ function lane(i,force){const t=T4[i],x=CX[i],hot=t.hit>=0&&clk-t.hit<220?1:0,use
 function field(){cut();rect(0,152,W,136,Q.field);cut();for(let i=0;i<4;i++)lane(i,true);if(gm==1){rect(239,156,3,130,C.mid);cut()}}
 function bar2(l,r,c,d){cut();rect(0,288,W,32,C.bar);text('F18',l,14,310,d||C.mid);text('F18',r,466,310,c||C.mid,2);cut()}
 const autoTx=()=>gm==1?(auto?'Space 2P 자동 켬':'Space 2P 자동 끔'):auto?'Space 자동 켬':'Space 자동 끔';
-function hintG(){if(gm==3)bar2('1~4 하나씩   + 세우기   − 눕히기',reset?'Enter 자동 켬':'Enter 자동 끔',GAME[3].c);else if(st=='set')bar2('↑↓←→ 조건   '+autoTx(),'Enter 시작',GAME[gm].c);
-  else if(st=='end')bar2('ESC 타이틀화면으로',gm==1?'Enter 다음 대결':'Enter 다시',bkOn?GAME[gm].c:C.line,bkOn?C.txt:C.line);else bar2((st=='run'?'1~4 쏘기   ':'')+autoTx(),'ESC 길게 그만')}
+function hintG(){if(gm==3)bar2('1~4 하나씩   + 세우기   − 눕히기',reset?'Enter 자동 켬':'Enter 자동 끔',GAME[3].c);else if(st=='edit')bar2('↑↓←→ 고치기   ESC 저장 안 함','Enter 저장',Q.gold);else if(st=='set')bar2((gm==1?'Fn 기록 수정   ':'↑↓←→ 조건   ')+autoTx(),'Enter 시작',GAME[gm].c);
+  else if(st=='end')bar2('ESC 타이틀화면으로'+(gm==1?'   Fn 기록 수정':''),gm==1?'Enter 다음 대결':'Enter 다시',bkOn?GAME[gm].c:C.line,bkOn?C.txt:C.line);else bar2((st=='run'?'1~4 쏘기   ':'')+autoTx(),'ESC 길게 그만')}
 function head(g=GAME[gm],t=ITEMS[2]){rect(0,0,W,40,C.bar);let x=text('F18',t,14,27,C.line2);x=text('F18',' › ',x,27,g.c);text('F24',g.n,x,29,C.wht);rect(0,38,W,2,g.c);battery();badge()}
 const top0=()=>{cut();rect(0,41,W,111,C.bg)};
 function limit(){return gm==2?cfg[2][1]*1000:cfg[gm][0]*cfg[gm][1]*ONE} // 타겟 수 x 세트 수 x 7초
 function setup(){scr='game';st='set';over=false;mask=0;down=0;t0=0;rect(0,0,W,H,C.bg);head();preview();drawOpts();field();hintG();D.q=[];mark(0,0,W,H)}
+// 1 대 1 기록 수정: 타이틀화면이나 결과 화면에서 Fn. 타겟 그림 자리에 마지막 승자와 연승 수를 띄운다. ESC 저장 없이, Enter 저장하고 타이틀화면으로
+let er=0,ew=0,es=0; // 고른 줄, 고치는 중인 승자(0 = 기록 없음)와 연승 수
+const ESMAX=99;
+function editOpen(){fn=false;setup();er=0;ew=champ;es=streak;st='edit';const o=opt;opt=-1;drawOpts();opt=o;drawEdit();hintG()}
+function drawEdit(){cut();rect(0,152,W,136,Q.field);text('F24','기록 수정',14,180,Q.gold);
+  for(let j=0;j<2;j++){const y=190+j*48,s=j==er;rrect(8,y,464,42,7,s?C.line:C.bar);if(s)rrect(8,y,5,42,2,Q.gold);text('F18',j?'연승':'마지막 승자',22,y+28,s?C.wht:C.mid);
+    if(j){text('F24',ew?es+'연승':'-',310,y+30,ew?C.wht:C.mid,1);if(s&&ew){text('F18','←',150,y+28,es>1?Q.gold:C.line2);text('F18','→',446,y+28,es<ESMAX?Q.gold:C.line2)}}
+    else{['없음','1P','2P'].forEach((t,i)=>{const x=176+i*90;rrect(x,y+6,84,30,6,ew==i?[C.mid,Q.p1,Q.p2][i]:C.bg);text('F24',t,x+42,y+30,ew==i?i?C.wht:C.bg:C.mid,1)});if(s){text('F18','←',150,y+28,ew?Q.gold:C.line2);text('F18','→',446,y+28,ew<2?Q.gold:C.line2)}}}cut()}
+function editKey(k){const d=k=='LEFT'||k=='1'?-1:k=='RIGHT'||k=='3'?1:0;
+  if(k=='ESC')setup();else if(k=='ENTER'){champ=ew;streak=ew?es:0;setup()}
+  else if(k=='UP'||k=='5'||k=='DOWN'||k=='2'){er=1-er;drawEdit()}
+  else if(d){if(er){if(ew)es=Math.min(ESMAX,Math.max(1,es+d))}else{ew=Math.min(2,Math.max(0,ew+d));if(ew&&!es)es=1}drawEdit()}}
 function preview(){T4.forEach((t,i)=>{t.hit=-1;t.dn=0;t.go=gm==3?1:gm==1?+(i%2<cfg[1][0]):+(i<cfg[gm][0])})} // 고른 개수만큼 세워 보여 준다
 function drawOpts(){top0();const g=GAME[gm];
   if(gm==3){text('F24','타겟 4개 연결됨 (가상)',14,74,C.txt);text('F18','맞으면 눕고, 자동을 켜면 2초 뒤 다시 섭니다',14,104,C.mid);drawCheck();return}
@@ -509,7 +521,7 @@ function drawEnd(){bk0=clk;bkOn=true;top0();const n=cfg[gm][0]*cfg[gm][1];
   if(gm==1){blockP(0,!over&&win==1);blockP(1,!over&&win==2);text('F18',over?'시간 초과':sec(tEnd)+'초',240,114,C.txt,1);if(!over)text('F18',streak+'연승',240,140,C.mid,1)}
   if(gm==2){text('F18','점수',14,66,C.mid);text('F18',cfg[2][1]+'초 동안 '+pts+'개',466,114,C.txt,2);if(pts)text('F18','하나에 평균 '+sec(limit()/pts)+'초',466,140,C.mid,2)}drawRes()}
 // 0.03초마다 부른다. 그린 것이 있으면 true
-function step(now){clk=now;const dt=Math.min(100,Math.max(0,clk-last));last=clk;if(scr=='util')return utilStep();if(scr!='game')return false;let r=false;
+function step(now){clk=now;const dt=Math.min(100,Math.max(0,clk-last));last=clk;if(scr=='util')return utilStep();if(scr!='game'||st=='edit')return false;let r=false;
   for(const t of T4)t.k=t.go?Math.min(1,t.k+dt/UPMS):Math.max(0,t.k-dt/DNMS);
   if(st=='wait'){r=lamps();if(clk>=tw&&all4(0)){go();r=true}}
   else if(st=='run'){if(clk-t0>=limit()){finish(true);r=true}else{shootAuto();if(st=='run'){for(const s of[0,1])if(need[s]&&T4.every((t,i)=>!(mine(s)>>i&1)||t.k==0)){mask&=~mine(s);raiseFor(s);drawRun()}r=clock()}}}
@@ -518,13 +530,14 @@ function step(now){clk=now;const dt=Math.min(100,Math.max(0,clk-last));last=clk;
   for(let i=0;i<4;i++)if(lane(i))r=true;if(gm==1&&r){cut();rect(239,156,3,130,C.mid);cut()}return r}
 function gameKey(k){const n=k>='1'&&k<='4'?+k-1:-1;
   if(gm==3){if(n>=0){if(!hit(n)&&!T4[n].go){T4[n].go=1;T4[n].hit=-1;drawCheck()}}else if(k=='+'||k=='-'){T4.forEach(t=>{const v=+(k=='+');if(t.go!=v){t.go=v;t.hit=-1;t.dn=clk}});drawCheck()}else if(k=='ENTER'){reset=!reset;drawCheck();hintG()}return}
+  if(st=='edit')return editKey(k);
   if(k=='SPACE'&&st!='end'){auto=!auto;ta=clk+500;hintG();return}
   if(st=='set'){const o=GAME[gm].o[opt],v=cfg[gm][opt];if(k=='UP'||k=='5'||k=='DOWN'||k=='2'){opt=1-opt;drawOpts()}
     else if((k=='LEFT'||k=='1')&&v>o[1]||(k=='RIGHT'||k=='3')&&v<o[2]){cfg[gm][opt]+=k=='LEFT'||k=='1'?-1:1;preview();drawOpts()}else if(k=='ENTER')start()}
   else if(st=='run'){if(n>=0)hit(n)}else if(st=='end'&&k=='ENTER')start();else if(st=='end'&&k=='ESC')setup()}
 function tap(x,y){if(scr=='game'&&y>=156&&y<288){const i=CX.findIndex(c=>Math.abs(x-c)<54);if(i>=0)hit(i)}} // 화면의 타겟을 눌러도 맞는다(가상 사격)
 function keyLit(i){const n=+KEYS[i][0]-1;return scr=='game'&&(st=='run'||gm==3)&&n>=0&&n<4&&T4[n].go==1&&(gm==3||!!bit(n))} // 서 있는 타겟 번호 키에 불을 켠다
-function gameSay(){return GAME[gm].n+'. '+(gm==3?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+cfg[gm][j]+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. 선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):'끝, '+pts+'점')}
+function gameSay(){return GAME[gm].n+'. '+(gm==3?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'기록 수정. 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+cfg[gm][j]+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. 선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):'끝, '+pts+'점')}
 
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
