@@ -38,7 +38,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding-botto
 <button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button>
 <button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
 <main><div id="dev"><div class="lid"><div class="glass"><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="data/sim_font.js?h=deeda4ea"></script>
+<script src="data/sim_font.js?h=2ccc3ddb"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -91,7 +91,8 @@ function icon(i,x,y,bg){ // 가운데 (x, y), 약 110 x 110
   if(i==4){for(let k=0;k<8;k++){const a=k*Math.PI/4;line(x,y,x+Math.cos(a)*44,y+Math.sin(a)*44,18,C.txt)}circle(x,y,38,C.txt);circle(x,y,17,bg)}}
 function row(i){const y=43+i*49,s=i==cur;rect(8,y,292,46,C.bg);rrect(8,y,292,46,7,s?C.acc:C.bar);text('F24',(i+1)+'.',22,y+32,s?C.bg:C.acc);text('F24',ITEMS[i],52,y+32,s?C.bg:C.txt)}
 function panel(){rect(308,43,164,242,C.bg);rrect(308,43,164,242,7,C.bar);icon(cur,390,164,C.bar)}
-function menu(){scr='menu';frame('목록','↑ ↓ 이동','Enter 선택');for(let i=0;i<5;i++)row(i);panel()}
+function wipe(){cfg=[[4,1],[2,1],[4,15],[]];auto=false;sb=streak=champ=0;sc=[];sel=-1;one=ask=false;doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0])} // 목록으로 나가면 쓰던 내용을 모두 지운다
+function menu(){scr='menu';wipe();frame('목록','↑ ↓ 이동','Enter 선택');for(let i=0;i<5;i++)row(i);panel()}
 function move(n){const o=cur;cur=(n+5)%5;if(cur!=o){cut();row(o);cut();row(cur);cut();panel()}}
 function app(){scr='app';frame(ITEMS[cur],'','ESC 길게 목록으로');icon(cur,240,120,C.bg);text('F24','화면 준비 중',240,232,C.wht,1);text('F18','이 기능은 다음 단계에서 만듭니다',240,264,C.mid,1)}
 function onKey(k){ // 목록에서는 숫자를 넣을 일이 없어 화살표 키(5, 2)가 Fn 없이도 듣는다
@@ -282,7 +283,7 @@ const sym=n=>n.v=='*'?(n.d?'·':'×'):n.v=='/'?(n.d?'/':'÷'):SY[n.v];
 const lab=n=>n.t=='o'?sym(n):n.t=='n'?(n.v[0]=='-'?'−'+comma(n.v.slice(1)):comma(n.v)):n.v;
 const deg2=n=>n.c[0].c.length==1&&n.c[0].c[0].v=='2'&&!inside(cu,n.c[0]); // 차수 2는 커서가 있을 때만 보인다
 function size(n,l){n.l=l;const F=FS[l],ax=AX[l];
-  if(!'rfpqsml'.includes(n.t)){n.w=n.t=='n'&&!n.v?(l?11:14):width(F,lab(n))+(n.t=='o'?(l?6:12):0);n.a=AS[l];n.b=DS[l];return}
+  if(!'rfpqsml'.includes(n.t)){n.w=n.t=='n'&&!n.v?(l?15:20):width(F,lab(n))+(n.t=='o'?(l?6:12):0);n.a=AS[l];n.b=DS[l];return}
   const[a,b]=n.c;for(const k of n.c)size(k,n.t=='f'?(depth(n,'f')>1?1:l):n.t=='p'&&k==b||n.t=='s'&&k==a?1:l);
   if(n.t=='r'){n.w=n.c.reduce((s,k)=>s+k.w,0);n.a=Math.max(AS[l],...n.c.map(k=>k.a));n.b=Math.max(DS[l],...n.c.map(k=>k.b))}
   if(n.t=='f'){n.w=Math.max(a.w,b.w)+10;n.a=ax+4+a.b+a.a;n.b=Math.max(DS[l],b.a+4-ax+b.b)}
@@ -296,7 +297,7 @@ function put_(n,x,y){n.x=x;n.y=y;const[a,b]=n.c,ax=AX[n.l];if(n.t=='r')for(const
   if(n.t=='m'||n.t=='l'){let v=y-n.a+2;for(const r of n.c){v+=r.a;r.x=x;r.y=v;let u=x+(n.t=='m'?12:14);r.c.forEach((k,j)=>{put_(k,n.t=='m'?u+(n.cw[j]-k.w>>1):u,v);u+=n.cw[j]+12});v+=r.b+4}}}
 function curve(x,y0,y1,s,c){const m=(y0+y1)/2,h=(y1-y0)/2;shape(x-1,y0,x+8,y1,c,(u,v)=>{const t=(v-m)/h;return Math.abs(u-(s>0?x+1+5*t*t:x+6-5*t*t))-.9})}
 function ink(n,R){const F=FS[n.l],{x,y,w,a,b}=n,ax=AX[n.l],c=C.acc;
-  if(n.t=='n'){if(n.v)text(F,lab(n),x,y,C.wht);else{const h=n.l?13:17;rect(x+2,y-h+1,w-4,h,C.line);rect(x+3,y-h+2,w-6,h-2,n==cu&&caret?C.txt:C.bg)}return}
+  if(n.t=='n'){if(n.v)text(F,lab(n),x,y,C.wht);else{const on=n==cu;rrect(x+1,y-a+1,w-2,a+b-1,3,on&&caret?C.acc:C.line2);rrect(x+3,y-a+3,w-6,a+b-5,2,on?(caret?C.txt:C.line):C.bg)}return}
   if(n.t=='g')return text(F,n.v,x,y,C.wht);if(n.t=='e')return text(F,n.v,x,y,C.red2);if(n.t=='o')return text(F,sym(n),x+(n.l?3:6),y,n.v==':='||n.v=='='?Q.am:c);
   if(n.t=='v'){const r=n.p,i=ix(n),q=r.c[i-1],full=(q&&pair(q,n)?q.v:'')+n.v,z=colon(doc[R].r),tgt=doc[R].def&&doc[R].def.n==full||r==doc[R].r&&z>=0&&(fold(r.c.slice(0,z)).length==1&&i<z||fold(r.c.slice(z+1)).length==1&&i>z),ok=tgt||known(full,R);
     text(F,n.v,x,y,ok?C.grn:C.red2);if(!ok)for(let u=0;u<w;u++){const v=u%6;mark(x+u,y+3,x+u+1,y+6);dot(x+u,y+3+(v<3?v:6-v>2?2:6-v),C.red2,15)}return}
@@ -305,14 +306,14 @@ function ink(n,R){const F=FS[n.l],{x,y,w,a,b}=n,ax=AX[n.l],c=C.acc;
   if(n.t=='m'){for(const[u,s]of[[x+3,1],[x+w-5,-1]]){rect(u,y-a+1,2,a+b-2,c);rect(s>0?u:u-4,y-a+1,6,2,c);rect(s>0?u:u-4,y+b-3,6,2,c)}}if(n.t=='l'){rect(x+4,y-a+2,2,a+b-4,c);rect(x+4,y-a+2,6,2,c);rect(x+4,y+b-4,6,2,c)}
   for(const k of n.c)ink(k,R)}
 const code=n=>n.t+(n.v||'')+(n.d?'!':'')+(n.ok?'.':'')+(n==cu?'@'+sd:'')+(selN.includes(n)?'#':'')+'('+n.c.map(code).join()+')';
-const X0=44,X1=472,Y0=42,Y1=286;
+const X0=14,X1=472,Y0=42,Y1=286;
 function box(){const k=selN.length?selN:[cu],z=k[k.length-1];return[k[0].x,Math.min(...k.map(n=>n.y-n.a)),z.x+z.w,Math.max(...k.map(n=>n.y+n.b))]}
 function drawDoc(all){let y=0;doc.forEach(L=>{size(L.r,0);let a=L.r.a,b=L.r.b;if(L.res){size(L.res,0);a=Math.max(a,L.res.a);b=Math.max(b,L.res.b)}L.a=a;L.h=Math.max(36,a+b+12);L.pad=(L.h-a-b)>>1;if(L.err)L.h+=22;L.top=y;y+=L.h});
   const L=doc[li],vh=Y1-Y0,o=scrY;if(L.top+L.h-scrY>vh)scrY=L.top+L.h-vh;if(L.top<scrY)scrY=L.top;scrY=Math.max(0,Math.min(scrY,Math.max(0,y-vh)));if(o!=scrY)all=true;
   CT=Y0;CB=Y1;doc.forEach((l,i)=>{const g=[l.top,l.h,i==li,i==li&&caret,code(l.r),l.res?code(l.res):'',l.err,[...names(l.r.c)].map(n=>known(n,i)).join('')].join('|');if(!all&&g==l.sig)return;l.sig=g;const t=Y0+l.top-scrY;if(t+l.h<=Y0||t>=Y1)return;cut();drawLine(l,i,t);cut()});
   const e=Y0+y-scrY;if(e<Y1&&(all||e!=endY)){cut();rect(0,e,W,Y1-e,C.bg);cut()}endY=e;CT=0;CB=H}
 let endY=0;
-function drawLine(L,i,t){const me=i==li;rect(0,t,W,L.h,me?C.bar:C.bg);if(me)rect(0,t,4,L.h,C.acc);text('F18',''+(i+1),34,t+L.pad+L.a,me?C.acc:C.line2,2);const y=t+L.pad+L.a,rw=L.res?L.res.w+width('F24','=')+16:0,lim=X1-rw,w=L.r.w;put_(L.r,X0,y);
+function drawLine(L,i,t){const me=i==li;rect(0,t,W,L.h,me?C.bar:C.bg);if(me)rect(0,t,4,L.h,C.acc);const y=t+L.pad+L.a,rw=L.res?L.res.w+width('F24','=')+16:0,lim=X1-rw,w=L.r.w;put_(L.r,X0,y);
   let off=0;if(me&&w>lim-X0){const b=box();off=Math.max(0,Math.min(b[2]-lim+30,w-(lim-X0)+4));if(b[0]-off<X0)off=Math.max(0,b[0]-X0-10);put_(L.r,X0-off,y)}
   CL=X0-2;CR=Math.min(X1,lim);if(me){const b=box(),e=!selN.length&&isE(cu);if(sd){const x=sd=='open'?b[0]:b[2]-9;rrect(x,b[1],9,b[3]-b[1],2,C.line2)}else if(!e){rrect(b[0]-1,b[1],b[2]-b[0]+2,b[3]-b[1],3,caret?C.acc:C.line);rrect(b[0]+1,b[1]+2,b[2]-b[0]-2,b[3]-b[1]-4,2,C.line)}}
   ink(L.r,i);CL=0;CR=W;if(!me&&w>lim-X0)text('F18','…',lim-14,y,C.mid);
@@ -331,24 +332,21 @@ function tick(){if(scr=='calc'){caret=!caret;drawDoc()}} // 0.5초마다 부른�
 
 // ----- 사격용 계산기: 한 발 0~10점
 // 숫자를 누르면 바로 한 발로 들어간다. 1 다음에 0을 누르면 10점이 된다(1점과 0점을 따로 넣으려면 사이에 +)
-const SMAX=60;let sc=[],sel=-1,one=false,ask=false; // sel: 고치려고 고른 발(-1 = 새로 넣기), one: 방금 1을 눌러 10이 될 수 있음
-function scoreLines(f,w){const L=[[]];let x=0;sc.forEach((v,i)=>{const n=width(f,(i?'+':'')+v);if(x+n>w){L.push([]);x=0}L[L.length-1].push(i);x+=n});return L}
-function drawShots(){cut();rect(0,41,W,67,C.bg);if(!sc.length){text('F24','점수를 입력하세요',240,83,C.mid,1)}else{
-  let f='F40',L=scoreLines(f,452);if(L.length>1){f='F24';L=scoreLines(f,452)}if(L.length>1){f='F18';L=scoreLines(f,434)}
-  const at=Math.max(0,L.findIndex(l=>l.includes(sel<0?sc.length-1:sel))),a=Math.max(0,Math.min(at-1,L.length-3)),n=Math.min(3,L.length-a),h=f=='F40'?16:f=='F24'?9:7,y0=f=='F40'?89:f=='F24'?83:n==1?81:n==2?71:61;
-  for(let j=0;j<n;j++){const y=y0+j*21,l=L[a+j];let x=14;if(L.length==1)x=(W-l.reduce((s,i)=>s+width(f,(i?'+':'')+sc[i]),0))>>1;if(!j&&a)x=text(f,'…',x,y,C.mid);
-    for(const i of l){if(i)x=text(f,'+',x,y,C.mid);const t=''+sc[i],w=width(f,t);if(i==sel)rrect(x-2,y-2*h,w+4,2*h+(f=='F40'?5:4),4,C.acc);x=text(f,t,x,y,i==sel?C.bg:C.wht)}}}
+const SMAX=10;let sc=[],sel=-1,one=false,ask=false; // sel: 고치려고 고른 발(-1 = 새로 넣기), one: 방금 1을 눌러 10이 될 수 있음
+const SF='F26'; // 10점 열 발이 한 줄에 꽉 차는 크기. 몇 발이든 이 크기로 쓴다
+function drawShots(){cut();rect(0,41,W,67,C.bg);if(!sc.length)text('F24','점수를 입력하세요',240,83,C.mid,1);else{let x=(W-width(SF,sc.join('+')))>>1;const y=85;
+  sc.forEach((v,i)=>{if(i)x=text(SF,'+',x,y,C.mid);const t=''+v,w=width(SF,t);if(i==sel)rrect(x-2,y-25,w+4,30,4,C.acc);x=text(SF,t,x,y,i==sel?C.bg:C.wht)})}
   rect(0,108,W,1,C.line);cut()}
 function drawStats(){cut();rect(0,110,W,68,C.bg);const n=sc.length,t=sc.reduce((a,b)=>a+b,0);
   [['사격횟수',n+'회'],['최고점수',n?Math.max(...sc)+'점':'−'],['평균점수',n?(t/n).toFixed(1)+'점':'−'],['최저점수',n?Math.min(...sc)+'점':'−']].forEach(([a,b],i)=>{const x=i%2?255:14,y=137+(i>>1)*31;text('F24',a,x,y,C.mid);text('F24',b,x+211,y,C.txt,2)});
   rect(14,178,452,1,C.line);cut();rect(150,182,316,104,C.bg);text('F84',t+'점',466,267,C.wht,2);cut()}
-function drawScoreHint(){cut();rect(0,288,W,32,C.bar);const n=sc.length,q=ask?['점수를 모두 지울까요?','Enter 예   ESC 아니오']:!n?['0~10점','ESC 길게 목록으로']:sel>=0?['새 점수를 누르세요   ESC 지우기','Fn+3 → 다음']:n>=SMAX?['60발까지 넣을 수 있습니다','Enter 새로 시작']:['ESC 지우기·길게 목록   Fn+1 ← 고치기','Enter 새로'];
+function drawScoreHint(){cut();rect(0,288,W,32,C.bar);const n=sc.length,q=ask?['점수를 모두 지울까요?','Enter 예   ESC 아니오']:!n?['0~10점','ESC 길게 목록으로']:sel>=0?['새 점수를 누르세요   ESC 지우기','Fn+3 → 다음']:n>=SMAX?['10발을 모두 넣었습니다','Enter 새로 시작']:['ESC 지우기·길게 목록   Fn+1 ← 고치기','Enter 새로'];
   text('F18',q[0],14,310,ask?C.wht:C.mid);text('F18',q[1],466,310,ask?C.wht:C.mid,2);cut()}
 function drawScore(){drawShots();drawStats();drawScoreHint()}
 function score(){scr='score';sel=-1;one=ask=false;frame('사격점수 계산기','','');text('F40','총점',14,257,C.acc);drawScore();D.q=[];mark(0,0,W,H)}
 function scoreKey(k){
   if(ask){if(k=='ENTER'){sc=[];sel=-1;ask=one=false;drawScore()}else if(k=='ESC'){ask=false;drawScoreHint()}return}
-  if(k>='0'&&k<='9'&&k.length==1){const i=sel<0?sc.length-1:sel;if(k=='0'&&one){sc[i]=10;one=false}else{if(sel>=0)sc[sel]=+k;else if(sc.length<SMAX)sc.push(+k);else return;one=k=='1'}drawScore();return}
+  if(k>='0'&&k<='9'&&k.length==1){const i=sel<0?sc.length-1:sel;if(k=='0'&&one){sc[i]=10;one=false}else{if(sel>=0)sc[sel]=+k;else if(sc.length<SMAX)sc.push(+k);else{one=false;return}one=k=='1'}drawScore();return}
   one=false;
   if(k=='LEFT'||k=='RIGHT'){if(!sc.length)return;sel=k=='LEFT'?(sel<0?sc.length-1:Math.max(0,sel-1)):sel<0||sel==sc.length-1?-1:sel+1;drawShots();drawScoreHint()}
   else if(k=='ESC'){if(!sc.length)return;sc.splice(sel<0?sc.length-1:sel,1);if(sel>=sc.length)sel=sc.length-1;drawScore()}
@@ -459,7 +457,7 @@ function gameSay(){return GAME[gm].n+'. '+(gm==3?'섬 '+T4.filter(t=>t.go).lengt
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
 function boot(n){ // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
-  if(n==0){scr='boot';fn=false;escT=-1;cur=sb=0;cfg=[[4,1],[2,1],[4,15],[]];auto=false;streak=champ=0;snds.length=0;sc=[];doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0]);rect(0,0,W,H,C.blk);return 350}
+  if(n==0){scr='boot';fn=false;escT=-1;cur=0;snds.length=0;wipe();rect(0,0,W,H,C.blk);return 350}
   if(n==1){rect(0,0,W,H,C.bg);const L=FN.LOGO;bitmap(L.d,0,L.w,L.h,(W-L.w)>>1,34,C.acc);text('F40','전자타겟시스템',240,222,C.wht,1);rrect(120,250,240,10,5,C.line)}
   if(n<=5){rrect(120,250,48*n,10,5,C.acc);rect(120,272,240,28,C.bg);text('F18',STEPS[n-1],240,292,C.mid,1);return n==5?650:420}
   menu();return 0}
