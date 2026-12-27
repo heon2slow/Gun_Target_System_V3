@@ -38,7 +38,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding-botto
 <button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button>
 <button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
 <main><div id="dev"><div class="lid"><div class="glass"><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="data/sim_font.js?h=2c9ad6f7"></script>
+<script src="data/sim_font.js?h=c88c0183"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -294,10 +294,11 @@ function number(v){const a=Math.abs(v),s=v<0?'−':'';if(a&&(a>=1e15||a<5e-6)){l
 const FS=['F24','F18'],AX=[8,6],AS=[20,15],DS=[5,4],SY={'+':'+','-':'−',':=':':=','=':'='};
 const sym=n=>n.v=='*'?(n.d?'·':'×'):n.v=='/'?(n.d?'/':'÷'):SY[n.v];
 const up_=s=>s.replace(/[xyz]/g,c=>c.toUpperCase()); // 변수는 안에서는 x y z, 화면에는 X Y Z
+const VF={X:'𝑿',Y:'𝒀',Z:'𝒁'},vf=n=>n.t=='v'?lab(n).replace(/[XYZ]/g,c=>VF[c]):lab(n); // 식 안의 변수는 기울인 수학 글꼴로 그려 곱하기와 구별한다
 const lab=n=>n.t=='o'?sym(n):n.t=='n'?(n.v[0]=='-'?'−'+comma(n.v.slice(1)):comma(n.v)):n.t=='v'?up_(n.v):n.v;
 const deg2=n=>n.c[0].c.length==1&&n.c[0].c[0].v=='2'&&!inside(cu,n.c[0]); // 차수 2는 커서가 있을 때만 보인다
 function size(n,l){n.l=l;const F=FS[l],ax=AX[l];
-  if(!'rfpqsml'.includes(n.t)){n.w=n.t=='n'&&!n.v?(l?15:20):width(F,lab(n))+(n.t=='o'?(l?6:12):0);n.a=AS[l];n.b=DS[l];return}
+  if(!'rfpqsml'.includes(n.t)){n.w=n.t=='n'&&!n.v?(l?15:20):width(F,vf(n))+(n.t=='o'?(l?6:12):0);n.a=AS[l];n.b=DS[l];return}
   const[a,b]=n.c;for(const k of n.c)size(k,n.t=='f'?(depth(n,'f')>1?1:l):n.t=='p'&&k==b||n.t=='s'&&k==a?1:l);
   if(n.t=='r'){n.w=n.c.reduce((s,k)=>s+k.w,0);n.a=Math.max(AS[l],...n.c.map(k=>k.a));n.b=Math.max(DS[l],...n.c.map(k=>k.b))}
   if(n.t=='f'){n.w=Math.max(a.w,b.w)+10;n.a=ax+4+a.b+a.a;n.b=Math.max(DS[l],b.a+4-ax+b.b)}
@@ -314,7 +315,7 @@ function ink(n,R){const F=FS[n.l],{x,y,w,a,b}=n,ax=AX[n.l],c=C.acc;
   if(n.t=='n'){if(n.v)text(F,lab(n),x,y,C.wht);else{const on=n==cu;rrect(x+1,y-a+1,w-2,a+b-1,3,on?(caret?C.acc:C.line):C.line2);rrect(x+3,y-a+3,w-6,a+b-5,2,on?C.bar:C.bg)}return}
   if(n.t=='g')return text(F,n.v,x,y,C.wht);if(n.t=='e')return text(F,n.v,x,y,C.red2);if(n.t=='o')return text(F,sym(n),x+(n.l?3:6),y,n.v==':='||n.v=='='?Q.am:c);
   if(n.t=='v'){const r=n.p,i=ix(n),q=r.c[i-1],full=(q&&pair(q,n)?q.v:'')+n.v,z=colon(doc[R].r),tgt=doc[R].def&&doc[R].def.n==full||r==doc[R].r&&z>=0&&(fold(r.c.slice(0,z)).length==1&&i<z||fold(r.c.slice(z+1)).length==1&&i>z),ok=tgt||known(full,R);
-    text(F,lab(n),x,y,ok?C.grn:C.red2);if(!ok)for(let u=0;u<w;u++){const v=u%6;mark(x+u,y+3,x+u+1,y+6);dot(x+u,y+3+(v<3?v:6-v>2?2:6-v),C.red2,15)}return}
+    text(F,vf(n),x,y,ok?C.grn:C.red2);if(!ok)for(let u=0;u<w;u++){const v=u%6;mark(x+u,y+3,x+u+1,y+6);dot(x+u,y+3+(v<3?v:6-v>2?2:6-v),C.red2,15)}return}
   if(n.t=='f')rect(x+2,y-ax,w-4,2,c);if(n.t=='q'){curve(x+1,y-a,y+b,1,c);if(n.ok)curve(x+w-9,y-a,y+b,-1,c);else curve(x+w-9,y-a,y+b,-1,C.line)}
   if(n.t=='s'){const k=x+n.k,h=(a+b)*.4;line(k+2,y+b-h,k+5,y+b-h-1,2,c);line(k+5,y+b-h-1,k+9,y+b-2,2.4,c);line(k+9,y+b-2,k+15,y-n.c[1].a-3,2,c);rect(k+15,y-n.c[1].a-4,w-n.k-16,2,c);if(deg2(n))return ink(n.c[1],R)}
   if(n.t=='m'){for(const[u,s]of[[x+3,1],[x+w-5,-1]]){rect(u,y-a+1,2,a+b-2,c);rect(s>0?u:u-4,y-a+1,6,2,c);rect(s>0?u:u-4,y+b-3,6,2,c)}}if(n.t=='l'){rect(x+4,y-a+2,2,a+b-4,c);rect(x+4,y-a+2,6,2,c);rect(x+4,y+b-4,6,2,c)}
