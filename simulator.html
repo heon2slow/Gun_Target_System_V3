@@ -38,7 +38,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding-botto
 <button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button>
 <button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
 <main><div id="dev"><div class="lid"><div class="glass"><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="data/sim_font.js?h=3c5fc20e"></script>
+<script src="data/sim_font.js?h=8f1df123"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -284,35 +284,40 @@ function rowRun(R){ // 한 줄 계산: := 줄은 값을 정하고, 아니면 결
 const row_c=k=>({t:'r',v:'',c:k});
 const why=e=>e.loop?'변수가 서로를 불러 값을 정할 수 없습니다':typeof e=='string'?e:'계산할 수 없습니다';
 function recalc(){for(let i=0;i<doc.length;i++){const L=doc[i];if(!L.ok){L.def=null;continue}try{const v=rowRun(i);L.res=v==null?null:tree(v)}catch(e){L.res=isO(L.r.c.find(n=>isO(n,':=')))?null:row_(nd('e','값 없음'))}}} // 값이 바뀌면 아래 줄이 모두 따라 바뀐다
-function commit(){const L=doc[li];try{const v=rowRun(li);L.res=v==null?null:tree(v);L.ok=true;const d=L.def;note=d?d.n+' = '+(d.v.m?'행렬':[].concat(d.v).map(number).join(' 또는 '))+' 저장':'';recalc();return true}catch(e){L.def=null;L.res=null;L.ok=false;recalc();say_(why(e));return false}}
+function commit(){const L=doc[li];try{const v=rowRun(li);L.res=v==null?null:tree(v);L.ok=true;const d=L.def;note=d?d.n+' = '+(d.v.m?'행렬':[].concat(d.v).map(v=>supTx(number(v))).join(' 또는 '))+' 저장':'';recalc();return true}catch(e){L.def=null;L.res=null;L.ok=false;recalc();say_(why(e));return false}}
 function enter(){const m=up(cu,'m');if(m&&!m.ok)return say_('] 를 눌러 행렬을 완성하세요');if(blank(R0())||stuck()||!commit())return;if(li==doc.length-1){if(doc.length>=LMAX)return say_('50줄까지 쓸 수 있습니다');doc.push(newLine())}li++;at(startOf(R0()))}
 function tree(v){const g=x=>nd('g',number(x));return v.m?row_(Object.assign(nd('m','',v.m.map(r=>row_(...r.map(g)))),{ok:true})):Array.isArray(v)?row_(nd('l','',v.map(x=>row_(g(x))))):row_(g(v))}
+const supTx=s=>s.replace(/\^(.+)/,(_,e)=>[...e].map(c=>c=='−'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')); // 한 가지 크기로만 쓰는 아래쪽 알림줄용 위첨자
 const comma=s=>{let[i,f]=s.split('.'),o='';for(let k=0;k<i.length;k++)o+=(k&&(i.length-k)%3==0?',':'')+i[k];return o+(f==null?'':'.'+f)};
 function number(v){const a=Math.abs(v),s=v<0?'−':'';if(a&&(a>=1e15||a<5e-6)){let[m,e]=a.toExponential(5).split('e');return s+m.replace(/\.?0+$/,'')+'×10^'+e.replace('+','').replace('-','−')} // 소수 다섯째 자리까지, 세 자리마다 쉼표
   let t=a.toFixed(5).replace(/\.?0+$/,'');return(t=='0'?'':s)+comma(t)}
 // ----- 그리기: 크기를 재고(size), 자리를 주고(put_), 그린다(ink). y 는 글자 기준선
-const FS=['F24','F18'],AX=[8,6],AS=[20,15],DS=[5,4],SY={'+':'+','-':'−',':=':':=','=':'='};
+// 크기 단계 l: 0 보통, 1 그 지수, 2 한 줄에 다 안 들어갈 때의 작은 글자, 3 그 지수. 아래 표는 단계마다: 글꼴, 가로선 높이, 윗변, 아랫변, 빈칸 폭, 연산자 여백, 지수가 겹치는 높이
+const FS=['F30','F20','F24','F18'],AX=[10,7,8,6],AS=[25,17,20,15],DS=[6,5,5,4],BW=[25,17,20,15],OP=[14,8,12,6],RS=[15,11,12,11];
+const rise=l=>AS[l]-RS[l]+DS[l|1]; // 결과 7.4×10^16 의 지수 기준선이 올라가는 높이
+const SY={'+':'+','-':'−',':=':':=','=':'='};
 const sym=n=>n.v=='*'?(n.d?'·':'×'):n.v=='/'?(n.d?'/':'÷'):SY[n.v];
 const VF={x:'𝒙',y:'𝒚',z:'𝒛'},vf=n=>n.t=='v'?lab(n).replace(/[xyz]/g,c=>VF[c]):lab(n); // 식 안의 변수는 기울인 수학 글꼴로 그려 곱하기와 구별한다
 const lab=n=>n.t=='o'?sym(n):n.t=='n'?(n.v[0]=='-'?'−'+comma(n.v.slice(1)):comma(n.v)):n.v;
 const deg2=n=>n.c[0].c.length==1&&n.c[0].c[0].v=='2'&&!inside(cu,n.c[0]); // 차수 2는 커서가 있을 때만 보인다
 function size(n,l){n.l=l;const F=FS[l],ax=AX[l];
-  if(!'rfpqsml'.includes(n.t)){n.w=n.t=='n'&&!n.v?(l?15:20):width(F,vf(n))+(n.t=='o'?(l?6:12):0);n.a=AS[l];n.b=DS[l];return}
-  const[a,b]=n.c;for(const k of n.c)size(k,n.t=='f'?(depth(n,'f')>1?1:l):n.t=='p'&&k==b||n.t=='s'&&k==a?1:l);
+  if(!'rfpqsml'.includes(n.t)){if(n.t=='g'&&n.v.includes('^')){const[u,e]=n.v.split('^');n.w=width(F,u)+1+width(FS[l|1],e);n.a=rise(l)+AS[l|1];n.b=DS[l];return}
+    n.w=n.t=='n'&&!n.v?BW[l]:width(F,vf(n))+(n.t=='o'?OP[l]:0);n.a=AS[l];n.b=DS[l];return}
+  const[a,b]=n.c;for(const k of n.c)size(k,n.t=='f'?(depth(n,'f')>1?l|1:l):n.t=='p'&&k==b||n.t=='s'&&k==a?l|1:l);
   if(n.t=='r'){n.w=n.c.reduce((s,k)=>s+k.w,0);n.a=Math.max(AS[l],...n.c.map(k=>k.a));n.b=Math.max(DS[l],...n.c.map(k=>k.b))}
   if(n.t=='f'){n.w=Math.max(a.w,b.w)+10;n.a=ax+4+a.b+a.a;n.b=Math.max(DS[l],b.a+4-ax+b.b)}
-  if(n.t=='p'){n.w=a.w+b.w+1;n.a=a.a-9+b.a+b.b;n.b=a.b}
+  if(n.t=='p'){n.w=a.w+b.w+1;n.a=a.a-RS[l]+b.a+b.b;n.b=a.b}
   if(n.t=='q'){n.w=a.w+18;n.a=a.a+1;n.b=a.b+1}
   if(n.t=='s'){n.k=deg2(n)?0:Math.max(0,a.w-6);n.w=n.k+18+b.w+3;n.a=b.a+5;if(!deg2(n))n.a=Math.max(n.a,Math.ceil((b.a+b.b)*.45)-b.b+a.a+a.b);n.b=b.b+1}
   if(n.t=='m'||n.t=='l'){const w=n.cw=n.c[0].c.map((_,j)=>Math.max(...n.c.map(r=>r.c[j].w))),h=n.c.reduce((s,r)=>s+r.a+r.b+4,0);n.w=w.reduce((s,v)=>s+v+12,0)+(n.t=='m'?12:4);n.a=(h>>1)+ax;n.b=h-n.a+1}}
 function put_(n,x,y){n.x=x;n.y=y;const[a,b]=n.c,ax=AX[n.l];if(n.t=='r')for(const k of n.c){put_(k,x,y);x+=k.w}
-  if(n.t=='f'){put_(a,x+(n.w-a.w>>1),y-ax-3-a.b);put_(b,x+(n.w-b.w>>1),y-ax+4+b.a)}if(n.t=='p'){put_(a,x,y);put_(b,x+a.w+1,y-a.a+9-b.b)}if(n.t=='q')put_(a,x+9,y);
+  if(n.t=='f'){put_(a,x+(n.w-a.w>>1),y-ax-3-a.b);put_(b,x+(n.w-b.w>>1),y-ax+4+b.a)}if(n.t=='p'){put_(a,x,y);put_(b,x+a.w+1,y-a.a+RS[n.l]-b.b)}if(n.t=='q')put_(a,x+9,y);
   if(n.t=='s'){put_(b,x+n.k+18,y);put_(a,x,y+b.b-Math.ceil((b.a+b.b)*.45)-a.b)}
   if(n.t=='m'||n.t=='l'){let v=y-n.a+2;for(const r of n.c){v+=r.a;r.x=x;r.y=v;let u=x+(n.t=='m'?12:14);r.c.forEach((k,j)=>{put_(k,n.t=='m'?u+(n.cw[j]-k.w>>1):u,v);u+=n.cw[j]+12});v+=r.b+4}}}
 function curve(x,y0,y1,s,c){const m=(y0+y1)/2,h=(y1-y0)/2;shape(x-1,y0,x+8,y1,c,(u,v)=>{const t=(v-m)/h;return Math.abs(u-(s>0?x+1+5*t*t:x+6-5*t*t))-.9})}
 function ink(n,R){const F=FS[n.l],{x,y,w,a,b}=n,ax=AX[n.l],c=C.acc;
   if(n.t=='n'){if(n.v)text(F,lab(n),x,y,C.wht);else{const on=n==cu;rrect(x+1,y-a+1,w-2,a+b-1,3,on?(caret?C.acc:C.line):C.line2);rrect(x+3,y-a+3,w-6,a+b-5,2,on?C.bar:C.bg)}return}
-  if(n.t=='g')return text(F,n.v,x,y,C.wht);if(n.t=='e')return text(F,n.v,x,y,C.red2);if(n.t=='o')return text(F,sym(n),x+(n.l?3:6),y,n.v==':='||n.v=='='?Q.am:c);
+  if(n.t=='g'){const[u,e]=n.v.split('^'),z=text(F,u,x,y,C.wht);if(e)text(FS[n.l|1],e,x+width(F,u)+1,y-rise(n.l),C.wht);return}if(n.t=='e')return text(F,n.v,x,y,C.red2);if(n.t=='o')return text(F,sym(n),x+OP[n.l]/2,y,n.v==':='||n.v=='='?Q.am:c);
   if(n.t=='v'){const r=n.p,i=ix(n),q=r.c[i-1],full=(q&&pair(q,n)?q.v:'')+n.v,z=colon(doc[R].r),tgt=doc[R].def&&doc[R].def.n==full||r==doc[R].r&&z>=0&&(fold(r.c.slice(0,z)).length==1&&i<z||fold(r.c.slice(z+1)).length==1&&i>z),ok=tgt||known(full,R);
     text(F,vf(n),x,y,ok?C.grn:C.red2);if(!ok)for(let u=0;u<w;u++){const v=u%6;mark(x+u,y+3,x+u+1,y+6);dot(x+u,y+3+(v<3?v:6-v>2?2:6-v),C.red2,15)}return}
   if(n.t=='f')rect(x+2,y-ax,w-4,2,c);if(n.t=='q'){curve(x+1,y-a,y+b,1,c);if(n.ok)curve(x+w-9,y-a,y+b,-1,c);else curve(x+w-9,y-a,y+b,-1,C.line)}
@@ -322,20 +327,20 @@ function ink(n,R){const F=FS[n.l],{x,y,w,a,b}=n,ax=AX[n.l],c=C.acc;
 const code=n=>n.t+(n.v||'')+(n.d?'!':'')+(n.ok?'.':'')+(n==cu?'@'+sd:'')+(selN.includes(n)?'#':'')+'('+n.c.map(code).join()+')';
 const X0=14,X1=464,Y0=42,Y1=286;
 function box(){const k=selN.length?selN:[cu],z=k[k.length-1];return[k[0].x,Math.min(...k.map(n=>n.y-n.a)),z.x+z.w,Math.max(...k.map(n=>n.y+n.b))]}
-function drawDoc(all){let y=0;doc.forEach(L=>{size(L.r,0);let a=L.r.a,b=L.r.b;if(L.res){size(L.res,0);a=Math.max(a,L.res.a);b=Math.max(b,L.res.b)}L.a=a;L.h=Math.max(42,a+b+18);L.pad=(L.h-a-b)>>1;if(L.err)L.h+=22;L.top=y;y+=L.h});
+function drawDoc(all){let y=0;doc.forEach(L=>{const fz=z=>{L.z=z;size(L.r,z);if(L.res)size(L.res,z);return L.r.w+(L.res?L.res.w+width(FS[z],'=')+16:0)<=X1-X0};fz(0)||fz(2);let a=L.r.a,b=L.r.b;if(L.res){a=Math.max(a,L.res.a);b=Math.max(b,L.res.b)}L.a=a;L.h=Math.max(L.z?42:48,a+b+18);L.pad=(L.h-a-b)>>1;if(L.err)L.h+=22;L.top=y;y+=L.h});
   const L=doc[li],vh=Y1-Y0,o=scrY;if(L.top+L.h-scrY>vh)scrY=L.top+L.h-vh;if(L.top<scrY)scrY=L.top;scrY=Math.max(0,Math.min(scrY,Math.max(0,y-vh)));const vis=y>vh,bh=Math.max(24,Math.round(vh*vh/y)),by=vis?Y0+Math.round(scrY*(vh-bh)/(y-vh)):0,bs=vis?by*1000+bh:0;if(o!=scrY||!bs!=!barS)all=true;
   const bar=()=>{if(!vis)return;rect(469,Y0,11,vh,C.bg);rrect(472,Y0+2,5,vh-4,2.5,C.bar);rrect(472,by+2,5,bh-4,2.5,C.mid)}; // 줄이 화면을 넘으면 오른쪽에 스크롤 막대
   CT=Y0;CB=Y1;doc.forEach((l,i)=>{const g=[l.top,l.h,i==li,i==li&&caret,code(l.r),l.res?code(l.res):'',l.err,[...names(l.r.c)].map(n=>known(n,i)).join('')].join('|');if(!all&&g==l.sig)return;l.sig=g;const t=Y0+l.top-scrY;if(t+l.h<=Y0||t>=Y1)return;cut();drawLine(l,i,t);bar();cut()});
   const e=Y0+y-scrY;if(e<Y1&&(all||e!=endY)){cut();rect(0,e,W,Y1-e,C.bg);cut()}endY=e;if(bs&&(all||bs!=barS)){cut();bar();cut()}barS=bs;CT=0;CB=H}
 let endY=0,barS=0;
-function drawLine(L,i,t){const me=i==li;rect(0,t,W,L.h,me?C.bar:C.bg);if(me)rect(0,t,4,L.h,C.acc);const y=t+L.pad+L.a,rw=L.res?L.res.w+width('F24','=')+16:0,lim=X1-rw,w=L.r.w;put_(L.r,X0,y);
+function drawLine(L,i,t){const me=i==li;rect(0,t,W,L.h,me?C.bar:C.bg);if(me)rect(0,t,4,L.h,C.acc);const y=t+L.pad+L.a,E=FS[L.z],rw=L.res?L.res.w+width(E,'=')+16:0,lim=X1-rw,w=L.r.w;put_(L.r,X0,y);
   let off=0;if(me&&w>lim-X0){const b=box();off=Math.max(0,Math.min(b[2]-lim+30,w-(lim-X0)+4));if(b[0]-off<X0)off=Math.max(0,b[0]-X0-10);put_(L.r,X0-off,y)}
-  CL=X0-2;CR=Math.min(X1,lim);if(me){const b=box(),e=!selN.length&&isE(cu);if(sd){const x=sd=='open'?b[0]:b[2]-9;rrect(x,b[1],9,b[3]-b[1],2,C.line2)}else if(!e){rrect(b[0]-1,b[1],b[2]-b[0]+2,b[3]-b[1],3,caret?C.acc:C.line);rrect(b[0]+1,b[1]+2,b[2]-b[0]-2,b[3]-b[1]-4,2,C.line)}}
-  ink(L.r,i);CL=0;CR=W;if(!me&&w>lim-X0)text('F18','…',lim-14,y,C.mid);
-  if(L.res){const x=Math.min(X0+w,lim);text('F24','=',x+8,y,Q.am);put_(L.res,x+width('F24','=')+16,y);ink(L.res,i)}
+  const cutW=!me&&w>lim-X0?width(E,'…')+2:0;CL=X0-2;CR=Math.min(X1,lim)-cutW;if(me){const b=box(),e=!selN.length&&isE(cu);if(sd){const x=sd=='open'?b[0]:b[2]-9;rrect(x,b[1],9,b[3]-b[1],2,C.line2)}else if(!e){rrect(b[0]-1,b[1],b[2]-b[0]+2,b[3]-b[1],3,caret?C.acc:C.line);rrect(b[0]+1,b[1]+2,b[2]-b[0]-2,b[3]-b[1]-4,2,C.line)}}
+  ink(L.r,i);CL=0;CR=W;if(cutW)text(E,'…',lim-cutW+2,y,C.mid);
+  if(L.res){const x=Math.min(X0+w,lim);text(E,'=',x+8,y,Q.am);put_(L.res,x+width(E,'=')+16,y);ink(L.res,i)}
   if(L.err)text('F18',L.err,X0,t+L.h-9,C.red2)}
-function drawHint(){cut();rect(0,288,W,32,C.bar);const k=cell(),q=note?[note,C.grn]:k&&!k.m.ok?['Space 다음 열   [ 다음 행   ] 완성',C.txt]:[selN.length?'Space 더 넓게   ESC 지우기':cu.p&&cu.p.p?'Space 바깥으로   ESC 지우기':'Space 묶기   ESC 지우기',C.mid];text('F18',fit('F18',q[0],310),14,310,q[1]);text('F18','ESC 길게 목록으로',466,310,C.mid,2);cut()}
-function fit(f,s,w){if(width(f,s)<=w)return s;while(width(f,s+'…')>w)s=s.slice(0,-1);return s+'…'}
+function drawHint(){cut();rect(0,288,W,32,C.bar);const k=cell(),q=note?[note,C.grn]:k&&!k.m.ok?['Space 다음 열   [ 다음 행   ] 완성',C.txt]:[selN.length?'Space 더 넓게   ESC 지우기':cu.p&&cu.p.p?'Space 바깥으로   ESC 지우기':'Space 묶기   ESC 지우기',C.mid];text('F18',fitTx('F18',q[0],310),14,310,q[1]);text('F18','ESC 길게 목록으로',466,310,C.mid,2);cut()}
+function fitTx(f,s,w){if(width(f,s)<=w)return s;while(width(f,s+'…')>w)s=s.slice(0,-1);return s+'…'}
 function calc(){scr='calc';note='';selN=[];li=doc.length-1;if(!blank(R0())&&doc[li].ok&&doc.length<LMAX){doc.push(newLine());li++}at(endOf(R0()));caret=true;frame(ITEMS[0],'','');drawDoc(true);drawHint();D.q=[];mark(0,0,W,H)}
 function calcKey(k){doc[li].err='';note='';caret=true;const L=doc[li];
   if(k=='ESC')back();else if(k=='ENTER')enter();else if(k=='UP')hop(-1);else if(k=='DOWN')hop(1);else if(k=='LEFT')goLeft();else if(k=='RIGHT')goRight();else if(k=='SPACE')widen();
