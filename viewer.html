@@ -454,7 +454,7 @@ ${ENV}${RGB}${SURF}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);r
 float px;vec3 gr;float ls;
 // s: 축마다의 잘기(1/mm), m: 기울기 세기
 void ad(vec3 s,float m){float q=max(s.x,max(s.y,s.z)),k=1.-smoothstep(.25,.8,px*q);ls+=m*m*(1.-k);if(k>0.)gr+=nd(Q*s+7.3).yzw*s/q*m*k;}
-void main(){vec3 n=normalize(N);if(dot(n,eye)<0.)n=-n;vec4 t=mt.x<0.?T:mt;px=max(length(dFdx(Q)),length(dFdy(Q)));gr=vec3(0.);ls=0.;vec3 an=abs(Nm)/max(length(Nm),1e-6);float wv=0.,us=kd>2.5?.2:1.;vec2 ud=use(Q);
+void main(){vec3 n=dot(N,N)>1e-12?normalize(N):eye;/* 법선이 없는 아주 작은 면은 보는 쪽을 향한 것으로 친다 */if(dot(n,eye)<0.)n=-n;vec4 t=mt.x<0.?T:mt;px=max(length(dFdx(Q)),length(dFdy(Q)));gr=vec3(0.);ls=0.;vec3 an=abs(Nm)/max(length(Nm),1e-6);float wv=0.,us=kd>2.5?.2:1.;vec2 ud=use(Q);
  if(bv<=0.){wv=ud.x*us;
   ad(vec3(.011),.010);ad(vec3(.03),.004); // 완전한 평면이 아닌 아주 완만한 굴곡(파장 3~9 cm)
   if(kd>1.5&&kd<2.5){ad(vec3(1.6),.04);ad(vec3(4.5),.11);}
@@ -522,12 +522,17 @@ vec3 bgd(vec3 c,vec2 u){vec2 w=u+vw;float T=fx.y;
  {c+=stars(w)*.7*smoothstep(-.1,.2,u.y);for(int i=0;i<3;i++){float f=float(i),x=w.x*2.+f*3.7,h=u.y-(.0+.10*f+.06*sin(x*1.9+T*.22+f*2.)+.035*sin(x*4.7-T*.31));float a=smoothstep(-.012,.035,h)*exp(-max(h,0.)*(5.5+f))*(.35+.65*N(vec2(x*7.+T*.35,f*9.+T*.1)))*(.45+.55*N(vec2(x*1.3-T*.12,f*5.)));c+=mix(vec3(.06,.85,.40),vec3(.50,.16,.80),smoothstep(.02,.34,h))*a*.75;}}
  return c;}
 void main(){vec2 u=(gl_FragCoord.xy/scr-vec2(.5,.56))*vec2(min(1.6,scr.x/scr.y),1.);vec3 c=mix(b0,b1,smoothstep(.05,1.05,length(u)));c=mix(c,b3.rgb,b3.a*smoothstep(-.5,.7,u.x));if(fx.x>.5)c=bgd(c,u);o=vec4(mix(c,b2.rgb,b2.a*smoothstep(.16,-.34,u.y)),1.);}`),'scr','b0','b1','b2','b3','fx','vw');
+ // 계산이 깨진 픽셀(NaN, 무한대)은 한 번 섞이면 화면을 돌려도 검은 점으로 계속 남는다. 새 화면의 것은 둘레 픽셀로 메우고, 쌓인 화면의 것은 버린다
+ const BAD=`bool bad(vec4 c){uvec3 u=floatBitsToUint(c.rgb)&0x7f800000u;return u.x==0x7f800000u||u.y==0x7f800000u||u.z==0x7f800000u;}
+vec4 fix(sampler2D B,ivec2 i){vec4 b=texelFetch(B,i,0);if(!bad(b))return b;ivec2 z=textureSize(B,0)-1;vec4 s=vec4(0.);for(int k=0;k<25;k++){vec4 c=texelFetch(B,clamp(i+ivec2(k%5-2,k/5-2),ivec2(0),z),0);if(!bad(c))s+=vec4(c.rgb,1.);}return s.a>0.?vec4(s.rgb/s.a,1.):vec4(0.,0.,0.,1.);}
+`;
  const a=loc(pg(full,`#version 300 es
-precision highp float;uniform sampler2D A,B;uniform float w;out vec4 o;void main(){ivec2 i=ivec2(gl_FragCoord.xy);o=mix(texelFetch(A,i,0),texelFetch(B,i,0),w);}`),'A','B','w');
+precision highp float;uniform sampler2D A,B;uniform float w;out vec4 o;
+${BAD}void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec4 a=texelFetch(A,i,0),b=fix(B,i);o=bad(a)?b:mix(a,b,w);}`),'A','B','w');
  const t=loc(pg(full,`#version 300 es
 precision highp float;uniform sampler2D A,B;uniform float w;uniform vec2 nv;out vec4 o;
-float hn(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec3 c=mix(texelFetch(A,i,0),texelFetch(B,i,0),w).rgb;
+${BAD}float hn(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec4 pa=fix(A,i),pb=w>0.?texelFetch(B,i,0):pa;vec3 c=(bad(pb)?pa:mix(pa,pb,w)).rgb;
  float x=min(c.r,min(c.g,c.b));c-=x<.08?x-6.25*x*x:.04;float p=max(c.r,max(c.g,c.b));if(p>.76){float n=1.-.0576/(p+.24-.76);c*=n/p;c=mix(c,vec3(n),1.-1./(.15*(p-n)+1.));}
  if(nv.x>0.){vec2 z=vec2(textureSize(A,0)),u=(gl_FragCoord.xy-.5*z)/min(z.x,z.y);float g=dot(c,vec3(.35,.5,.15)),f=floor(nv.y*14.);g=pow(g*1.25,.85)+(hn(floor(gl_FragCoord.xy/1.6)+f*vec2(17.,31.))-.5)*.10*(.35+g);g*=1.-.05*step(.5,fract(gl_FragCoord.y/4.));float R=length(u);g*=smoothstep(.72,.60,R)*(1.-.45*R*R);vec2 q=abs(u);float h=max(step(q.y,.0012)*step(.03,q.x)*step(q.x,.10),step(q.x,.0012)*step(.03,q.y)*step(q.y,.10));c=vec3(.10,1.,.24)*max(g,0.)+vec3(.35,.8,.4)*g*g*.6+vec3(.02,.35,.07)*h;}
  c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.,1.);}`),'A','B','w','nv');
