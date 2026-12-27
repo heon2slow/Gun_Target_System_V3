@@ -29,7 +29,6 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding-botto
 #kb b,#kb s{position:absolute;font-weight:inherit;text-decoration:none;white-space:nowrap}
 #kb b{left:0;right:0;top:54%;transform:translateY(-50%);text-align:center}#kb s{left:12%;top:9%;font-size:calc(3.7*var(--u))}
 #kb .sm b{font-size:calc(3.8*var(--u));top:50%}#kb .esc b{top:36%}#kb .esc s{left:0;right:0;top:auto;bottom:14%;text-align:center}
-#kb .ten s{left:auto;right:9%;top:auto;bottom:7%}
 #kb .ent{grid-column:5;grid-row:3/5}#kb .ent b{top:auto;bottom:4%;transform:none}#kb .ent s{left:0;right:0;top:16%;text-align:center;font-size:calc(4.6*var(--u));white-space:pre;line-height:1.9}
 #kb button[aria-pressed=true]::after{content:"";position:absolute;right:calc(3.4*var(--u));top:calc(3*var(--u));width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;background:#0b6bcb;box-shadow:0 0 0 calc(.35*var(--u)) #fff}
 @media(orientation:landscape) and (max-height:560px){:root{--u:min(calc((100vw - 16px)/244),calc((var(--vh) - 58px)/91))}#dev{flex-direction:row;gap:calc(2*var(--u))}.hinge{display:none}.lid{height:calc(90*var(--u))}header{padding:6px 8px}.btn{height:36px}main{padding-bottom:4px}}
@@ -69,7 +68,7 @@ function text(f,s,x,y,c,al){ // y: 글자 기준선, al: 0 왼쪽, 1 가운데, 
   if(al)x-=al==1?width(f,s)>>1:width(f,s);for(const k of s){const g=glyph(f,k);if(g[0])bitmap(FN[f].d,g[5],g[0],g[1],x+g[2],y-g[3],c);x+=g[4]}return x}
 
 // ----- 키패드: 위에서부터 왼쪽에서 오른쪽 순서. [기본, Fn 조합]. 빈 칸은 조합 없음
-const KEYS=[['7','x'],['8','y'],['9','z'],['/','SQRT'],['ESC',''],['4','['],['5','UP'],['6',']'],['*','^'],['SPACE',''],['1','LEFT'],['2','DOWN'],['3','RIGHT'],['-','('],['ENTER',':='],['FN',''],['0','10'],['.',''],['+',')']];
+const KEYS=[['7','x'],['8','y'],['9','z'],['/','SQRT'],['ESC',''],['4','['],['5','UP'],['6',']'],['*','^'],['SPACE',''],['1','LEFT'],['2','DOWN'],['3','RIGHT'],['-','('],['ENTER',':='],['FN',''],['0',''],['.','10'],['+',')']];
 let fn=false; // Fn 1회용: 한 번 누르면 다음 키 하나에만 걸리고 저절로 풀린다. 다시 누르면 취소
 // ESC: 짧게 누르면 손을 뗄 때 'ESC'(직전 입력 지우기), 1초 이상 누르고 있으면 'HOME'(목록으로)
 const HOLD=1000;let escT=-1;
@@ -336,21 +335,21 @@ function tick(){if(scr=='calc'){caret=!caret;drawDoc()}} // 0.5초마다 부른�
 // ----- 사격용 계산기: 한 발 0~10점
 // 숫자를 누르면 바로 한 발로 들어간다. 1 다음에 0을 누르면 10점이 된다(1점과 0점을 따로 넣으려면 사이에 +)
 const SMAX=10;let sc=[],sel=-1,one=false,ask=false; // sel: 고치려고 고른 발(-1 = 새로 넣기), one: 방금 1을 눌러 10이 될 수 있음
-const SF='F26'; // 10점 열 발이 한 줄에 꽉 차는 크기. 몇 발이든 이 크기로 쓴다
-function drawShots(){cut();rect(0,41,W,67,C.bg);if(!sc.length)text('F24','점수를 입력하세요',240,83,C.mid,1);else{let x=(W-width(SF,sc.join('+')))>>1;const y=85;
-  sc.forEach((v,i)=>{if(i)x=text(SF,'+',x,y,C.mid);const t=''+v,w=width(SF,t);if(i==sel)rrect(x-2,y-25,w+4,30,4,C.acc);x=text(SF,t,x,y,i==sel?C.bg:C.wht)})}
+const SF='F26'; // 10점 열 발이 한 줄에 들어가는 크기. 몇 발이든 이 크기로 쓴다
+function drawShots(){cut();rect(0,41,W,67,C.bg);if(!sc.length)text('F24','점수를 입력하세요',240,83,C.mid,1);else for(let i=0;i<SMAX;i++){const x=26+i*47.5|0,on=i<sc.length,q=i==sel; // 한 자리든 10이든 같은 너비의 칸 10개에 가운데로 쓴다
+    if(!on){rect(x-12,90,24,3,sel<0&&i==sc.length?C.acc:C.line);continue}if(i)text('F18','+',x-24,83,C.mid,1);if(q)rrect(x-17,60,34,31,4,C.acc);text(SF,''+sc[i],x,85,q?C.bg:C.wht,1)}
   rect(0,108,W,1,C.line);cut()}
 function drawStats(){cut();rect(0,110,W,68,C.bg);const n=sc.length,t=sc.reduce((a,b)=>a+b,0);
   [['사격횟수',n+'회'],['최고점수',n?Math.max(...sc)+'점':'−'],['평균점수',n?(t/n).toFixed(1)+'점':'−'],['최저점수',n?Math.min(...sc)+'점':'−']].forEach(([a,b],i)=>{const x=i%2?255:14,y=137+(i>>1)*31;text('F24',a,x,y,C.mid);text('F24',b,x+211,y,C.txt,2)});
   rect(14,178,452,1,C.line);cut();rect(150,182,316,104,C.bg);text('F84',t+'점',466,267,C.wht,2);cut()}
-function drawScoreHint(){cut();rect(0,288,W,32,C.bar);const n=sc.length,q=ask?['점수를 모두 지울까요?','Enter 예   ESC 아니오']:!n?['0~10점   Fn+0 → 10점','ESC 길게 목록으로']:sel>=0?['새 점수를 누르세요   ESC 지우기','Fn+3 → 다음']:n>=SMAX?['10발을 모두 넣었습니다','Enter 새로 시작']:['ESC 지우기·길게 리셋   Fn+1 ← 고치기','Enter 새로'];
+function drawScoreHint(){cut();rect(0,288,W,32,C.bar);const n=sc.length,q=ask?['점수를 모두 지울까요?','Enter 예   ESC 아니오']:!n?['0~10점   . → 10점','ESC 길게 목록으로']:sel>=0?['새 점수를 누르세요   ESC 지우기','Fn+3 → 다음']:n>=SMAX?['10발을 모두 넣었습니다','Enter 새로 시작']:['ESC 지우기·길게 리셋   Fn+1 ← 고치기','Enter 새로'];
   text('F18',q[0],14,310,ask?C.wht:C.mid);text('F18',q[1],466,310,ask?C.wht:C.mid,2);cut()}
 function drawScore(){drawShots();drawStats();drawScoreHint()}
 function score(){scr='score';sel=-1;one=ask=false;frame('사격점수 계산기','','');text('F40','총점',14,257,C.acc);drawScore();D.q=[];mark(0,0,W,H)}
 function scoreKey(k){
   if(ask){if(k=='ENTER'){sc=[];sel=-1;ask=one=false;drawScore()}else if(k=='ESC'){ask=false;drawScoreHint()}return}
   if(k>='0'&&k<='9'&&k.length==1){const i=sel<0?sc.length-1:sel;if(k=='0'&&one){sc[i]=10;one=false}else{if(sel>=0)sc[sel]=+k;else if(sc.length<SMAX)sc.push(+k);else{one=false;return}one=k=='1'}drawScore();return}
-  one=false;if(k=='10'){if(sel>=0)sc[sel]=10;else if(sc.length<SMAX)sc.push(10);else return;return drawScore()}
+  one=false;if(k=='10'||k=='.'){if(sel>=0)sc[sel]=10;else if(sc.length<SMAX)sc.push(10);else return;return drawScore()}
   if(k=='LEFT'||k=='RIGHT'){if(!sc.length)return;sel=k=='LEFT'?(sel<0?sc.length-1:Math.max(0,sel-1)):sel<0||sel==sc.length-1?-1:sel+1;drawShots();drawScoreHint()}
   else if(k=='ESC'){if(!sc.length)return;sc.splice(sel<0?sc.length-1:sel,1);if(sel>=sc.length)sel=sc.length-1;drawScore()}
   else if(k=='ENTER'){if(sc.length){ask=true;drawScoreHint()}}}
@@ -524,7 +523,7 @@ function flush(){cut();if(hushU){hushU=false;hush()}play();for(const[x0,y0,x1,y1
   cx.putImageData(im,0,0,x0,y0,x1-x0,y1-y0);D.px+=(x1-x0)*(y1-y0)}D.q=[];
   const say=scr=='boot'?'켜지는 중':scr=='menu'?'목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨':scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+sc.length+'회, 총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?ITEMS[sg]+' 하위 목록, '+(sb+1)+'번 '+SL()[sb].n+' 선택됨':scr=='game'?gameSay():scr=='util'?utilSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
 // 키캡 글자는 실물 각인과 같다. [큰 글자, 작은 글자, 모양]
-const CAP=[['7','x'],['8','y'],['9','z'],['÷','√'],['ESC','←','red sm esc'],['4','['],['5','↑'],['6',']'],['×','^'],['Space','','sm'],['1','←'],['2','↓'],['3','→'],['−','('],['Enter',':=\n=','gry sm ent'],['FN','','gry sm'],['0','10','ten'],['.',''],['+',')']];
+const CAP=[['7','x'],['8','y'],['9','z'],['÷','√'],['ESC','←','red sm esc'],['4','['],['5','↑'],['6',']'],['×','^'],['Space','','sm'],['1','←'],['2','↓'],['3','→'],['−','('],['Enter',':=\n=','gry sm ent'],['FN','','gry sm'],['0',''],['.','10'],['+',')']];
 const NM={'÷':'나누기','×':'곱하기','−':'빼기','+':'더하기','.':'점','FN':'Fn'},FI=15,EI=4,btns=CAP.map(([a,b,c],i)=>{const e=document.createElement('button');e.type='button';e.className=c||'';e.setAttribute('aria-label',(NM[a]||a)+(KEYS[i][1]?', Fn과 함께 '+b.split('\n')[0]:i==EI?', 1초 누르면 목록으로':''));
   e.innerHTML='<i><s></s><b></b></i>';e.querySelector('s').textContent=b;e.querySelector('b').textContent=a;$('kb').append(e);
   e.addEventListener('pointerdown',v=>{if(v.button)return;v.preventDefault();push(i);e.classList.add('dn')});e.addEventListener('pointerup',()=>{release(i);flush()});for(const n of['pointerup','pointerleave','pointercancel'])e.addEventListener(n,()=>{e.classList.remove('dn');if(i==EI)escT=-1}); // 누른 채 벗어나면 취소
