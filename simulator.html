@@ -353,7 +353,7 @@ function tick(){if(scr=='calc'){caret=!caret;drawDoc()}} // 0.5초마다 부른�
 
 // ----- 사격용 계산기: 한 발 0~10점
 // 숫자를 누르면 바로 한 발로 들어간다. 1 다음에 0을 누르면 10점이 된다(1점과 0점을 따로 넣으려면 사이에 +)
-const SMIN=10,SMAX=20;let sN=SMIN,sE=0,sc=[],sel=-1,one=false,ask=false; // sN: 한 판의 사격발수(끄기 전까지 남는다), sE: 고치는 중인 발수(0 = 고치지 않음), sel: 고치려고 고른 발(-1 = 새로 넣기), one: 방금 1을 눌러 10이 될 수 있음
+const SMIN=1,SMAX=20,SDEF=10;let sN=SDEF,sE=0,sc=[],sel=-1,one=false,ask=false; // sN: 한 판의 사격발수(끄기 전까지 남는다), sE: 고치는 중인 발수(0 = 고치지 않음), sel: 고치려고 고른 발(-1 = 새로 넣기), one: 방금 1을 눌러 10이 될 수 있음
 const SF='F26'; // 10점 열 발이 한 줄에 들어가는 크기. 몇 발이든 이 크기로, 10발이 넘으면 두 줄로 쓴다
 function drawShots(){cut();rect(0,41,W,67,C.bg);if(sE){text('F24','기본 사격발수',14,83,C.txt);text('F24','←',222,83,sE>SMIN?C.acc:C.line2);text('F40',sE+'발',330,89,C.wht,1);text('F24','→',434,83,sE<SMAX?C.acc:C.line2)}else if(!sc.length)text('F24','점수를 입력하세요 ('+sN+'발)',240,83,C.mid,1);else for(let i=0;i<sN;i++){const x=26+i%10*47.5|0,y=sN>10?i<10?66:99:85,on=i<sc.length,q=i==sel; // 한 자리든 10이든 같은 너비의 칸 10개에 가운데로 쓴다
     if(!on){rect(x-12,y+5,24,3,sel<0&&i==sc.length?C.acc:C.line);continue}if(i%10)text('F18','+',x-24,y-2,C.mid,1);if(q)rrect(x-17,y-25,34,31,4,C.acc);text(SF,''+sc[i],x,y,q?C.bg:C.wht,1)}
@@ -637,7 +637,7 @@ function gameSay(){return GAME[gm].n+'. '+(gm==4?'섬 '+T4.filter(t=>t.go).lengt
 
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
-function boot(n){if(!n)sN=SMIN; // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
+function boot(n){if(!n)sN=SDEF; // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
   if(n==0){scr='boot';fn=false;escT=-1;cur=0;snds.length=0;wipe();rect(0,0,W,H,C.blk);return 350}
   if(n==1){rect(0,0,W,H,C.bg);const L=FN.LOGO;bitmap(L.d,0,L.w,L.h,(W-L.w)>>1,34,C.acc);text('F40','전자타겟시스템',240,222,C.wht,1);rrect(120,250,240,10,5,C.line)}
   if(n<=5){rrect(120,250,48*n,10,5,C.acc);rect(120,272,240,28,C.bg);text('F18',STEPS[n-1],240,292,C.mid,1);return n==5?650:420}
