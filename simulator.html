@@ -457,7 +457,7 @@ function uicon(i,x,y){const c=UTIL[i].c;
 // ----- 유틸리티 3~5: 반응속도, 주사위, 랜덤 뽑기. uS: 지금 단계, uE: 다음 일이 있을 때(신호가 난 때), uF: 굴러가는 그림을 바꿀 때
 // 무작위는 rnd() 하나로 뽑는다. 기기에서는 켤 때마다 다른 순서가 나오게 하드웨어 난수로 바꾼다
 const RTN=5,RTMIN=100,RTMAX=3000,PMAX=100,DMAX=6;let rtP=0,rtPE=0,rtQ=0,rtG=0,uS='',uE=0,uF=0,rtL=[],rtM='',diN=2,diV=[],pkT='',pkL=[],pkV=0; // rtP: 미리 누를 때마다 더하는 시간(ms, 0 = 없음. 끄기 전까지 남는다), rtPE: 고치는 중인 값, rtQ: 이번 회차에 쌓인 페널티, rtG: 방금 기록에 들어간 페널티, rtL: 잰 시간(ms, 페널티 포함), rtM: 무효인 까닭, diN: 주사위 수, pkT: 누른 숫자, pkL: 뽑은 순서
-const rtA=()=>Math.round(rtL.reduce((a,b)=>a+b,0)/rtL.length),rtB=()=>Math.min(...rtL),dirty=()=>ug==0?swR||swA:ug==2?uS!='idle':uS!='set'; // 길게 누르면 먼저 리셋할 것이 있는가
+const rtA=()=>Math.round(rtL.reduce((a,b)=>a+b,0)/rtL.length),rtB=()=>Math.min(...rtL),rtW=()=>Math.max(...rtL),dirty=()=>ug==0?swR||swA:ug==2?uS!='idle':uS!='set'; // 길게 누르면 먼저 리셋할 것이 있는가
 function xInit(){uS=ug==2?'idle':'set';rtL=[];rtQ=rtG=0;rtM='';diV=[];pkT='';pkL=[]}
 const penTx=v=>v?v+' ms':'없음';
 function penOpen(){uS='pen';rtPE=rtP;reBox();xHint()} // 시작 화면에서 Fn
@@ -473,7 +473,7 @@ function reBox(){cut();rect(14,48,452,140,C.bg);rrect(14,48,452,140,10,uS=='go'?
   if(uS=='bad'){ready('다시 재기',134);text('F24',rtM,240,88,C.red2,1);text('F18',rtQ?'페널티 +'+rtQ+' ms':'이번 기록은 뺍니다',240,118,rtQ?UTIL[2].c:C.mid,1)}
   if(uS=='got'){ready((n+1)+'회 재기',134);text('F24',n+'회',30,84,C.mid);num(rtL[n-1],122);if(rtG){text('F18','페널티 포함',456,76,UTIL[2].c,2);text('F18','+'+rtG+' ms',456,100,UTIL[2].c,2)}}
   if(uS=='end'){text('F18',RTN+'회 평균',240,76,C.mid,1);num(rtA(),148);text('F18','가장 빠른 기록 '+rtB()+' ms',240,176,UTIL[2].c,1)}cut()}
-function reList(){for(let i=0;i<RTN;i++){const x=14+i*92,v=rtL[i],on=i==rtL.length,b=v!=null&&uS=='end'&&v==rtB();cut();rrect(x,198,84,80,8,on?C.line2:C.bar);if(on)rrect(x+2,200,80,76,6,C.bar);text('F18',(i+1)+'회',x+42,224,C.mid,1);text('F24',v==null?'-':''+v,x+42,260,v==null?C.line2:b?UTIL[2].c:C.wht,1);cut()}}
+function reList(){for(let i=0;i<RTN;i++){const x=14+i*92,v=rtL[i],on=i==rtL.length,e=v!=null&&uS=='end',b=e&&v==rtB(),w=e&&!b&&v==rtW();cut();rrect(x,198,84,80,8,on?C.line2:C.bar);if(on)rrect(x+2,200,80,76,6,C.bar);text('F18',(i+1)+'회',x+42,224,C.mid,1);text('F24',v==null?'-':''+v,x+42,260,v==null?C.line2:b?UTIL[2].c:w?C.red2:C.wht,1);cut()}} // 끝나면 가장 빠른 기록은 주황, 가장 느린 기록은 붉은 글자(모두 같으면 붉은 글자 없음)
 const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 function die(x,y,s,v,c,p){rrect(x,y,s,s,s/6,c);for(const k of PIP[v]||[])circle(x+s*(.25+.25*(k%3)),y+s*(.25+.25*(k/3|0)),s*.09,v==1?C.red:p)}
 function drawDice(all){const n=diN,g=n>3?8:18,s=Math.min(104,Math.floor((452-g*(n-1))/n)),x0=(W-s*n-g*(n-1))>>1;if(all){cut();rect(0,41,W,246,C.bg)}
