@@ -55,7 +55,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 <div><label for="szn">크기 숫자</label><input id="szn" type="text" inputmode="decimal" autocomplete="off" maxlength="8" title="실물 1 mm 를 그리는 모니터 화소 수" aria-describedby="szh"><button class="btn" id="szg" type="button">적용</button></div><p id="szh">적어 두었다가 다음에 넣으면 같은 크기가 됩니다(같은 모니터).</p>
 <div><button class="btn" id="szf" type="button">창에 맞추기</button><button class="btn home" id="szo" type="button">완료</button></div></section>
 <main><div id="dev"><div class="lid"><div class="glass"><svg class="rule" viewBox="-3 0 92 6.4" role="img" aria-label="실물 치수 눈금자. 액정 가로 83.5 mm"><rect x="-2.9" y="0" width="91.8" height="6.3" rx=".7"/><path transform="matrix(1 0 0 -1 0 6.4)" d="M0 6.4v-3M1 6.4v-1.4M2 6.4v-1.4M3 6.4v-1.4M4 6.4v-1.4M5 6.4v-2.2M6 6.4v-1.4M7 6.4v-1.4M8 6.4v-1.4M9 6.4v-1.4M10 6.4v-3M11 6.4v-1.4M12 6.4v-1.4M13 6.4v-1.4M14 6.4v-1.4M15 6.4v-2.2M16 6.4v-1.4M17 6.4v-1.4M18 6.4v-1.4M19 6.4v-1.4M20 6.4v-3M21 6.4v-1.4M22 6.4v-1.4M23 6.4v-1.4M24 6.4v-1.4M25 6.4v-2.2M26 6.4v-1.4M27 6.4v-1.4M28 6.4v-1.4M29 6.4v-1.4M30 6.4v-3M31 6.4v-1.4M32 6.4v-1.4M33 6.4v-1.4M34 6.4v-1.4M35 6.4v-2.2M36 6.4v-1.4M37 6.4v-1.4M38 6.4v-1.4M39 6.4v-1.4M40 6.4v-3M41 6.4v-1.4M42 6.4v-1.4M43 6.4v-1.4M44 6.4v-1.4M45 6.4v-2.2M46 6.4v-1.4M47 6.4v-1.4M48 6.4v-1.4M49 6.4v-1.4M50 6.4v-3M51 6.4v-1.4M52 6.4v-1.4M53 6.4v-1.4M54 6.4v-1.4M55 6.4v-2.2M56 6.4v-1.4M57 6.4v-1.4M58 6.4v-1.4M59 6.4v-1.4M60 6.4v-3M61 6.4v-1.4M62 6.4v-1.4M63 6.4v-1.4M64 6.4v-1.4M65 6.4v-2.2M66 6.4v-1.4M67 6.4v-1.4M68 6.4v-1.4M69 6.4v-1.4M70 6.4v-3M71 6.4v-1.4M72 6.4v-1.4M73 6.4v-1.4M74 6.4v-1.4M75 6.4v-2.2M76 6.4v-1.4M77 6.4v-1.4M78 6.4v-1.4M79 6.4v-1.4M80 6.4v-3M81 6.4v-1.4M82 6.4v-1.4M83 6.4v-1.4"/><text x="0" y="5.7">0</text><text x="10" y="5.7">1</text><text x="20" y="5.7">2</text><text x="30" y="5.7">3</text><text x="40" y="5.7">4</text><text x="50" y="5.7">5</text><text x="60" y="5.7">6</text><text x="70" y="5.7">7</text><text x="80" y="5.7">8</text><text x="85.6" y="5.7">cm</text></svg><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="data/sim_font.js?h=1defad14"></script>
+<script src="data/sim_font.js?h=a8288e3a"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -96,6 +96,7 @@ function press(i,now){clk=now;if(scr=='boot')return;const k=KEYS[i];if(k[0]=='ES
 
 // ----- 화면들
 const ITEMS=['일반 계산기','사격용 계산기','사격시스템','유틸리티','설정'];
+const kids=i=>i==2?GAME.length:i==3?UTIL.length:0; // 하위 메뉴의 개수(0 = 없음)
 let scr='boot',cur=0;
 function badge(){cut();rect(352,6,40,28,C.bar);if(fn){rrect(352,7,40,26,6,C.acc);text('F18','Fn',372,26,C.bg,1)}cut()}
 function battery(){const x=424,y=10,c=C.txt;rrect(x,y,38,20,3,c);rrect(x+2,y+2,34,16,2,C.bar);rect(x+39,y+6,4,8,c);for(let i=0;i<4;i++)rect(x+4+i*8,y+4,6,12,C.grn)}
@@ -106,32 +107,35 @@ function icon(i,x,y,bg){ // 가운데 (x, y), 약 110 x 110
   if(i==2){rrect(x-28,y-34,56,56,5,C.txt);circle(x,y-6,20,C.line);circle(x,y-6,12,C.txt);circle(x,y-6,5,C.red);rect(x-4,y+22,8,22,C.mid);rrect(x-34,y+42,68,10,4,C.mid);for(const r of[36,48]){arc(x,y-6,r+4,5,-.55,.55,C.acc);arc(x,y-6,r+4,5,2.6,3.15,C.acc);arc(x,y-6,r+4,5,-3.15,-2.6,C.acc)}}
   if(i==3){rrect(x-24,y-50,48,34,9,C.txt);rrect(x-15,y-41,30,30,4,bg);rrect(x-54,y-28,108,72,10,C.txt);rect(x-54,y-2,108,7,C.line);rrect(x-11,y-10,22,24,4,C.acc)}
   if(i==4){for(let k=0;k<8;k++){const a=k*Math.PI/4;line(x,y,x+Math.cos(a)*44,y+Math.sin(a)*44,18,C.txt)}circle(x,y,38,C.txt);circle(x,y,17,bg)}}
-function row(i){const y=43+i*49,s=i==cur;rect(8,y,292,46,C.bg);rrect(8,y,292,46,7,s?C.acc:C.bar);text('F24',(i+1)+'.',22,y+32,s?C.bg:C.acc);text('F24',ITEMS[i],52,y+32,s?C.bg:C.txt)}
-function panel(){rect(308,43,164,242,C.bg);rrect(308,43,164,242,7,C.bar);icon(cur,390,164,C.bar)}
+function row(i){const y=43+i*49,s=i==cur;rect(8,y,292,46,C.bg);rrect(8,y,292,46,7,s?C.acc:C.bar);text('F24',(i+1)+'.',22,y+32,s?C.bg:C.acc);text('F24',ITEMS[i],52,y+32,s?C.bg:C.txt);if(kids(i)){const c=s?C.bg:C.line2;line(276,y+14,285,y+23,4,c);line(285,y+23,276,y+32,4,c)}} // 하위 메뉴가 있으면 오른쪽에 꺾쇠
+function panel(){rect(308,43,164,242,C.bg);rrect(308,43,164,242,7,C.bar);icon(cur,390,kids(cur)?148:164,C.bar);if(kids(cur)){rrect(320,240,140,34,17,C.acc);text('F18','하위 메뉴 '+kids(cur)+'개',390,263,C.bg,1)}}
+const menuHint=()=>{rect(0,288,W,32,C.bar);text('F18','↑ ↓ 이동',14,310,C.mid);text('F18',kids(cur)?'→ Enter 하위 메뉴':'Enter 선택',466,310,kids(cur)?C.acc:C.mid,2)};
 function wipe(){cfg=[[4,1],[2,1],[4,15],[1,3,3],[]];auto=false;sb=streak=champ=0;sc=[];sel=-1;one=ask=false;doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0])} // 목록으로 나가면 쓰던 내용을 모두 지운다
-function menu(){scr='menu';wipe();frame('전자타겟시스템','↑ ↓ 이동','Enter 선택');for(let i=0;i<5;i++)row(i);panel()}
-function move(n){const o=cur;cur=(n+5)%5;if(cur!=o){cut();row(o);cut();row(cur);cut();panel()}}
-function app(){scr='app';frame(ITEMS[cur],'','ESC 길게 목록으로');icon(cur,240,120,C.bg);text('F24','화면 준비 중',240,232,C.wht,1);text('F18','이 기능은 다음 단계에서 만듭니다',240,264,C.mid,1)}
+function menu(){scr='menu';wipe();frame('전자타겟시스템','','');menuHint();for(let i=0;i<5;i++)row(i);panel()}
+function move(n){const o=cur;cur=(n+5)%5;if(cur!=o){cut();row(o);cut();row(cur);cut();panel();cut();menuHint();cut()}}
+function app(){scr='app';frame(ITEMS[cur],'','← ESC 윗메뉴');icon(cur,240,120,C.bg);text('F24','화면 준비 중',240,232,C.wht,1);text('F18','이 기능은 다음 단계에서 만듭니다',240,264,C.mid,1)}
 // ----- 효과음: 키를 처리한 앞뒤 상태를 견주어 고른다. 게임처럼 자기 소리를 낸 키는 그대로 둔다
 const FXS={move:[[880,32]],pick:[[880,45],[1319,80,50]],back:[[1047,45],[698,80,50]],key:[[1568,24]],fn:[[1175,28]],ten:[[1319,40],[1760,70,45]],del:[[587,36]],ok:[[1047,40],[1568,90,45]],ask:[[784,60],[784,60,90]],no:[[196,110]],stop:[[784,70]],lap:[[1976,45]],on:[[523,90],[659,90,95],[784,90,190],[1047,180,285]]};
 const fx=n=>FXS[n].forEach(q=>snd(...q));
 const sig=()=>scr=='menu'?cur:scr=='sub'?sb:scr=='score'?sc+'|'+sel+ask+sE:scr=='game'?st+opt+'|'+[er,ew,es]+'|'+cfg.join('/')+auto+reset+T4.map(t=>t.go):scr=='util'?tv+tmS+swR+(swA>0)+laps.length+'|'+lapY+uS:'';
 function onKey(k){const p=scr,a=sig(),n=snds.length,asked=ask,line=doc[li];doKey(k);if(snds.length>n)return;const same=scr==p&&sig()==a,num=k=='10'||k=='.'||k>='0'&&k<='9'&&k.length==1;
   if(k=='HOME'){if(!same)fx('back')}
-  else if(scr!=p)fx(k=='ESC'?'back':'pick')
+  else if(scr!=p)fx(k=='ESC'||scr=='menu'?'back':'pick')
   else if(p=='menu'||p=='sub'){if(!same)fx('move')}
   else if(p=='calc')fx(line.err?'no':k=='ENTER'?'ok':k=='ESC'?'del':'key')
   else if(p=='score'){if(same){if(num||k=='ESC')fx('no')}else fx(k=='ESC'?asked?'back':'del':k=='ENTER'?ask?'ask':'ok':k=='10'||k=='.'||k=='0'&&sc[sel<0?sc.length-1:sel]==10?'ten':num?'key':'move')}
   else if(p=='game'){if(!same)fx(k=='ENTER'?'pick':k=='ESC'?'back':'move')}
   else if(p=='util'){if(same){if(ug==1&&tmS=='set'&&(num||k=='ENTER'||k=='ESC'))fx('no')}else fx(k=='ENTER'?swR||tmS=='run'?'ok':'stop':k=='SPACE'?'lap':k=='ESC'?tmS=='set'&&ug==1?'del':'back':num?'key':'move')}}
-function doKey(k){ // 목록에서는 숫자를 넣을 일이 없어 화살표 키(5, 2)가 Fn 없이도 듣는다
+function doKey(k){ // 목록에서는 숫자를 넣을 일이 없어 화살표 키(5, 2, 1, 3)가 Fn 없이도 듣는다. → 는 하위 메뉴로, ← 와 ESC 한 번은 윗메뉴로
   if(k=='HOME'&&scr=='score'&&sE){sE=0;drawShots();return drawScoreHint()} // 발수 고치기만 그만둔다
   if(k=='HOME'&&scr=='score'&&sc.length){sc=[];sel=-1;ask=one=false;return drawScore()} // 사격점수: 먼저 리셋만 하고, 빈 채로 다시 길게 눌러야 목록으로
   if(k=='HOME'){ // 한 단계 위로. 유틸리티: 먼저 리셋만 하고, 처음 상태에서 다시 길게 눌러야 하위 목록으로. 사격: 진행 중 -> 조건 고르기 -> 사격시스템 목록 -> 목록
     if(scr=='util'){hushU=true;if(ug==1&&tmS!='set'){tmS='set';drawTimer();utilHint()}else if(ug==4&&uS!='set'){uS='set';pkL=[];xDraw();xHint()}else ug!=1&&dirty()?util():sub(3)}else if(scr=='game')st=='set'||st=='end'||gm==4?sub(2):setup();else if(scr!='menu')menu();return}
+  const lf=k=='LEFT'||k=='1',rt_=k=='RIGHT'||k=='3';if((scr=='sub'||scr=='app')&&(lf||k=='ESC'))return menu();
+  if(k=='ESC'&&(scr=='game'&&(gm==4||st=='set')||scr=='util'&&atTop())){hushU=true;return sub()} // 기능의 첫 화면(지우거나 멈출 것이 없을 때)에서도 ESC 한 번에 하위 목록으로
   if(scr=='game'){gameKey(k);return}if(scr=='util'){utilKey(k);return}
   if(scr=='sub'){const o=sb,N=SL().length;if(k=='UP'||k=='5')sb=(sb+N-1)%N;else if(k=='DOWN'||k=='2')sb=(sb+1)%N;else if(k=='ENTER'){if(sg==3){ug=sb;diN=2;return util()}gm=sb;opt=0;reset=false;T4.forEach(t=>{t.k=1;t.hit=-1});gm==4?(st='set',setup(),st='run'):setup();return}if(o!=sb){cut();subRow(o);cut();subRow(sb);cut();subPanel()}return}
-  if(scr=='menu'){if(k=='UP'||k=='5')move(cur-1);else if(k=='DOWN'||k=='2')move(cur+1);else if(k=='ENTER')cur==0?calc():cur==1?score():cur==2||cur==3?sub(cur):app()}else if(scr=='calc')calcKey(k);else if(scr=='score')scoreKey(k);}
+  if(scr=='menu'){if(k=='UP'||k=='5')move(cur-1);else if(k=='DOWN'||k=='2')move(cur+1);else if(rt_){if(kids(cur))sub(cur)}else if(k=='ENTER')cur==0?calc():cur==1?score():cur==2||cur==3?sub(cur):app()}else if(scr=='calc')calcKey(k);else if(scr=='score')scoreKey(k);}
 // ----- 일반 계산기: 줄마다 수식을 실제 모양으로 넣는다. 입력, 커서, 계산 규칙은 기존 Calculator_Arduino 를 따른다
 // 마디: t 종류, v 글자, c 자식, p 부모. n 숫자, v 변수, o 연산자, r 가로줄 / f 분수[분자,분모], p 거듭제곱[밑,지수], q 괄호[안], s 루트[차수,안], m 행렬[행...], l 해 목록[줄...]
 // f p q s m l 의 자식은 모두 r 이다. o 의 d: × 는 가운뎃점, ÷ 는 빗금 모양. q 의 ok: 닫힘, au: 저절로 생긴 괄호
@@ -409,8 +413,8 @@ function big(s,y,c){ // 큰 시계. 글자마다 자리를 정해 두고 바뀐 
   [...s].forEach((k,i)=>{const q=k+c;if(!same||uOld[i]!=q){cut();rect(x,y-70,w[i],76,C.bg);text('F84',k,x+w[i]/2,y,c,1);cut();r=true}x+=w[i];uOld[i]=q});uOld.length=s.length;return r}
 function util(){scr='util';uOld=[];barO=-1;swR=false;swA=0;laps=[];lapY=0;tv='';tmS='set';tmL=tmT=0;xInit();rect(0,0,W,H,C.bg);head(UTIL[ug],ITEMS[3]);drawUtil();D.q=[];mark(0,0,W,H)}
 function drawUtil(){if(ug==0){big(hms(swT()),112,swR?C.wht:C.txt);drawLaps()}else if(ug==1)drawTimer();else xDraw();utilHint()}
-function utilHint(){if(ug>1)return xHint();const c=UTIL[ug].c;if(ug==0)swR?bar2('Space 구간 기록   ESC 길게 리셋','Enter 멈춤',c):swA?bar2('ESC 길게 리셋','Enter 계속',c):bar2('ESC 길게 나가기','Enter 시작',c);
-  else tmS=='set'?bar2(tv?'ESC 지우기   길게 나가기   + − 1분씩':'숫자로 분·초   + − 1분씩',tv?'Enter 시작':'ESC 길게 나가기',tv?c:C.mid):tmS=='run'?bar2('ESC 처음부터   길게 다시 정하기','Enter 멈춤',c):tmS=='hold'?bar2('ESC 처음부터   길게 다시 정하기','Enter 계속',c):bar2('ESC 처음부터 다시','Enter 소리 끄기',c)}
+function utilHint(){if(ug>1)return xHint();const c=UTIL[ug].c;if(ug==0)swR?bar2('Space 구간 기록   ESC 길게 리셋','Enter 멈춤',c):swA?bar2('ESC 길게 리셋','Enter 계속',c):bar2('ESC 나가기','Enter 시작',c);
+  else tmS=='set'?bar2(tv?'ESC 지우기   길게 나가기   + − 1분씩':'숫자로 분·초   + − 1분씩',tv?'Enter 시작':'ESC 나가기',tv?c:C.mid):tmS=='run'?bar2('ESC 처음부터   길게 다시 정하기','Enter 멈춤',c):tmS=='hold'?bar2('ESC 처음부터   길게 다시 정하기','Enter 계속',c):bar2('ESC 처음부터 다시','Enter 소리 끄기',c)}
 function drawLaps(){cut();rect(0,136,W,150,C.bg);rect(14,136,452,1,C.line);const n=laps.length;if(!n)text('F18',swR?'Space를 누르면 구간을 기록합니다':'가는 동안 Space로 구간을 기록합니다',240,214,C.mid,1);
   else{text('F18','구간',14,158,C.mid);text('F18','구간 시간',262,158,C.mid,2);text('F18','전체 시간',452,158,C.mid,2);
     for(let i=0;i<LROW;i++){const k=n-1-lapY-i;if(k<0)break;const y=188+i*30;text('F24',''+(k+1),14,y,C.acc);text('F24',hms(laps[k]-(k?laps[k-1]:0)),262,y,C.wht,2);text('F24',hms(laps[k]),452,y,C.mid,2)}
@@ -424,6 +428,7 @@ const bell=()=>{for(let i=0;i<3;i++)snd(1245,110,i*170)};
 function utilStep(){if(ug>1)return xStep();if(ug==0)return swR?(swT()>=SWMAX&&(swA=SWMAX,swR=false,utilHint()),big(hms(swT()),112,swR?C.wht:C.txt)):false;
   if(tmS=='run'){tmL=Math.max(0,tmE-clk);if(!tmL){tmS='ring';tmB=clk+1000;tmN=1;bell();drawTimer();utilHint();return true}const a=big(ms_(Math.ceil(tmL/1000)),150,C.wht);return drawTBar()||a}
   if(tmS=='ring'&&tmN<30&&clk>=tmB){tmB+=1000;tmN++;bell();return true}return false} // 30번(약 30초) 울리고 그친다
+const atTop=()=>ug==1?tmS=='set'&&!tv:ug==4?uS=='set'&&!pkT:!dirty(); // 유틸리티의 첫 화면인가
 function utilKey(k){if(ug>1)return xKey(k);
   if(ug==0){
     if(k=='ENTER'){if(swR){swA=swT();swR=false}else if(swA<SWMAX){sw0=clk;swR=true}drawUtil()}
@@ -456,9 +461,9 @@ const penTx=v=>v?v+' ms':'없음';
 function penOpen(){uS='pen';rtPE=rtP;reBox();xHint()} // 시작 화면에서 Fn
 function xDraw(){if(ug==2){reBox();reList()}else if(ug==3)drawDice(true);else drawPick()}
 function xHint(){const c=UTIL[ug].c,w=(l,r,d)=>bar2(l,r,d||c);
-  if(ug==2)uS=='idle'?w('Fn 페널티   ESC 길게 나가기','Enter 시작'):uS=='pen'?w('← → 또는 + −   ESC 취소','Enter 저장'):uS=='wait'?w('ESC 처음부터','신호를 기다리세요',C.mid):uS=='go'?w('ESC 처음부터','아무 키나 누르세요'):w('ESC 처음부터',uS=='end'?'Enter 다시 재기':uS=='bad'?'Enter 다시':'Enter 다음');
-  else if(ug==3)uS=='roll'?w('굴러가는 중','',C.mid):w('1 ~ 6 주사위 수   + −   ESC 길게 '+(uS=='done'?'리셋':'나가기'),uS=='done'?'Enter 다시':'Enter 굴리기');
-  else uS=='set'?w(pkT?'ESC 지우기   길게 나가기   + −':'숫자로 정하기   + −',pkT?'Enter 뽑기':'ESC 길게 나가기',pkT?c:C.mid):w('ESC 처음부터   길게 다시 정하기',uS=='spin'?'':uS=='end'?'Enter 새로 뽑기':'Enter 다음 뽑기')}
+  if(ug==2)uS=='idle'?w('Fn 페널티   ESC 나가기','Enter 시작'):uS=='pen'?w('← → 또는 + −   ESC 취소','Enter 저장'):uS=='wait'?w('ESC 처음부터','신호를 기다리세요',C.mid):uS=='go'?w('ESC 처음부터','아무 키나 누르세요'):w('ESC 처음부터',uS=='end'?'Enter 다시 재기':uS=='bad'?'Enter 다시':'Enter 다음');
+  else if(ug==3)uS=='roll'?w('굴러가는 중','',C.mid):w('1 ~ 6 주사위 수   + −   ESC '+(uS=='done'?'리셋':'나가기'),uS=='done'?'Enter 다시':'Enter 굴리기');
+  else uS=='set'?w(pkT?'ESC 지우기   길게 나가기   + −':'숫자로 정하기   + −',pkT?'Enter 뽑기':'ESC 나가기',pkT?c:C.mid):w('ESC 처음부터   길게 다시 정하기',uS=='spin'?'':uS=='end'?'Enter 새로 뽑기':'Enter 다음 뽑기')}
 function reBox(){cut();rect(14,48,452,140,C.bg);rrect(14,48,452,140,10,uS=='go'?C.grn:C.bar);const n=rtL.length,num=(v,y)=>{const x=text('F84',''+v,220,y,C.wht,1);text('F24','ms',x+8,y-2,C.txt)},ready=(s,y)=>{rrect(28,y,424,44,8,UTIL[2].c);text('F24','준비되면 Enter를 눌러 '+s,240,y+31,C.bg,1)}; // ready: 저절로 시작되지 않는다는 강조 띠
   if(uS=='idle'){ready('시작',61);text('F18','시작한 뒤 초록색 신호가 나면 아무 키나 누르세요',240,130,C.wht,1);text('F18',RTN+'번 재서 평균을 냅니다 (1000 ms = 1초)',240,154,C.mid,1);text('F18',rtP?'미리 누르면 +'+rtP+' ms':'페널티 없음',240,178,rtP?UTIL[2].c:C.mid,1)}
   if(uS=='pen'){text('F18','신호 전에 누르면 기록에 더하는 시간',240,84,C.mid,1);text('F40',penTx(rtPE),240,142,C.wht,1);text('F24','←',110,138,rtPE>0?UTIL[2].c:C.line2,1);text('F24','→',370,138,rtPE<PMAX?UTIL[2].c:C.line2,1)}
@@ -530,7 +535,7 @@ const bit=i=>mask>>i&1,all4=v=>T4.every(t=>t.k==v);
 let sg=2;const SL=()=>sg==2?GAME:UTIL,SC=()=>sg==2?Q2.ol:Q2.ut; // 하위 목록이 있는 항목: 2 사격시스템, 3 유틸리티
 const rowAt=i=>SL().length>4?[84+i*41,36]:[90+i*50,44]; // 하위 목록 한 줄의 위쪽 y와 높이
 function sub(g=sg){sg=g;scr='sub';streak=champ=0;const n=SL().length;rect(0,0,W,H,C.bg);rect(0,0,W,40,C.bar);let x=text('F18','전자타겟시스템',14,27,C.line2);x=text('F18',' › ',x,27,SC());text('F24',ITEMS[sg],x,29,C.wht);rect(0,38,W,2,SC());battery();badge();
-  rect(0,288,W,32,C.bar);text('F18','↑ ↓ 이동   Enter 선택',14,310,C.mid);text('F18','ESC 길게 ← 목록',466,310,SC(),2);
+  rect(0,288,W,32,C.bar);text('F18','↑ ↓ 이동   Enter 선택',14,310,C.mid);text('F18','← ESC 윗메뉴',466,310,SC(),2);
   rrect(8,46,292,34,7,C.line);text('F18',(sg+1)+'.',22,69,C.mid);text('F18',ITEMS[sg],48,69,C.txt); // 윗목록에서 고른 항목이 뿌리가 되고 아래로 가지가 뻗는다
   for(let i=0;i<n;i++){const[y,h]=rowAt(i);rect(24,y+h/2-1,22,3,SC());if(i==n-1)rect(24,80,3,y+h/2-78,SC());subRow(i)}subPanel();D.q=[];mark(0,0,W,H)}
 function subRow(i){const[y,h]=rowAt(i),s=i==sb,z=(44-h)/2;rect(46,y,254,h,C.bg);const m=sg==2,t=m?C.wht:C.bg;rrect(46,y,254,h,7,s?m?Q2.olB:SC():C.bar);text('F18',(sg+1)+'-'+(i+1),58,y+29-z,s?t:SC());text('F24',SL()[i].n,98,y+31-z,s?t:C.txt)}
@@ -708,10 +713,10 @@ let g=0;rule.addEventListener('pointerdown',v=>{if(!Z||v.button)return;const x=v
 rule.addEventListener('pointermove',v=>{if(g)set((v.clientX+scrollX-Z[0])/g)});for(const n of['pointerup','pointercancel'])rule.addEventListener(n,()=>g=0)}
 let said='';
 function flush(){if(!DW)fit();cut();if(hushU){hushU=false;hush()}play();for(const[x0,y0,x1,y1]of D.q){blit(x0,y0,x1,y1);D.px+=(x1-x0)*(y1-y0)}D.q=[];
-  const say=scr=='boot'?'켜지는 중':scr=='menu'?'전자타겟시스템 목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨':scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+(sE?'기본 사격발수 '+sE+'발 고치는 중. ':'')+sc.length+'회, 총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?ITEMS[sg]+' 하위 목록, '+(sb+1)+'번 '+SL()[sb].n+' 선택됨':scr=='game'?gameSay():scr=='util'?utilSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
+  const say=scr=='boot'?'켜지는 중':scr=='menu'?'전자타겟시스템 목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨'+(kids(cur)?', 하위 메뉴 '+kids(cur)+'개':''):scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+(sE?'기본 사격발수 '+sE+'발 고치는 중. ':'')+sc.length+'회, 총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?ITEMS[sg]+' 하위 목록, '+(sb+1)+'번 '+SL()[sb].n+' 선택됨':scr=='game'?gameSay():scr=='util'?utilSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
 // 키캡 글자는 실물 각인과 같다. [큰 글자, 작은 글자, 모양]
 const CAP=[['7','a'],['8','b'],['9','c'],['÷','√'],['ESC','←','red sm esc'],['4','['],['5','↑'],['6',']'],['×','^'],['Space','','sm'],['1','←'],['2','↓'],['3','→'],['−','('],['Enter',':=\n=','gry sm ent'],['FN','','gry sm'],['0',''],['.','10'],['+',')']];
-const NM={'÷':'나누기','×':'곱하기','−':'빼기','+':'더하기','.':'점','FN':'Fn'},FI=15,EI=4,btns=CAP.map(([a,b,c],i)=>{const e=document.createElement('button');e.type='button';e.className=c||'';e.setAttribute('aria-label',(NM[a]||a)+(KEYS[i][1]?', Fn과 함께 '+b.split('\n')[0]:i==EI?', 1초 누르면 목록으로':''));
+const NM={'÷':'나누기','×':'곱하기','−':'빼기','+':'더하기','.':'점','FN':'Fn'},FI=15,EI=4,btns=CAP.map(([a,b,c],i)=>{const e=document.createElement('button');e.type='button';e.className=c||'';e.setAttribute('aria-label',(NM[a]||a)+(KEYS[i][1]?', Fn과 함께 '+b.split('\n')[0]:i==EI?', 메뉴에서는 윗메뉴로, 1초 누르면 나가기':''));
   e.innerHTML='<i><s></s><b></b></i>';e.querySelector('s').textContent=b;e.querySelector('b').textContent=a;$('kb').append(e);
   e.addEventListener('pointerdown',v=>{if(v.button)return;v.preventDefault();push(i);e.classList.add('dn')});e.addEventListener('pointerup',()=>{release(i);flush()});for(const n of['pointerup','pointerleave','pointercancel'])e.addEventListener(n,()=>{e.classList.remove('dn');if(i==EI)escT=-1}); // 누른 채 벗어나면 취소
   e.addEventListener('click',v=>{if(!v.detail){push(i);release(i);flush()}});e.addEventListener('contextmenu',v=>v.preventDefault());return e}); // detail 0: 화면 읽기 프로그램 등
