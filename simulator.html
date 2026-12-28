@@ -14,7 +14,7 @@ header{flex:none;display:flex;gap:8px;padding:10px 8px 8px}
 main{flex:1;display:flex;align-items:center;justify-content:center;justify-content:safe center;padding-bottom:8px}
 /* 기기: 1u = 1 mm. 화면 83.52 x 55.68, 키 간격 19.05, 키 18.4 는 실제 치수 */
 #dev{display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.lid,.base{width:calc(120*var(--u));background:linear-gradient(#fdfdfd,#eff1f3);border:1px solid #cdd3d9;border-radius:calc(4*var(--u));box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) #2a3a4a33;display:flex;align-items:center;justify-content:center}
+.lid,.base{width:calc(119*var(--u));background:linear-gradient(#fdfdfd,#eff1f3);border:1px solid #cdd3d9;border-radius:calc(4*var(--u));box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) #2a3a4a33;display:flex;align-items:center;justify-content:center}
 .lid{height:calc(76*var(--u))}.base{height:calc(90*var(--u))}
 .hinge{width:calc(92*var(--u));height:calc(6*var(--u));background:repeating-linear-gradient(90deg,#d5dade 0 calc(18.2*var(--u)),#aeb6be calc(18.2*var(--u)) calc(18.4*var(--u)))}
 .glass{position:relative;padding:calc(3*var(--u)) calc(6*var(--u));background:#0b0d10;border-radius:calc(1.5*var(--u))}
@@ -22,10 +22,10 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 .rule{position:absolute;left:calc(3*var(--u));bottom:calc(100% + .3*var(--u));width:calc(92*var(--u));height:calc(6.4*var(--u));pointer-events:none}.rule rect{fill:#fff3c4;stroke:#d9c27a;stroke-width:.2}.rule path{stroke:#3a3420;stroke-width:.2;fill:none}.rule text{font:700 2.9px Arial,sans-serif;fill:#3a3420;text-anchor:middle}
 #lcd{display:block;touch-action:none;width:calc(83.52*var(--u));height:calc(55.68*var(--u));background:#000}
 #kb{display:grid;grid-template-columns:repeat(5,calc(19.05*var(--u)));grid-template-rows:repeat(4,calc(19.05*var(--u)))}
-#kb button{--g:0;position:relative;margin:calc(.32*var(--u));padding:0;border:1px solid #c6ccd3;border-radius:calc(2*var(--u));background:#eceff2;color:#15191d;font:500 calc(5.6*var(--u))/1 Arial,"Malgun Gothic",sans-serif;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;outline:0}
+#kb button{--g:0;position:relative;margin:calc(.32*var(--u));padding:0;border:0;box-shadow:inset 0 0 0 1px #c6ccd3;border-radius:calc(2*var(--u));background:#eceff2;color:#15191d;font:500 calc(5.6*var(--u))/1 Arial,"Malgun Gothic",sans-serif;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;outline:0}
 #kb button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--led,#6fd0ff);opacity:var(--g);transition:opacity .5s ease-out;box-shadow:0 0 calc(2.5*var(--u)) var(--led,#6fd0ff)}
 #kb button.hit::before,#kb button.fnl::before{transition:none}#kb button.fnl{--g:.75}#kb button.hit{--g:1}
-#kb i{position:absolute;inset:calc(1.7*var(--u)) calc(2*var(--u)) calc(2.3*var(--u));border-radius:calc(1.6*var(--u));background:linear-gradient(#fff,#f6f7f8);box-shadow:0 1px calc(.8*var(--u)) #2a3a4a55;font-style:normal;transition:transform .06s}
+#kb i{position:absolute;inset:calc(2.4*var(--u));border-radius:calc(1.6*var(--u));background:linear-gradient(#fff,#f6f7f8);box-shadow:0 1px calc(.8*var(--u)) #2a3a4a55;font-style:normal;transition:transform .06s}
 #kb button.dn i{transform:translateY(calc(.7*var(--u)));box-shadow:0 0 1px #2a3a4a88}
 #kb button.red i{background:linear-gradient(#e63228,#d4261d);color:#fff}#kb button.gry i{background:linear-gradient(#a3a9af,#989ea4)}
 #kb b,#kb s{position:absolute;font-weight:inherit;text-decoration:none;white-space:nowrap}
@@ -34,6 +34,9 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 #kb .ent{grid-column:5;grid-row:3/5}#kb .ent b{top:auto;bottom:4%;transform:none}#kb .ent s{left:0;right:0;top:16%;text-align:center;font-size:calc(4.6*var(--u));white-space:pre;line-height:1.9}
 #kb button[aria-pressed=true]::after{content:"";position:absolute;right:calc(3.4*var(--u));top:calc(3*var(--u));width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;background:#0b6bcb;box-shadow:0 0 0 calc(.35*var(--u)) #fff}
 @media(orientation:landscape) and (max-height:560px){:root{--u:min(calc((100vw - 16px)/244),calc((var(--vh) - 58px)/91))}#dev{flex-direction:row;gap:calc(2*var(--u))}.hinge{display:none}.lid{height:calc(90*var(--u))}header{padding:6px 8px}.btn{height:36px}main{padding-bottom:4px}}
+/* 실물 크기일 때: 케이스 v83 을 평평하게 펼친 치수. 화면 가운데는 덮개 끝에서 43.5, 힌지 축에서 75.5, 키패드 가운데는 힌지 축에서 69, 앞 끝에서 50.
+   창에 맞출 때는 화면을 크게 보이려고 힌지 둘레를 줄여 그린다(자, 화면, 키의 크기 비율은 같다) */
+@media not all and (orientation:landscape) and (max-height:560px){.real .lid,.real .base{height:calc(108*var(--u))}.real .lid{padding-bottom:calc(21*var(--u))}.real .base{padding-top:calc(8*var(--u))}.real .hinge{width:calc(68*var(--u));height:calc(22*var(--u))}}
 /* 실물 크기 맞추기 */
 #sz{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(440px,calc(100vw - 16px));padding:12px 14px;border:1px solid #c3cad2;border-radius:16px;background:#fff;box-shadow:0 6px 24px #2a3a4a44}#sz[hidden]{display:none}
 #sz p{margin:0 0 8px;word-break:keep-all}#sz div{display:flex;gap:8px;align-items:center}#sz div+div{margin-top:8px;justify-content:flex-end}#szr{flex:1;min-width:0;height:32px;accent-color:var(--acc)}.btn.ic.pm{width:44px;justify-content:center;font-size:20px;touch-action:manipulation}
@@ -678,8 +681,8 @@ new ResizeObserver(fit).observe(cv);addEventListener('resize',fit);
 const cur=()=>cv.getBoundingClientRect().width/83.52,zero=()=>{const b=rule.getBoundingClientRect();return[b.left+b.width*3/92+scrollX,b.bottom+scrollY]};
 const anchor=()=>{dev.style.transform='';if(!Z)return;const z=zero();dev.style.transform=`translate(${Z[0]-z[0]}px,${Z[1]-z[1]}px)`}; // 맞추는 동안 자의 0 을 제자리에 둔다
 const show=()=>{last=cur();$('szr').value=Math.log(last)};
-function set(u,save=true){U=u&&Math.min(16,Math.max(.4,u));U?RT.style.setProperty('--u',U+'px'):RT.style.removeProperty('--u');anchor();show();if(save)try{U?localStorage.setItem(KEY,U*devicePixelRatio):localStorage.removeItem(KEY)}catch(e){}}
-const open=on=>{$('sz').hidden=!on;$('szb').setAttribute('aria-expanded',on);RT.classList.toggle('szon',on);dev.style.transform='';Z=null;if(on){Z=zero();if(!U)set(cur())}auto=false;show()};
+function set(u,save=true){U=u&&Math.min(16,Math.max(.4,u));RT.classList.toggle('real',!!U&&!auto);U?RT.style.setProperty('--u',U+'px'):RT.style.removeProperty('--u');anchor();show();if(save)try{U?localStorage.setItem(KEY,U*devicePixelRatio):localStorage.removeItem(KEY)}catch(e){}}
+const open=on=>{$('sz').hidden=!on;$('szb').setAttribute('aria-expanded',on);RT.classList.toggle('szon',on);dev.style.transform='';Z=null;auto=false;if(on){set(U||cur());Z=zero()}show()};
 let s=0;try{s=+localStorage.getItem(KEY)}catch(e){}set(s>0?s/devicePixelRatio:0,false);
 addEventListener('resize',()=>{if(devicePixelRatio!=dpr){const k=dpr/devicePixelRatio,u=U||last;dpr=devicePixelRatio;if(U&&!auto)set(U*k,false);else{auto=true;set(0,false);if(Math.abs(last/u-1)<.01)auto=false;else set(u,false)}}else show();if(Z){Z=null;anchor();Z=zero()}}); // 배율이 처음으로 돌아오면 다시 창에 맞춘다
 const nud=d=>set(U+d/(80*devicePixelRatio)); // 한 번에 80 mm 자리에서 모니터 1화소
