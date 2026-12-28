@@ -19,7 +19,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 .hinge{width:calc(92*var(--u));height:calc(6*var(--u));background:repeating-linear-gradient(90deg,#d5dade 0 calc(18.2*var(--u)),#aeb6be calc(18.2*var(--u)) calc(18.4*var(--u)))}
 .glass{position:relative;padding:calc(3*var(--u)) calc(6*var(--u));background:#0b0d10;border-radius:calc(1.5*var(--u))}
 /* 자: 0 은 액정 표시 영역의 왼쪽 끝, 작은 눈금 1 mm. 기기와 같은 비율로 커지고 작아진다 */
-.rule{position:absolute;left:calc(3*var(--u));bottom:calc(100% + .3*var(--u));width:calc(92*var(--u));height:calc(6.4*var(--u));pointer-events:none}.rule rect{fill:#fff3c4;stroke:#d9c27a;stroke-width:.2}.rule path{stroke:#3a3420;stroke-width:.2;fill:none}.rule text{font:700 2.9px Arial,sans-serif;fill:#3a3420;text-anchor:middle}
+.rule{position:absolute;left:calc(3*var(--u));top:calc(100% + .3*var(--u));width:calc(92*var(--u));height:calc(6.4*var(--u));pointer-events:none}.rule rect{fill:#fff3c4;stroke:#d9c27a;stroke-width:.2}.rule path{stroke:#3a3420;stroke-width:.2;fill:none}.rule text{font:700 2.9px Arial,sans-serif;fill:#3a3420;text-anchor:middle}
 #lcd{display:block;touch-action:none;width:calc(83.52*var(--u));height:calc(55.68*var(--u));background:#000}
 #kb{display:grid;grid-template-columns:repeat(5,calc(19.05*var(--u)));grid-template-rows:repeat(4,calc(19.05*var(--u)))}
 #kb button{--g:0;position:relative;margin:calc(.32*var(--u));padding:0;border:0;box-shadow:inset 0 0 0 1px #c6ccd3;border-radius:calc(2*var(--u));background:#eceff2;color:#15191d;font:500 calc(5.6*var(--u))/1 Arial,"Malgun Gothic",sans-serif;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;outline:0}
@@ -34,6 +34,8 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 #kb .ent{grid-column:5;grid-row:3/5}#kb .ent b{top:auto;bottom:4%;transform:none}#kb .ent s{left:0;right:0;top:16%;text-align:center;font-size:calc(4.6*var(--u));white-space:pre;line-height:1.9}
 #kb button[aria-pressed=true]::after{content:"";position:absolute;right:calc(3.4*var(--u));top:calc(3*var(--u));width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;background:#0b6bcb;box-shadow:0 0 0 calc(.35*var(--u)) #fff}
 @media(orientation:landscape) and (max-height:560px){:root{--u:min(calc((100vw - 16px)/244),calc((var(--vh) - 58px)/91))}#dev{flex-direction:row;gap:calc(2*var(--u))}.hinge{display:none}.lid{height:calc(90*var(--u))}header{padding:6px 8px}.btn{height:36px}main{padding-bottom:4px}}
+@media(min-width:1000px){section#sz{left:auto;right:10px;transform:none;width:min(440px,calc(50vw - 240px))}}
+@media(orientation:landscape) and (max-height:560px){section#sz{left:auto;right:8px;transform:none;width:calc(50vw - 12px);max-height:calc(100vh - 16px);overflow:auto}}
 /* 실물 크기일 때: 케이스 v83 을 평평하게 펼친 치수. 화면 가운데는 덮개 끝에서 43.5, 힌지 축에서 75.5, 키패드 가운데는 힌지 축에서 69, 앞 끝에서 50.
    창에 맞출 때는 화면을 크게 보이려고 힌지 둘레를 줄여 그린다(자, 화면, 키의 크기 비율은 같다) */
 @media not all and (orientation:landscape) and (max-height:560px){.real .lid,.real .base{height:calc(108*var(--u))}.real .lid{padding-bottom:calc(21*var(--u))}.real .base{padding-top:calc(8*var(--u))}.real .hinge{width:calc(68*var(--u));height:calc(22*var(--u))}}
@@ -48,11 +50,11 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 <button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button>
 <button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <button class="btn" id="szb" type="button" aria-label="실물 크기 맞추기" title="실물 크기 맞추기" aria-expanded="false" aria-controls="sz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h19v8.500h-19zM7 8v3.500M12 8v4.500M17 8v3.500"/></svg><span>실물 크기</span></button></header>
-<section id="sz" aria-label="실물 크기 맞추기" hidden><p>실물 자를 모니터에 대고, 화면 위쪽 자와 눈금이 맞을 때까지 조절하세요. 0은 움직이지 않으며, 화면의 자를 옆으로 끌어도 됩니다.</p>
+<section id="sz" aria-label="실물 크기 맞추기" hidden><p>실물 자를 모니터에 대고, 화면 아래쪽 자와 눈금이 맞을 때까지 조절하세요. 0은 움직이지 않으며, 화면의 자를 옆으로 끌어도 됩니다.</p>
 <div><button class="btn ic pm" id="szm" type="button" aria-label="조금 작게">−</button><input id="szr" type="range" min="0" max="2.773" step=".002" aria-label="기기 크기"><button class="btn ic pm" id="szp" type="button" aria-label="조금 크게">+</button></div>
 <div><label for="szn">크기 숫자</label><input id="szn" type="text" inputmode="decimal" autocomplete="off" maxlength="8" title="실물 1 mm 를 그리는 모니터 화소 수" aria-describedby="szh"><button class="btn" id="szg" type="button">적용</button></div><p id="szh">적어 두었다가 다음에 넣으면 같은 크기가 됩니다(같은 모니터).</p>
 <div><button class="btn" id="szf" type="button">창에 맞추기</button><button class="btn home" id="szo" type="button">완료</button></div></section>
-<main><div id="dev"><div class="lid"><div class="glass"><svg class="rule" viewBox="-3 0 92 6.4" role="img" aria-label="실물 치수 눈금자. 액정 가로 83.5 mm"><rect x="-2.9" y=".1" width="91.8" height="6.3" rx=".7"/><path d="M0 6.4v-3M1 6.4v-1.4M2 6.4v-1.4M3 6.4v-1.4M4 6.4v-1.4M5 6.4v-2.2M6 6.4v-1.4M7 6.4v-1.4M8 6.4v-1.4M9 6.4v-1.4M10 6.4v-3M11 6.4v-1.4M12 6.4v-1.4M13 6.4v-1.4M14 6.4v-1.4M15 6.4v-2.2M16 6.4v-1.4M17 6.4v-1.4M18 6.4v-1.4M19 6.4v-1.4M20 6.4v-3M21 6.4v-1.4M22 6.4v-1.4M23 6.4v-1.4M24 6.4v-1.4M25 6.4v-2.2M26 6.4v-1.4M27 6.4v-1.4M28 6.4v-1.4M29 6.4v-1.4M30 6.4v-3M31 6.4v-1.4M32 6.4v-1.4M33 6.4v-1.4M34 6.4v-1.4M35 6.4v-2.2M36 6.4v-1.4M37 6.4v-1.4M38 6.4v-1.4M39 6.4v-1.4M40 6.4v-3M41 6.4v-1.4M42 6.4v-1.4M43 6.4v-1.4M44 6.4v-1.4M45 6.4v-2.2M46 6.4v-1.4M47 6.4v-1.4M48 6.4v-1.4M49 6.4v-1.4M50 6.4v-3M51 6.4v-1.4M52 6.4v-1.4M53 6.4v-1.4M54 6.4v-1.4M55 6.4v-2.2M56 6.4v-1.4M57 6.4v-1.4M58 6.4v-1.4M59 6.4v-1.4M60 6.4v-3M61 6.4v-1.4M62 6.4v-1.4M63 6.4v-1.4M64 6.4v-1.4M65 6.4v-2.2M66 6.4v-1.4M67 6.4v-1.4M68 6.4v-1.4M69 6.4v-1.4M70 6.4v-3M71 6.4v-1.4M72 6.4v-1.4M73 6.4v-1.4M74 6.4v-1.4M75 6.4v-2.2M76 6.4v-1.4M77 6.4v-1.4M78 6.4v-1.4M79 6.4v-1.4M80 6.4v-3M81 6.4v-1.4M82 6.4v-1.4M83 6.4v-1.4"/><text x="0" y="2.9">0</text><text x="10" y="2.9">1</text><text x="20" y="2.9">2</text><text x="30" y="2.9">3</text><text x="40" y="2.9">4</text><text x="50" y="2.9">5</text><text x="60" y="2.9">6</text><text x="70" y="2.9">7</text><text x="80" y="2.9">8</text><text x="85.6" y="2.9">cm</text></svg><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
+<main><div id="dev"><div class="lid"><div class="glass"><svg class="rule" viewBox="-3 0 92 6.4" role="img" aria-label="실물 치수 눈금자. 액정 가로 83.5 mm"><rect x="-2.9" y="0" width="91.8" height="6.3" rx=".7"/><path transform="matrix(1 0 0 -1 0 6.4)" d="M0 6.4v-3M1 6.4v-1.4M2 6.4v-1.4M3 6.4v-1.4M4 6.4v-1.4M5 6.4v-2.2M6 6.4v-1.4M7 6.4v-1.4M8 6.4v-1.4M9 6.4v-1.4M10 6.4v-3M11 6.4v-1.4M12 6.4v-1.4M13 6.4v-1.4M14 6.4v-1.4M15 6.4v-2.2M16 6.4v-1.4M17 6.4v-1.4M18 6.4v-1.4M19 6.4v-1.4M20 6.4v-3M21 6.4v-1.4M22 6.4v-1.4M23 6.4v-1.4M24 6.4v-1.4M25 6.4v-2.2M26 6.4v-1.4M27 6.4v-1.4M28 6.4v-1.4M29 6.4v-1.4M30 6.4v-3M31 6.4v-1.4M32 6.4v-1.4M33 6.4v-1.4M34 6.4v-1.4M35 6.4v-2.2M36 6.4v-1.4M37 6.4v-1.4M38 6.4v-1.4M39 6.4v-1.4M40 6.4v-3M41 6.4v-1.4M42 6.4v-1.4M43 6.4v-1.4M44 6.4v-1.4M45 6.4v-2.2M46 6.4v-1.4M47 6.4v-1.4M48 6.4v-1.4M49 6.4v-1.4M50 6.4v-3M51 6.4v-1.4M52 6.4v-1.4M53 6.4v-1.4M54 6.4v-1.4M55 6.4v-2.2M56 6.4v-1.4M57 6.4v-1.4M58 6.4v-1.4M59 6.4v-1.4M60 6.4v-3M61 6.4v-1.4M62 6.4v-1.4M63 6.4v-1.4M64 6.4v-1.4M65 6.4v-2.2M66 6.4v-1.4M67 6.4v-1.4M68 6.4v-1.4M69 6.4v-1.4M70 6.4v-3M71 6.4v-1.4M72 6.4v-1.4M73 6.4v-1.4M74 6.4v-1.4M75 6.4v-2.2M76 6.4v-1.4M77 6.4v-1.4M78 6.4v-1.4M79 6.4v-1.4M80 6.4v-3M81 6.4v-1.4M82 6.4v-1.4M83 6.4v-1.4"/><text x="0" y="5.7">0</text><text x="10" y="5.7">1</text><text x="20" y="5.7">2</text><text x="30" y="5.7">3</text><text x="40" y="5.7">4</text><text x="50" y="5.7">5</text><text x="60" y="5.7">6</text><text x="70" y="5.7">7</text><text x="80" y="5.7">8</text><text x="85.6" y="5.7">cm</text></svg><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
 <script src="data/sim_font.js?h=bf6937f5"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
@@ -510,14 +512,16 @@ const GAME=[ // 색은 모두 국방색(사격시스템의 색). 이름, 색, �
   {n:'타겟 점검',c:Q2.ol,d:['타겟을 세우고','눕히며 상태를','확인합니다'],o:[]}];
 const Q={am:rgb(0xffb02e),p1:rgb(0x2f7dff),p2:rgb(0xe8473c),p1d:rgb(0x0c2656),p2d:rgb(0x4a1518),field:rgb(0x0a1a33),floor:rgb(0x152b4d),lane:rgb(0x173259),slab:rgb(0x3b5680),body:rgb(0xe9eef6),ring:rgb(0x2a3b57),gold:rgb(0xffd84a)};
 const UPMS=200,DNMS=260,ONE=7000,CX=[64,181,299,416]; // 세우는 시간, 넘어지는 시간, 타겟 하나당 제한 시간, 타겟 자리
-// 랜덤슈팅: 한 라운드 = 타겟 수 x 3초. 전체 시간은 60초(타겟이 2개면 120초)에서 시작해 타겟이 서 있는 동안 줄기만 한다(돌려받지 않는다).
-// 줄어드는 빠르기 = (타겟 하나당 처음 1초는 1배, 다음 1초는 2배, 그 뒤는 3배) x (시작 배속 + 오름폭 x 지난 라운드 수, 난이도 표 LV). 늦을수록, 뒤로 갈수록 빨리 준다
-const RONE=3000,ALL=60000,LV=[['아주 쉬움',.5,.05],['쉬움',.7,.1],['보통',1,.2],['어려움',1.5,.4],['아주 어려움',2,.8]],lv=()=>LV[cfg[3][2]-1]; // 배속 난이도: 이름, 시작 배속, 라운드마다 더하는 배속
-const optV=j=>gm==3&&j==2?lv()[0]:cfg[gm][j],all=()=>ALL*cfg[3][0]; // optV: 화면에 보이는 조건 값
-let ro=1,hp=3,bank=0,rs=-1,used=0,mg='',mgc=0,mgT=0,byT=false; // byT: 전체 시간이 다 떨어져 끝났는가
+// 랜덤슈팅: 한 라운드 = 타겟 수 x 7초. 전체 시간은 60초에서 시작해 타겟이 서 있는 동안 줄기만 한다(맞혀도 돌려받지 않는다).
+// 줄어드는 빠르기 = (타겟 하나당 처음 2초는 1배, 다음 2초는 2배, 그 뒤는 3배) x (시작 배속 + 오름폭 x 지난 라운드의 타겟 수, 난이도 표 LV). 늦을수록, 뒤로 갈수록 빨리 준다
+// 값은 보통·하트 3개에서 잘 맞히는 사람(하나에 3초)이 12~15발, 보통 사람(5초)이 7발쯤에 끝나도록 맞췄다. 총알이 모자라지 않게 SHOTS 발을 맞히면 완주로 끝낸다(모의 경기: 4.Firmware/ui/balance.js)
+const RONE=7000,LATE=2000,SHOTS=15,ALL=60000,LV=[['아주 쉬움',.5,.05],['쉬움',.7,.07],['보통',1,.1],['어려움',1.4,.2],['아주 어려움',2,.3]],lv=()=>LV[cfg[3][2]-1]; // 배속 난이도: 이름, 시작 배속, 라운드마다 더하는 배속
+const optV=j=>gm==3&&j==2?lv()[0]:cfg[gm][j],all=()=>ALL,lvUp=()=>+(lv()[2]*cfg[3][0]).toFixed(2); // lvUp: 라운드마다 더하는 배속.  optV: 화면에 보이는 조건 값
+let ro=1,hp=3,bank=0,rs=-1,used=0,mg='',mgc=0,mgT=0,byT=false,clr=false; // byT: 전체 시간이 다 떨어져 끝났는가
 // 라운드, 하트, 남은 전체 시간, 라운드가 시작된 때(-1 = 준비 중), 맞히는 데 쓴 시간 합
-const rup=()=>lv()[1]+lv()[2]*(ro-1),late3=u=>Math.min(2,Math.floor(u/cfg[3][0]/1000)); // 얼마나 늦었나: 0 제때, 1 늦음(2배), 2 많이 늦음(3배)
-const drain=u=>{const n=cfg[3][0]*1000;return rup()*(u+Math.max(0,u-n)+Math.max(0,u-2*n))}; // u ms 동안 줄어든 전체 시간
+const rup=()=>lv()[1]+lvUp()*(ro-1),late3=u=>Math.min(2,Math.floor(u/cfg[3][0]/LATE)); // 얼마나 늦었나: 0 제때, 1 늦음(2배), 2 많이 늦음(3배)
+const drain=u=>{const n=cfg[3][0]*LATE;return rup()*(u+Math.max(0,u-n)+Math.max(0,u-2*n))}; // u ms 동안 줄어든 전체 시간
+const lastR=()=>Math.floor(SHOTS/cfg[3][0]); // 마지막 라운드. 타겟 2개면 7라운드(14발)
 const rl=()=>cfg[3][0]*RONE,rt=()=>rs<0?0:clk-rs;
 let sb=0,gm=0,st='set',opt=0,cfg=[[4,1],[2,1],[4,15],[1,3,3],[]],auto=false,reset=false,clk=0,last=0,t0=0,tw=0,ta=0,tEnd=0,mask=0,down=0,need=[0,0],sets=[0,0],pts=0,win=0,over=false,streak=0,champ=0,tOld='',lampN=-1;
 let rnd=Math.random;const T4=[0,1,2,3].map(()=>({k:1,go:1,hit:-1,dn:0,old:''})); // k: 0 누움..1 섬, go: 가려는 쪽, hit: 맞은 때, dn: 넘어진 때
@@ -552,7 +556,7 @@ function lane(i,force){const t=T4[i],x=CX[i],hot=t.hit>=0&&clk-t.hit<220?1:0,use
 function field(){cut();rect(0,152,W,136,Q.field);cut();for(let i=0;i<4;i++)lane(i,true);if(gm==1){rect(239,156,3,130,C.mid);cut()}}
 function bar2(l,r,c,d){cut();rect(0,288,W,32,C.bar);text('F18',l,14,310,d||C.mid);text('F18',r,466,310,c||C.mid,2);cut()}
 const autoTx=()=>gm==1?(auto?'Space 2P 자동 켬':'Space 2P 자동 끔'):auto?'Space 자동 켬':'Space 자동 끔';
-function hintG(){if(gm==4)bar2('1~4 하나씩   + 세우기   − 눕히기',reset?'Enter 자동 켬':'Enter 자동 끔',GAME[4].c);else if(st=='edit')bar2('↑↓←→ 고치기   ESC 저장 안 함','Enter 저장',Q.gold);else if(st=='set')bar2(gm==3&&opt==2?'시작 '+lv()[1]+'배속, 라운드마다 +'+lv()[2]:(gm==1?'Fn 기록 수정   ':'↑↓←→ 조건   ')+autoTx(),'Enter 시작',GAME[gm].c);
+function hintG(){if(gm==4)bar2('1~4 하나씩   + 세우기   − 눕히기',reset?'Enter 자동 켬':'Enter 자동 끔',GAME[4].c);else if(st=='edit')bar2('↑↓←→ 고치기   ESC 저장 안 함','Enter 저장',Q.gold);else if(st=='set')bar2(gm==3&&!opt?cfg[3][0]*lastR()+'발을 맞히면 완주':gm==3&&opt==2?'시작 '+lv()[1]+'배속, 라운드마다 +'+lvUp():(gm==1?'Fn 기록 수정   ':'↑↓←→ 조건   ')+autoTx(),'Enter 시작',GAME[gm].c);
   else if(st=='end')bar2('ESC 타이틀화면으로'+(gm==1?'   Fn 기록 수정':''),gm==1?'Enter 다음 대결':'Enter 다시',bkOn?GAME[gm].c:C.line,bkOn?C.txt:C.line);else bar2((st=='run'?'1~4 쏘기   ':'')+autoTx(),'ESC 길게 그만')}
 function head(g=GAME[gm],t=ITEMS[2]){rect(0,0,W,40,C.bar);let x=text('F18',t,14,27,C.line2);x=text('F18',' › ',x,27,g.c);text('F24',g.n,x,29,C.wht);rect(0,38,W,2,g.c);battery();badge()}
 const top0=()=>{cut();rect(0,41,W,111,C.bg)};
@@ -589,18 +593,18 @@ function pick(from,n){const a=[...from];while(a.length>n)a.splice(Math.floor(rnd
 function raise(a){for(const i of a){mask|=1<<i;down&=~(1<<i);T4[i].go=1;T4[i].hit=-1}}
 function raiseFor(s){need[s]=0;if(gm==1)raise(pick(s?[2,3]:[0,1],cfg[1][0]));else raise(pick([0,1,2,3],cfg[gm][0]))} // 세트마다 새로 고른다
 const mine=s=>gm==1?(s?12:3):15;
-function go(){st='run';t0=clk;ta=clk+700;mask=0;down=0;need=[0,0];ro=1;hp=cfg[3][1];bank=all();rs=-1;used=0;mg='';byT=false;raiseFor(0);if(gm==1)raiseFor(1);snd(1245,1000);tOld='';drawRun();hintG()}
+function go(){st='run';t0=clk;ta=clk+700;mask=0;down=0;need=[0,0];ro=1;hp=cfg[3][1];bank=all();rs=-1;used=0;mg='';byT=clr=false;raiseFor(0);if(gm==1)raiseFor(1);snd(1245,1000);tOld='';drawRun();hintG()}
 function hit(i){const t=T4[i];if(scr!='game'||t.go==0||t.k<.8)return false;
   if(gm==4){t.go=0;t.hit=t.dn=clk;snd(329,40);snd(523,40,90);drawCheck();return true}
   if(st!='run'||!bit(i))return false;t.go=0;t.hit=t.dn=clk;down|=1<<i;snd(329,40);snd(523,40,90);if(gm==2)pts++;if(gm==3&&rs<0)rs=clk;
-  const s=gm==1&&i>1?1:0,m=mask&mine(s);if((down&m)==m){if(gm==3){const u=rt();used+=u;bank=Math.max(0,bank-drain(u));rs=-1;ro++;need[0]=1;mg='';snd(784,70,160)}else if(gm==2)need[0]=1;else{sets[s]++;if(sets[s]>=cfg[gm][1]){win=s+1;finish(false);return true}need[s]=1}}drawRun();return true}
+  const s=gm==1&&i>1?1:0,m=mask&mine(s);if((down&m)==m){if(gm==3){const u=rt();used+=u;bank=Math.max(0,bank-drain(u));rs=-1;if(ro>=lastR()){clr=true;finish(false);return true}ro++;need[0]=1;mg='';snd(784,70,160)}else if(gm==2)need[0]=1;else{sets[s]++;if(sets[s]>=cfg[gm][1]){win=s+1;finish(false);return true}need[s]=1}}drawRun();return true}
 function finish(late){over=late;st='end';tEnd=late?limit():clk-t0;if(gm==1&&!late){streak=champ==win?streak+1:1;champ=win}T4.forEach(t=>{if(t.go){t.go=0;t.dn=clk}});
   if(late&&gm<2){snd(92,100);snd(92,500,120)}else[523,392,329,261].forEach((f,i)=>snd(f,125,i*175));drawEnd();hintG()}
 function randStep(){ // 랜덤슈팅의 진행
   if(rs<0){if(need[0]){if(all4(0)){mask=0;raiseFor(0);drawRun()}}else if(T4.every((t,i)=>!bit(i)||t.k>=.8))rs=clk}
-  if(rs>=0){if(drain(rt())>=bank){ // 전체 시간이 다 떨어짐: 하트가 있으면 하나를 써서 세 라운드 제한 시간만큼을 늘리고 그대로 이어 간다. 지금 배속을 곱해야 실제로도 그만큼 버틴다
+  if(rs>=0){if(drain(rt())>=bank){ // 전체 시간이 다 떨어짐: 하트가 있으면 하나를 써서 타겟 하나의 제한 시간만큼만 늘리고 그대로 이어 간다. 지금 배속을 곱해야 실제로도 그만큼 버틴다
       if(!hp){bank=0;byT=true;finish(false);return true}
-      const e=Math.round(3*rl()*rup()/1000)*1000;hp--;bank+=e;mg='+'+e/1000+'초';mgc=C.grn;mgT=clk;snd(92,100);snd(523,90,140);snd(784,140,240);drawRun()}
+      const e=Math.round(RONE*rup()/100)*100;hp--;bank+=e;mg='+'+e/1000+'초';mgc=C.grn;mgT=clk;snd(92,100);snd(523,90,140);snd(784,140,240);drawRun()}
     if(rt()>=rl()){bank-=drain(rl());used+=rl();rs+=rl();hp=Math.max(0,hp-1);if(!hp){finish(false);return true}mg='하트 -1';mgc=C.red2;mgT=clk; // 타겟은 선 채로 두고 라운드 시간만 처음부터 다시 잰다
       snd(92,100);snd(92,300,120);drawRun()}}
   shootAuto();return st!='run'||clock()}
@@ -614,7 +618,7 @@ function drawRun(){top0();const g=GAME[gm];
   if(gm==0){text('F18','끝낸 세트',14,66,C.mid);text('F40',sets[0]+'/'+cfg[0][1],14,112,C.txt);text('F18','남은 타겟',466,66,C.mid,2);text('F40',''+T4.filter((t,i)=>bit(i)&&t.go).length,466,112,g.c,2)}
   if(gm==1){blockP(0,true);blockP(1,true);text('F24','대결!',240,128,Q.gold,1)}
   if(gm==2){text('F18','점수',14,66,C.mid);text('F84',''+pts,56,130,C.wht)}
-  if(gm==3){text('F18','라운드',14,60,C.mid);text('F84',''+ro,14,137,C.wht);hearts()}
+  if(gm==3){text('F18','라운드 / '+lastR(),14,60,C.mid);text('F84',''+ro,14,137,C.wht);hearts()}
   tOld='';cut();clock()}
 function clockR(){const a=Math.max(0,bank-drain(rt())),b=Math.max(0,rl()-rt()),z=late3(rt()),M=mg&&clk-mgT<(mgc==C.grn?1500:900)?mg:'',Z=[C.grn,Q.gold,C.red2][z],s=sec(a)+sec(b)+M+z,A=all();if(s==tOld)return false;tOld=s;cut();rect(220,46,98,28,C.bg);if(M)text('F18',M,220,66,mgc);else if(rs>=0)text('F18',['제때','늦음','많이 늦음'][z],220,66,Z);cut();rect(220,74,250,76,C.bg);
   [['전체 시간',a,A],['이번 라운드',b,rl()]].forEach(([t,v,m],j)=>{const y=j*37,f=Math.min(1,v/m),q=f<.25;const e=text('F18',t,220,92+y,C.mid);if(!j&&rs>=0)text('F18',(rup()*(z+1)).toFixed(1)+'배속',e+8,92,Z);text('F24',sec(v),466,94+y,!j&&M&&mgc==C.grn?C.grn:q?C.red2:C.wht,2);rect(220,99+y,246,9,C.bar);rect(220,99+y,246*f|0,9,q?C.red:j?Q.gold:GAME[3].c)});cut();return true}
@@ -634,7 +638,7 @@ function drawEnd(){bk0=clk;bkOn=true;top0();const n=cfg[gm][0]*cfg[gm][1];
   if(gm==0){text('F18','끝낸 세트 '+sets[0]+'/'+cfg[0][1]+(over?'':'   타겟 하나에 평균 '+sec(tEnd/n)+'초'),14,141,C.mid)}
   if(gm==1){blockP(0,!over&&win==1);blockP(1,!over&&win==2);text('F18',over?'시간 초과':sec(tEnd)+'초',240,114,C.txt,1);if(!over)text('F18',streak+'연승',240,140,C.mid,1)}
   if(gm==2){text('F18','점수',14,66,C.mid);text('F18',cfg[2][1]+'초 동안 '+pts+'개',466,114,C.txt,2);if(pts)text('F18','하나에 평균 '+sec(limit()/pts)+'초',466,140,C.mid,2)}
-  if(gm==3){text('F18','진출한 라운드 · '+lv()[0],14,60,C.mid);text('F18',byT?'전체 시간이 끝났습니다':'하트를 다 썼습니다',466,114,C.txt,2);if(ro>1)text('F18','하나에 평균 '+sec(used/(ro-1)/cfg[3][0])+'초',466,140,C.mid,2)}drawRes()}
+  if(gm==3){text('F18','진출한 라운드 · '+lv()[0],14,60,C.mid);text('F18',clr?'완주! 남은 시간 '+sec(bank)+'초':byT?'전체 시간이 끝났습니다':'하트를 다 썼습니다',466,114,C.txt,2);const k=clr?ro:ro-1;if(k)text('F18','하나에 평균 '+sec(used/k/cfg[3][0])+'초',466,140,C.mid,2)}drawRes()}
 // 0.03초마다 부른다. 그린 것이 있으면 true
 function step(now){clk=now;const dt=Math.min(100,Math.max(0,clk-last));last=clk;if(scr=='util')return utilStep();if(scr!='game'||st=='edit')return false;let r=false;
   for(const t of T4)t.k=t.go?Math.min(1,t.k+dt/UPMS):Math.max(0,t.k-dt/DNMS);
@@ -653,7 +657,7 @@ function gameKey(k){const n=k>='1'&&k<='4'?+k-1:-1;
   else if(st=='run'){if(n>=0)hit(n)}else if(st=='end'&&k=='ENTER')start();else if(st=='end'&&k=='ESC')setup()}
 function tap(x,y){if(scr=='game'&&y>=156&&y<288){const i=CX.findIndex(c=>Math.abs(x-c)<54);if(i>=0)hit(i)}} // 화면의 타겟을 눌러도 맞는다(가상 사격)
 function keyLit(i){const n=+KEYS[i][0]-1;return scr=='game'&&(st=='run'||gm==4)&&n>=0&&n<4&&T4[n].go==1&&(gm==4||!!bit(n))} // 서 있는 타겟 번호 키에 불을 켠다
-function gameSay(){return GAME[gm].n+'. '+(gm==4?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'기록 수정. 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+optV(j)+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. '+(gm==3?ro+'라운드, 하트 '+hp+'개. ':'')+'선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):gm==3?'끝, '+ro+'라운드 진출':'끝, '+pts+'점')}
+function gameSay(){return GAME[gm].n+'. '+(gm==4?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'기록 수정. 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+optV(j)+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. '+(gm==3?ro+'라운드, 하트 '+hp+'개. ':'')+'선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):gm==3?(clr?'완주, 남은 시간 '+sec(bank)+'초':'끝, '+ro+'라운드 진출'):'끝, '+pts+'점')}
 
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
@@ -679,7 +683,7 @@ new ResizeObserver(fit).observe(cv);addEventListener('resize',fit);
 // 크기: 처음에는 창에 맞추고, 그 상태에서 브라우저를 확대·축소하면 기기도 따라간다. 슬라이더로 맞추면 브라우저 배율과 상관없이 그 크기를 지킨다.
 // 저장 값은 1 mm 의 모니터 화소 수라서, 브라우저 배율이 달라진 뒤 다시 열어도 모니터에서 같은 크기로 나온다
 {const RT=document.documentElement,dev=$('dev'),rule=document.querySelector('.rule'),KEY='simPxPerMm';let U=0,last=0,dpr=devicePixelRatio,Z=null,auto=false;
-const cur=()=>cv.getBoundingClientRect().width/83.52,zero=()=>{const b=rule.getBoundingClientRect();return[b.left+b.width*3/92+scrollX,b.bottom+scrollY]};
+const cur=()=>cv.getBoundingClientRect().width/83.52,zero=()=>{const b=rule.getBoundingClientRect();return[b.left+b.width*3/92+scrollX,b.top+scrollY]};
 const anchor=()=>{dev.style.transform='';if(!Z)return;const z=zero();dev.style.transform=`translate(${Z[0]-z[0]}px,${Z[1]-z[1]}px)`}; // 맞추는 동안 자의 0 을 제자리에 둔다
 const show=()=>{last=cur();$('szr').value=Math.log(last);$('szn').value=((U||last)*devicePixelRatio).toFixed(3)};
 function set(u,save=true){U=u&&Math.min(16,Math.max(.4,u));RT.classList.toggle('real',!!U&&!auto);U?RT.style.setProperty('--u',U+'px'):RT.style.removeProperty('--u');anchor();show();if(save)try{U?localStorage.setItem(KEY,U*devicePixelRatio):localStorage.removeItem(KEY)}catch(e){}}
