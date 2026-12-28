@@ -5,13 +5,13 @@
 :root{color-scheme:light;--ink:#1d2329;--sub:#59636e;--acc:#0b6bcb;--vh:100vh;--u:min(calc((100vw - 16px)/120),calc((var(--vh) - 72px)/176))}
 @supports(height:100dvh){:root{--vh:100dvh}}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
-body{min-height:var(--vh);display:flex;flex-direction:column;align-items:center;background:#e4e8ec;color:var(--ink);font:15px/1.4 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:var(--vh);display:flex;flex-direction:column;align-items:center;align-items:safe center;background:#e4e8ec;color:var(--ink);font:15px/1.4 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 header{flex:none;display:flex;gap:8px;padding:10px 8px 8px}
 .btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:20px;border:1px solid #c3cad2;background:#fff;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn svg{width:18px;height:18px}.btn.home{background:#0f4c81;border-color:#0f4c81;color:#fff}
 .btn.ic{padding:0 11px}.btn .x,.btn[aria-pressed=false] .w{display:none}.btn[aria-pressed=false] .x{display:inline}
 .btn:hover{border-color:var(--acc)}.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-main{flex:1;display:flex;align-items:center;justify-content:center;padding-bottom:8px}
+main{flex:1;display:flex;align-items:center;justify-content:center;justify-content:safe center;padding-bottom:8px}
 /* 기기: 1u = 1 mm. 화면 83.52 x 55.68, 키 간격 19.05, 키 18.4 는 실제 치수 */
 #dev{display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .lid,.base{width:calc(120*var(--u));background:linear-gradient(#fdfdfd,#eff1f3);border:1px solid #cdd3d9;border-radius:calc(4*var(--u));box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) #2a3a4a33;display:flex;align-items:center;justify-content:center}
@@ -34,11 +34,20 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding-botto
 #kb .ent{grid-column:5;grid-row:3/5}#kb .ent b{top:auto;bottom:4%;transform:none}#kb .ent s{left:0;right:0;top:16%;text-align:center;font-size:calc(4.6*var(--u));white-space:pre;line-height:1.9}
 #kb button[aria-pressed=true]::after{content:"";position:absolute;right:calc(3.4*var(--u));top:calc(3*var(--u));width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;background:#0b6bcb;box-shadow:0 0 0 calc(.35*var(--u)) #fff}
 @media(orientation:landscape) and (max-height:560px){:root{--u:min(calc((100vw - 16px)/244),calc((var(--vh) - 58px)/91))}#dev{flex-direction:row;gap:calc(2*var(--u))}.hinge{display:none}.lid{height:calc(90*var(--u))}header{padding:6px 8px}.btn{height:36px}main{padding-bottom:4px}}
+/* 실물 크기 맞추기 */
+#sz{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(440px,calc(100vw - 16px));padding:12px 14px;border:1px solid #c3cad2;border-radius:16px;background:#fff;box-shadow:0 6px 24px #2a3a4a44}#sz[hidden]{display:none}
+#sz p{margin:0 0 8px;word-break:keep-all}#sz div{display:flex;gap:8px;align-items:center}#sz div+div{margin-top:8px;justify-content:flex-end}#szr{flex:1;min-width:0;height:32px;accent-color:var(--acc)}.btn.ic.pm{width:44px;justify-content:center;font-size:20px;touch-action:manipulation}
+.szon{scrollbar-gutter:stable}.szon .rule{pointer-events:auto;cursor:ew-resize;touch-action:none}.szon .rule rect{stroke:#0b6bcb;stroke-width:.5}
+@media(max-width:480px){header{gap:6px}header .btn{padding:0 11px}#szb span{display:none}}
 @media(prefers-reduced-motion:reduce){#kb i,#kb button::before{transition:none}}
 </style></head><body>
 <header><a class="btn home" href="./"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2h2.7V20h5v-5.6h3.6V20h5v-8.8h2.7z"/></svg>첫 화면으로</a>
 <button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button>
-<button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
+<button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button class="btn" id="szb" type="button" aria-label="실물 크기 맞추기" title="실물 크기 맞추기" aria-expanded="false" aria-controls="sz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h19v8.500h-19zM7 8v3.500M12 8v4.500M17 8v3.500"/></svg><span>실물 크기</span></button></header>
+<section id="sz" aria-label="실물 크기 맞추기" hidden><p>실물 자를 모니터에 대고, 화면 위쪽 자와 눈금이 맞을 때까지 조절하세요. 0은 움직이지 않으며, 화면의 자를 옆으로 끌어도 됩니다.</p>
+<div><button class="btn ic pm" id="szm" type="button" aria-label="조금 작게">−</button><input id="szr" type="range" min="0" max="2.773" step=".002" aria-label="기기 크기"><button class="btn ic pm" id="szp" type="button" aria-label="조금 크게">+</button></div>
+<div><button class="btn" id="szf" type="button">창에 맞추기</button><button class="btn home" id="szo" type="button">완료</button></div></section>
 <main><div id="dev"><div class="lid"><div class="glass"><svg class="rule" viewBox="-3 0 92 6.4" role="img" aria-label="실물 치수 눈금자. 액정 가로 83.5 mm"><rect x="-2.9" y=".1" width="91.8" height="6.3" rx=".7"/><path d="M0 6.4v-3M1 6.4v-1.4M2 6.4v-1.4M3 6.4v-1.4M4 6.4v-1.4M5 6.4v-2.2M6 6.4v-1.4M7 6.4v-1.4M8 6.4v-1.4M9 6.4v-1.4M10 6.4v-3M11 6.4v-1.4M12 6.4v-1.4M13 6.4v-1.4M14 6.4v-1.4M15 6.4v-2.2M16 6.4v-1.4M17 6.4v-1.4M18 6.4v-1.4M19 6.4v-1.4M20 6.4v-3M21 6.4v-1.4M22 6.4v-1.4M23 6.4v-1.4M24 6.4v-1.4M25 6.4v-2.2M26 6.4v-1.4M27 6.4v-1.4M28 6.4v-1.4M29 6.4v-1.4M30 6.4v-3M31 6.4v-1.4M32 6.4v-1.4M33 6.4v-1.4M34 6.4v-1.4M35 6.4v-2.2M36 6.4v-1.4M37 6.4v-1.4M38 6.4v-1.4M39 6.4v-1.4M40 6.4v-3M41 6.4v-1.4M42 6.4v-1.4M43 6.4v-1.4M44 6.4v-1.4M45 6.4v-2.2M46 6.4v-1.4M47 6.4v-1.4M48 6.4v-1.4M49 6.4v-1.4M50 6.4v-3M51 6.4v-1.4M52 6.4v-1.4M53 6.4v-1.4M54 6.4v-1.4M55 6.4v-2.2M56 6.4v-1.4M57 6.4v-1.4M58 6.4v-1.4M59 6.4v-1.4M60 6.4v-3M61 6.4v-1.4M62 6.4v-1.4M63 6.4v-1.4M64 6.4v-1.4M65 6.4v-2.2M66 6.4v-1.4M67 6.4v-1.4M68 6.4v-1.4M69 6.4v-1.4M70 6.4v-3M71 6.4v-1.4M72 6.4v-1.4M73 6.4v-1.4M74 6.4v-1.4M75 6.4v-2.2M76 6.4v-1.4M77 6.4v-1.4M78 6.4v-1.4M79 6.4v-1.4M80 6.4v-3M81 6.4v-1.4M82 6.4v-1.4M83 6.4v-1.4"/><text x="0" y="2.9">0</text><text x="10" y="2.9">1</text><text x="20" y="2.9">2</text><text x="30" y="2.9">3</text><text x="40" y="2.9">4</text><text x="50" y="2.9">5</text><text x="60" y="2.9">6</text><text x="70" y="2.9">7</text><text x="80" y="2.9">8</text><text x="85.6" y="2.9">cm</text></svg><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
 <script src="data/sim_font.js?h=bf6937f5"></script>
 <script id="ui">
@@ -663,6 +672,23 @@ function blit(x0,y0,x1,y1){const a=Math.floor(x0*DW/W),b=Math.min(DW,Math.ceil(x
     out[y*DW+x]=0xff000000|Math.round(B*255/31)<<16|Math.round(G*255/63)<<8|Math.round(R*255/31)}}
   cx.putImageData(im,0,0,a,c,b-a,d-c)}
 new ResizeObserver(fit).observe(cv);addEventListener('resize',fit);
+// 크기: 처음에는 창에 맞추고, 그 상태에서 브라우저를 확대·축소하면 기기도 따라간다. 슬라이더로 맞추면 브라우저 배율과 상관없이 그 크기를 지킨다.
+// 저장 값은 1 mm 의 모니터 화소 수라서, 브라우저 배율이 달라진 뒤 다시 열어도 모니터에서 같은 크기로 나온다
+{const RT=document.documentElement,dev=$('dev'),rule=document.querySelector('.rule'),KEY='simPxPerMm';let U=0,last=0,dpr=devicePixelRatio,Z=null,auto=false;
+const cur=()=>cv.getBoundingClientRect().width/83.52,zero=()=>{const b=rule.getBoundingClientRect();return[b.left+b.width*3/92+scrollX,b.bottom+scrollY]};
+const anchor=()=>{dev.style.transform='';if(!Z)return;const z=zero();dev.style.transform=`translate(${Z[0]-z[0]}px,${Z[1]-z[1]}px)`}; // 맞추는 동안 자의 0 을 제자리에 둔다
+const show=()=>{last=cur();$('szr').value=Math.log(last)};
+function set(u,save=true){U=u&&Math.min(16,Math.max(.4,u));U?RT.style.setProperty('--u',U+'px'):RT.style.removeProperty('--u');anchor();show();if(save)try{U?localStorage.setItem(KEY,U*devicePixelRatio):localStorage.removeItem(KEY)}catch(e){}}
+const open=on=>{$('sz').hidden=!on;$('szb').setAttribute('aria-expanded',on);RT.classList.toggle('szon',on);dev.style.transform='';Z=null;if(on){Z=zero();if(!U)set(cur())}auto=false;show()};
+let s=0;try{s=+localStorage.getItem(KEY)}catch(e){}set(s>0?s/devicePixelRatio:0,false);
+addEventListener('resize',()=>{if(devicePixelRatio!=dpr){const k=dpr/devicePixelRatio,u=U||last;dpr=devicePixelRatio;if(U&&!auto)set(U*k,false);else{auto=true;set(0,false);if(Math.abs(last/u-1)<.01)auto=false;else set(u,false)}}else show();if(Z){Z=null;anchor();Z=zero()}}); // 배율이 처음으로 돌아오면 다시 창에 맞춘다
+const nud=d=>set(U+d/(80*devicePixelRatio)); // 한 번에 80 mm 자리에서 모니터 1화소
+for(const[id,d]of[['szm',-1],['szp',1]]){let h=0;const e=$(id),stop=()=>{clearTimeout(h);h=0};e.addEventListener('pointerdown',v=>{if(v.button)return;nud(d);const go=()=>{nud(d);h=setTimeout(go,40)};stop();h=setTimeout(go,400)});for(const n of['pointerup','pointerleave','pointercancel','blur'])e.addEventListener(n,stop);e.addEventListener('click',v=>{if(!v.detail)nud(d)});e.addEventListener('contextmenu',v=>v.preventDefault())}
+$('szr').oninput=e=>set(Math.exp(e.target.value)) /* 1~16배를 고르게: 가운데가 1 mm = 4px */;
+$('szb').onclick=()=>{open($('sz').hidden);$('szb').blur()};$('szo').onclick=()=>{set(U);open(false);$('szo').blur()};$('szf').onclick=()=>{open(false);set(0);$('szf').blur()};
+for(const n of['keydown','keyup'])$('sz').addEventListener(n,v=>{v.stopPropagation();if(n=='keydown'&&v.key=='Escape'){open(false);$('szb').focus()}}); // 조절하는 키가 기기 키로 들어가지 않게
+let g=0;rule.addEventListener('pointerdown',v=>{if(!Z||v.button)return;const x=v.clientX+scrollX-Z[0];if(x<10*U)return;v.preventDefault();g=x/U;rule.setPointerCapture(v.pointerId)});
+rule.addEventListener('pointermove',v=>{if(g)set((v.clientX+scrollX-Z[0])/g)});for(const n of['pointerup','pointercancel'])rule.addEventListener(n,()=>g=0)}
 let said='';
 function flush(){if(!DW)fit();cut();if(hushU){hushU=false;hush()}play();for(const[x0,y0,x1,y1]of D.q){blit(x0,y0,x1,y1);D.px+=(x1-x0)*(y1-y0)}D.q=[];
   const say=scr=='boot'?'켜지는 중':scr=='menu'?'전자타겟시스템 목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨':scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+(sE?'기본 사격발수 '+sE+'발 고치는 중. ':'')+sc.length+'회, 총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?ITEMS[sg]+' 하위 목록, '+(sb+1)+'번 '+SL()[sb].n+' 선택됨':scr=='game'?gameSay():scr=='util'?utilSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
