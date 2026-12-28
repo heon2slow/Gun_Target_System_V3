@@ -680,8 +680,8 @@ function tap(x,y){if(scr=='boot')return;
   const far=q=>Math.max(q[0]-x,x-q[1],0),b=y>=284?hb.reduce((a,q)=>far(q)<=16&&(!a||far(q)<far(a))?q:a,null):null;
   if(scr=='util'&&ug==2&&(uS=='wait'||uS=='go'))return tkey(b&&b[2]=='ESC'?'ESC':'ENTER'); // 반응속도: 화면 어디를 눌러도 된다
   if(y>=284)return b&&tkey(b[2]);if(y<41&&x<350&&scr!='menu'&&scr!='sub'){tHold=true;escT=clk;return} // 제목 줄: 1초 누르면 나가기(ESC 길게). 짧게 닿으면 아무 일도 없다
-  if(scr=='menu'){const i=Math.floor((y-43)/49);if(x>=308&&y>=43)tkey('ENTER');else if(x<300&&i>=0&&i<5){move(i);tkey('ENTER')}}
-  else if(scr=='sub'){const n=SL().length;if(y<80&&x<300){onKey('ESC');return}if(x>=308&&y>=46)return tkey('ENTER');for(let i=0;i<n;i++){const[t,h]=rowAt(i);if(within(x,y,24,t-2,276,h+4)){if(i!=sb){const o=sb;sb=i;subRow(o);subRow(sb);subPanel()}return tkey('ENTER')}}}
+  if(scr=='menu'){const i=Math.floor((y-43)/49);if(x>=308&&y>=43)tkey('ENTER');else if(x<300&&i>=0&&i<5){if(i==cur)tkey('ENTER');else{move(i);fx('move')}}}
+  else if(scr=='sub'){const n=SL().length;if(y<80&&x<300){onKey('ESC');return}if(x>=308&&y>=46)return tkey('ENTER');for(let i=0;i<n;i++){const[t,h]=rowAt(i);if(within(x,y,24,t-2,276,h+4)){if(i==sb)return tkey('ENTER');const o=sb;sb=i;subRow(o);subRow(sb);subPanel();fx('move');return}}}
   else if(scr=='game')tapGame(x,y);else if(scr=='util')tapUtil(x,y);else if(scr=='calc')tapCalc(x,y);
   else if(scr=='score'&&y>=41&&y<108&&!ask){if(sE){if(x>=200)tkey(x<330?'LEFT':'RIGHT');return}const i=Math.floor((x-2)/47.5)+(sN>10&&y>=77?10:0);if(x>=2&&x<477&&i<sc.length){sel=i==sel?-1:i;one=false;fx('move');drawShots();drawScoreHint()}}} // 넣은 점수를 누르면 고치기, 다시 누르면 그만두기
 function tapGame(x,y){const i=y>=156?CX.findIndex(c=>Math.abs(x-c)<54):-1;
