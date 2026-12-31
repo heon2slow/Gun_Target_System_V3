@@ -101,6 +101,7 @@ function press(i,now){clk=now;if(scr=='boot')return;if(atEnd())return leaveEnd()
 const ENDW=700,atEnd=()=>scr=='game'&&gm<5&&st=='end';
 function leaveEnd(){escT=-1;if(shown&&clk-bk0>=ENDW){hushU=true;setup();fx('back')}}
 // 타임어택·1 대 1 의 옵션 화면은 타이틀화면에서, 사격점수 계산기의 발수는 빈 화면에서, 반응속도의 페널티는 시작 화면에서 Fn+Space. Fn만으로는 열리지 않는다(사용자 지시 2026-12-31)
+const dtMax=()=>gm==4?60:30; // 타겟당 시간의 가장 큰 값(초): 서바이벌만 60(사용자 지시 2026-12-31)
 const tmd=()=>gm<2||gm==4; // 타겟당 시간을 고칠 수 있는 게임
 const canOpt=()=>scr=='game'&&tmd()&&st=='set'||scr=='score'&&!sc.length&&!sE||scr=='util'&&ug==2&&uS=='idle';function optKey(){escT=-1;if(scr!='game'){fn=false;badge();scr=='score'?shotSet():penOpen()}else editOpen();fx('pick')}
 
@@ -542,7 +543,7 @@ const GAME=[ // 색은 모두 국방색(사격시스템의 색). 이름, 색, �
   {n:'서바이벌',c:Q2.ol,d:['4명이 겨루어','라운드마다 탈락,','한 명만 남습니다'],o:[]}, // 조건 줄 없음. 인원은 네 명
   {n:'타겟 점검',c:Q2.ol,d:['타겟을 세우고','눕히며 상태를','확인합니다'],o:[]}];
 const Q={am:rgb(0xffb02e),p1:rgb(0x2f7dff),p2:rgb(0xe8473c),p1d:rgb(0x0c2656),p2d:rgb(0x4a1518),p3:rgb(0x35c46a),p4:rgb(0xffb02e),field:rgb(0x0a1a33),floor:rgb(0x152b4d),lane:rgb(0x173259),slab:rgb(0x3b5680),body:rgb(0xe9eef6),ring:rgb(0x2a3b57),gold:rgb(0xffd84a)};
-const UPMS=200,DNMS=260,ONE=7000,DTMIN=1,DTMAX=30,DTDEF=7,DTSUR=20,CX=[64,181,299,416]; // 세우는 시간, 넘어지는 시간, 타겟 하나당 제한 시간, 1대1 시간 범위(초), 타겟 자리
+const UPMS=200,DNMS=260,ONE=7000,DTMIN=1,DTDEF=7,DTSUR=20,CX=[64,181,299,416]; // 세우는 시간, 넘어지는 시간, 타겟 하나당 제한 시간, 1대1 시간 범위(초), 타겟 자리
 // 랜덤슈팅: 한 라운드 = 타겟 수 x 5.5초. 전체 시간은 43.2초에서 시작해 타겟이 서 있는 동안 줄기만 한다(맞혀도 돌려받지 않는다).
 // 줄어드는 빠르기 = (1 + (맞히지 못한 시간 / RAMP)의 네제곱) x (시작 배속 + 오름폭 x 지난 라운드의 타겟 수, 난이도 표 LV). 맞히는 간격이 길수록 점점 더 가파르게 빨라진다. 타겟이 둘이면 시간을 반으로 친다
 // 맞히는 간격이 1~10초로 흔들리고 4~6초가 가장 많은 사람을 기준으로, 하트가 전체 시간보다 라운드 시간 때문에 조금 더 많이 깎이게 맞췄다. 라운드 수에는 제한이 없다. 하트나 전체 시간이 다 떨어질 때까지 간다(모의 경기: 4.Firmware/ui/balance.js)
@@ -594,13 +595,13 @@ function head(g=GAME[gm],t=ITEMS[2]){rect(0,0,W,40,C.bar);let x=text('F18',t,14,
 const top0=()=>{cut();rect(0,41,W,111,C.bg)};
 function limit(){return gm==4?dT[4]*1000:gm==2?cfg[2][1]*1000:cfg[gm][0]*cfg[gm][1]*dT[gm]*1000} // 타겟 수 x 세트 수 x 타겟당 제한 시간(타임어택·1대1 각자 dT초)
 function setup(){scr='game';st='set';over=false;mask=0;down=0;t0=0;rect(0,0,W,H,C.bg);head();preview();drawOpts();field();hintG();D.q=[];mark(0,0,W,H)}
-// 타임어택·1 대 1 옵션 수정: 타이틀화면에서 Fn+Space. 타겟 그림 자리에 타겟당 제한 시간(1~30초, 게임별 따로)과 1 대 1 기록을 띄운다. ESC 저장 없이, Enter 저장하고 타이틀화면으로
+// 타임어택·1 대 1 옵션 수정: 타이틀화면에서 Fn+Space. 타겟 그림 자리에 타겟당 제한 시간(1~30초, 서바이벌은 60초까지, 게임별 따로)과 1 대 1 기록을 띄운다. ESC 저장 없이, Enter 저장하고 타이틀화면으로
 let er=0,ew=0,es=0,ed=DTDEF; // 고른 줄, 고치는 중인 승자(0 = 기록 없음), 연승 수, 타겟당 시간(초)
 const ESMAX=99;
 function editOpen(){fn=false;setup();er=gm==1?0:2;ew=champ;es=streak;ed=dT[gm];st='edit';const o=opt;opt=-1;drawOpts();opt=o;drawEdit();hintG()}
 function drawEdit(){cut();rect(0,152,W,136,Q.field);text('F18','옵션 수정',14,171,Q.gold);
   const timeRow=(y,s)=>{const x0=176,w=196;rrect(8,y,464,32,7,s?C.line:C.bar);if(s)rrect(8,y,5,32,2,Q.gold);text('F18','타겟당 시간',22,y+22,s?C.wht:C.mid);
-    if(s){text('F18','←',x0-24,y+22,ed>DTMIN?Q.gold:C.line2);text('F18','→',x0+w+4,y+22,ed<DTMAX?Q.gold:C.line2)}rrect(x0,y+10,w,12,5,C.bg);rrect(x0,y+10,Math.max(12,w*(ed-DTMIN+1)/(DTMAX-DTMIN+1)|0),12,5,Q.gold);text('F24',ed+'초',462,y+25,s?C.wht:C.txt,2)};
+    if(s){text('F18','←',x0-24,y+22,ed>DTMIN?Q.gold:C.line2);text('F18','→',x0+w+4,y+22,ed<dtMax()?Q.gold:C.line2)}rrect(x0,y+10,w,12,5,C.bg);rrect(x0,y+10,Math.max(12,w*(ed-DTMIN+1)/(dtMax()-DTMIN+1)|0),12,5,Q.gold);text('F24',ed+'초',462,y+25,s?C.wht:C.txt,2)};
   if(gm!=1){timeRow(196,true);text('F18',gm==4?'라운드마다 '+ed+'초 안에 못 맞히면 탈락':'타겟 수 × 세트 수 × '+ed+'초 = '+cfg[0][0]*cfg[0][1]*ed+'초',240,256,C.mid,1);cut();return}
   for(let j=0;j<3;j++){const y=178+j*36,s=j==er;if(j==2){timeRow(y,s);continue}rrect(8,y,464,32,7,s?C.line:C.bar);if(s)rrect(8,y,5,32,2,Q.gold);text('F18',j?'연승':'마지막 승자',22,y+22,s?C.wht:C.mid);
     if(j){text('F24',ew?es+'연승':'-',310,y+25,ew?C.wht:C.mid,1);if(s&&ew){text('F18','←',150,y+22,es>1?Q.gold:C.line2);text('F18','→',446,y+22,es<ESMAX?Q.gold:C.line2)}}
@@ -608,7 +609,7 @@ function drawEdit(){cut();rect(0,152,W,136,Q.field);text('F18','옵션 수정',1
 function editKey(k){const d=k=='LEFT'||k=='1'||k=='-'?-1:k=='RIGHT'||k=='3'||k=='+'?1:0;
   if(k=='ESC')setup();else if(k=='ENTER'){if(gm==1){if(ew!=champ)pvS=null;champ=ew;streak=ew?es:0}dT[gm]=ed;setup()}
   else if(gm==1&&(k=='UP'||k=='5'))er=(er+2)%3;else if(gm==1&&(k=='DOWN'||k=='2'))er=(er+1)%3;
-  else if(d){if(er==2)ed=Math.min(DTMAX,Math.max(DTMIN,ed+d));else if(er){if(ew)es=Math.min(ESMAX,Math.max(1,es+d))}else{ew=Math.min(2,Math.max(0,ew+d));if(ew&&!es)es=1}}
+  else if(d){if(er==2)ed=Math.min(dtMax(),Math.max(DTMIN,ed+d));else if(er){if(ew)es=Math.min(ESMAX,Math.max(1,es+d))}else{ew=Math.min(2,Math.max(0,ew+d));if(ew&&!es)es=1}}
   else return;if(k!='ESC'&&k!='ENTER')drawEdit()}
 function preview(){T4.forEach((t,i)=>{t.hit=-1;t.dn=0;t.go=1})} // 고른 개수와 상관없이 네 개를 모두 세워 둔다
 function drawOpts(){top0();const g=GAME[gm];
@@ -739,7 +740,7 @@ function tap(x,y){if(scr=='boot')return;if(atEnd())return leaveEnd();
 function tapGame(x,y){const i=y>=156?CX.findIndex(c=>Math.abs(x-c)<54):-1;
   if(gm==5)return i>=0?tkey(''+(i+1)):x>=290&&y>=108&&y<154?tkey('ENTER'):0;
   if(st=='edit'){
-    const hitTime=()=>{const x0=176,w=196;let v=ed;if(x>=x0&&x<x0+w)v=DTMIN+Math.round((x-x0)/w*(DTMAX-DTMIN));else if(x>=x0-40&&x<x0)v--;else if(x>=x0+w&&x<x0+w+36)v++;v=Math.max(DTMIN,Math.min(DTMAX,v));if(v!=ed){ed=v;fx('move');drawEdit()}};
+    const hitTime=()=>{const x0=176,w=196;let v=ed;if(x>=x0&&x<x0+w)v=DTMIN+Math.round((x-x0)/w*(dtMax()-DTMIN));else if(x>=x0-40&&x<x0)v--;else if(x>=x0+w&&x<x0+w+36)v++;v=Math.max(DTMIN,Math.min(dtMax(),v));if(v!=ed){ed=v;fx('move');drawEdit()}};
     if(gm!=1){if(y>=192&&y<232)hitTime();return}
     const j=y>=248?2:y>=212?1:y>=176?0:-1;if(j<0)return;if(er!=j){er=j;fx('move');drawEdit()}
     if(j==2)hitTime();
