@@ -1051,7 +1051,7 @@ const TN=[];let tmu=false,tseen='';const tog=a=>{const c=picked(),all=a.every(i=
  under_=k=>{const o=[];TRI.forEach((t,i)=>{for(let q=t;q!=null&&q!=='';q=(TREE.find(x=>x[0]==q)||[])[2])if(q==k){o.push(i);break}});return o},
  leafs=(ul,k)=>{const done=new Set;let c=0;TRI.forEach((t,i)=>{if(t!=k||done.has(i))return;const m=mates(i);m.forEach(j=>done.add(j));const f=TG?m.find(j=>G[j].first):-1;row(ul,G[f>=0?f:i].name,m,0,G[i].ly?LY.findIndex(l=>l.ids.includes(i)):-1);c++});return c},
  grow=(ul,k)=>{for(const t of TREE.filter(t=>(t[2]||'')===k)){const ids=under_(t[0]);if(!ids.length)continue;const parts=new Set(ids.map(i=>mates(i)[0])).size,n=row(ul,t[1],ids,parts);grow(n.u,t[0]);leafs(n.u,t[0])}},
- root=el('ul');grow(root,'');$('tpl').append(root);const tops=TN.filter(n=>n.li.parentNode==root&&n.u);
+ root=el('ul');grow(root,'');$('tpl').append(root);if(BD){const z=n=>LY.findIndex(l=>l.ids.includes(n.ids[0])),u=TN.find(n=>n.u&&n.li.parentNode==root).u;TN.filter(n=>n.li.parentNode==u).sort((a,b)=>z(a)-z(b)).forEach(n=>u.append(n.li))}/* 보드: 위에서 아래로 실제 층 순서(펼친 그림의 이름표와 같다) */const tops=TN.filter(n=>n.li.parentNode==root&&n.u);
  const tpa=()=>{const g=TN.filter(n=>n.u);$('tpa').textContent=g.every(n=>!n.u.hidden)?'모두 접기':'모두 펼치기'};$('tpa').onclick=()=>{const g=TN.filter(n=>n.u),o=g.some(n=>n.u.hidden);g.forEach(n=>open_(n,o));if(!o)tops.forEach(n=>open_(n,true))};
  tops.forEach(n=>open_(n,true));
  const tpo=o=>{$('tp').hidden=!o;$('tb').setAttribute('aria-expanded',o);$('tb').title=o?'부품 구조 닫기':'부품 구조';$('tb').setAttribute('aria-label',$('tb').title);tseen='';dirty=true;treeui()};let tpt=false;$('tb').onclick=()=>{tpt=true;tpo($('tp').hidden)};$('tpx').onclick=()=>{tpt=true;tpo(false);$('tb').focus()};
