@@ -634,7 +634,7 @@ function nextRound(){if(!redo)rd++;ready()}
 const chip4=(i,x,y,on)=>{rrect(x,y,64,26,6,on?PC4[i]:C.line);text('F24',(i+1)+'P',x+32,y+22,on?C.bg:C.mid,1)};
 function drawRnd(){shown=true;bk0=clk;cut();rect(0,40,W,248,C.bg);rrect(8,45,464,56,9,C.bar);text('F40',rd+'라운드',22,88,C.wht);text('F18',redo?'아무도 못 맞혔습니다':over?'시간 초과':'라운드 종료',462,67,redo||over?C.red2:C.mid,2);text('F18',redo?'같은 라운드를 다시 합니다':'남은 사람 '+al.length+'명',462,91,Q.gold,2);
   rL.forEach((i,j)=>{const y=106+j*45,ok=rT[i]>=0;rrect(8,y,464,41,7,C.bar);text('F24',ok?j+1+'위':'-',22,y+29,ok?C.wht:C.mid);chip4(i,84,y+7,ok||redo);text('F24',ok?sec(rT[i])+'초':'못 맞힘',300,y+29,ok?C.wht:C.mid,2);text('F24',ok?'통과':redo?'다시':'탈락',459,y+29,ok?C.grn:redo?Q.gold:C.red2,2)});cut();hintG()}
-function drawSurv(){text('F18',rd+'라운드에서 결판',22,139,C.txt);text('F18','마지막 라운드 기록',462,63,C.mid,2);text('F84',sec(rT[win-1]),462,138,C.wht,2);
+function drawSurv(){text('F18',rd+'라운드에서 결판',22,128,C.txt);text('F18','마지막 라운드 기록',462,63,C.mid,2);text('F84',sec(rT[win-1]),462,138,C.wht,2);
   const v=i=>outR[i]||99;[0,1,2,3].sort((a,b)=>v(b)-v(a)||a-b).forEach((i,j)=>{const y=150+j*34,w=!outR[i];rrect(8,y,464,31,6,C.bar);text('F24',1+outR.filter((q,n)=>v(n)>v(i)).length+'위',22,y+24,w?Q.gold:C.txt);chip4(i,84,y+3,w);text('F18',w?'우승':outR[i]+'라운드 탈락',170,y+22,w?Q.gold:C.mid);text('F18',hs[i].length?'평균 '+avg(hs[i]):'못 맞힘',459,y+22,w?C.wht:C.txt,2)})}
 function start(){if(gm==4){al=[0,1,2,3];rd=1;hs=[[],[],[],[]];outR=[0,0,0,0]}ready()}
 function ready(){st='wait';sets=[0,0];pts=0;win=0;over=false;mask=0;down=0;lampN=-1;T4.forEach(t=>{if(t.go){t.go=0;t.dn=clk}});tw=clk+2000+rnd()*5000;t0=clk;snd(261,250);snd(329,250,310);snd(392,900,620);
@@ -653,8 +653,9 @@ function hit(i){const t=T4[i];if(scr!='game'||t.go==0||t.k<.8)return false;
 function finish(late){over=late;st='end';tEnd=late?limit():clk-t0;if(gm==1&&!late){if(champ==win)streak++;else{if(streak)pvS=[champ,streak];streak=1;champ=win}}T4.forEach(t=>{if(t.go){t.go=0;t.dn=clk}});eT=clk;shown=false;keep();
   if(late&&gm<2){snd(92,100);snd(92,500,120)}else[523,392,329,261].forEach((f,i)=>snd(f,125,i*175))} // 마지막 타겟이 넘어지는 것까지 보여 준 뒤 step 이 종료 화면을 띄운다
 // 직전 기록: 게임마다 바로 앞판의 결과. 1 대 1 은 이전 플레이어의 연승(pvS): 1P가 5연승한 뒤 2P가 이겨 6연승 중이면 '1P 5연승'(사용자 지시 2026-12-31). 도중에 그만둔 판은 남기지 않고, 다시 켜면 없음
-let pvR=null,pvS=null;const lastR=[null,null,null,null,null],cond=()=>[...cfg[gm],tmd()?dT[gm]:0].join();
-function keep(){if(gm==1)return;pvR=lastR[gm];lastR[gm]={c:cond(),t:gm==0?over?'시간 초과':sec(tEnd)+'초':gm==2?pts+'점':gm==4?win+'P 우승':ro+'라운드'}}
+let pvR=null,pvS=null;const lastR=[null,null,null,null],cond=()=>[...cfg[gm],tmd()?dT[gm]:0].join();
+function keep(){if(gm==1||gm==4)return; // 서바이벌은 직전 기록이 없다(사용자 지시 2026-12-31)
+  pvR=lastR[gm];lastR[gm]={c:cond(),t:gm==0?over?'시간 초과':sec(tEnd)+'초':gm==2?pts+'점':ro+'라운드'}}
 const pvTx=()=>!pvR?'직전 기록 없음':'직전 기록 '+pvR.t+(pvR.c==cond()?'':' (다른 조건)');
 function randStep(){ // 랜덤슈팅의 진행
   if(rs<0){if(need[0]){if(all4(0)){mask=0;raiseFor(0);drawRun()}}else if(T4.every((t,i)=>!bit(i)||t.k>=.8))rs=clk}
@@ -693,7 +694,7 @@ const avg=a=>a.length?sec(a.reduce((x,y)=>x+y,0)/a.length)+'초':'-',best=a=>a.l
 function verdict(){return gm==0?over?['시간 초과',C.red2]:['성공!',C.grn]:gm==1?over?['승부 없음',C.red2]:[win+'P 승리',C.wht]:gm==4?[win+'P 우승',Q.gold]:['끝!',Q.gold]}
 function endBg(){return gm==1&&!over?win==1?Q.p1d:Q.p2d:C.bar}
 function drawRes(){const[s,c]=verdict();cut();rect(20,52,190,48,endBg());text('F40',s,22,92,bkOn?c:C.line2);cut()}
-function drawEnd(){shown=true;bk0=clk;bkOn=true;cut();rect(0,40,W,248,C.bg);if(gm==4){rrect(8,45,464,101,9,C.bar);text('F18',pvTx(),22,118,Q.gold);drawRes();drawSurv();cut();return hintG()}const o=GAME[gm].o.map((q,j)=>optV(j)+q[3]),h=hl[0],n=cfg[gm][0]*cfg[gm][1],
+function drawEnd(){shown=true;bk0=clk;bkOn=true;cut();rect(0,40,W,248,C.bg);if(gm==4){rrect(8,45,464,101,9,C.bar);drawRes();drawSurv();cut();return hintG()}const o=GAME[gm].o.map((q,j)=>optV(j)+q[3]),h=hl[0],n=cfg[gm][0]*cfg[gm][1],
   E=[()=>['타겟 '+o[0]+', '+o[1],'걸린 시간',sec(tEnd),[['끝낸 세트',sets[0]+' / '+cfg[0][1]],['맞힌 타겟',h.length+' / '+n],['남은 시간',sec(limit()-tEnd)+'초'],['하나에 평균',avg(h)],['가장 빠름',best(h)],['가장 늦음',worst(h)]]],
     ()=>['한 사람 '+o[0]+', '+o[1],'걸린 시간',sec(tEnd)],
     ()=>['타겟 '+o[0]+', '+o[1],'점수',''+pts,[['제한 시간',o[1]],['1초에',(pts/cfg[2][1]).toFixed(2)+'개'],['모두 쓰러뜨림',sets[0]+'번'],['하나에 평균',avg(h)],['가장 빠름',best(h)],['가장 늦음',worst(h)]]],
@@ -760,7 +761,7 @@ function tapCalc(x,y){if(y<Y0)return;const Y=y-Y0+scrY,j=doc.findIndex(l=>Y>=l.t
   let t=null,d=1e9;const see=n=>{if((n.t=='n'||n.t=='v')&&!n.c.length){const e=Math.hypot(Math.max(n.x-x,x-n.x-n.w,0),Math.max(n.y-n.a-y,y-n.y-n.b,0));if(e<d){d=e;t=n}}n.c.forEach(see)};see(R0());
   if(t&&t!=cu){if(isE(cu))trimE();at(t)}else if(t)at(t);fx('move');drawDoc();drawHint()} // 다른 줄이나 숫자를 누르면 커서를 그리로 옮긴다
 function keyLit(i){const n=+KEYS[i][0]-1;return scr=='game'&&(st=='run'||gm==5)&&n>=0&&n<4&&T4[n].go==1&&(gm==5||!!bit(n))} // 서 있는 타겟 번호 키에 불을 켠다
-function gameSay(){return GAME[gm].n+'. '+(gm==5?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'옵션 수정. 타겟당 '+ed+'초'+(gm==1?', 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):''):st=='set'?gm==4?'자기 번호의 타겟을 맞히세요. 라운드마다 '+dT[4]+'초':GAME[gm].o.map((o,j)=>o[0]+' '+optV(j)+o[3]).join(', '):st=='rnd'?rd+'라운드 결과. '+rL.map(i=>(i+1)+'P '+(rT[i]<0?redo?'못 맞힘':'탈락':sec(rT[i])+'초')).join(', '):st=='wait'?'준비':st=='run'?'진행 중. '+(gm==3?ro+'라운드, 하트 '+hp+'개. ':gm==4?rd+'라운드. ':'')+'선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):gm==4?win+'P 우승, '+rd+'라운드':gm==3?'끝, '+ro+'라운드 진출':'끝, '+pts+'점')+(atEnd()?gm==1?pvS?'. 이전 기록 '+pvS[0]+'P '+pvS[1]+'연승':'':'. '+pvTx():'')}
+function gameSay(){return GAME[gm].n+'. '+(gm==5?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'옵션 수정. 타겟당 '+ed+'초'+(gm==1?', 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):''):st=='set'?gm==4?'자기 번호의 타겟을 맞히세요. 라운드마다 '+dT[4]+'초':GAME[gm].o.map((o,j)=>o[0]+' '+optV(j)+o[3]).join(', '):st=='rnd'?rd+'라운드 결과. '+rL.map(i=>(i+1)+'P '+(rT[i]<0?redo?'못 맞힘':'탈락':sec(rT[i])+'초')).join(', '):st=='wait'?'준비':st=='run'?'진행 중. '+(gm==3?ro+'라운드, 하트 '+hp+'개. ':gm==4?rd+'라운드. ':'')+'선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):gm==4?win+'P 우승, '+rd+'라운드':gm==3?'끝, '+ro+'라운드 진출':'끝, '+pts+'점')+(atEnd()&&gm!=4?gm==1?pvS?'. 이전 기록 '+pvS[0]+'P '+pvS[1]+'연승':'':'. '+pvTx():'')}
 
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
