@@ -147,6 +147,7 @@ function onKey(k){const p=scr,a=sig(),n=snds.length,asked=ask,line=doc[li];doKey
 function doKey(k){ // 목록에서는 숫자를 넣을 일이 없어 화살표 키(5, 2, 1, 3)가 Fn 없이도 듣는다. → 는 하위 메뉴로, ← 와 ESC 한 번은 윗메뉴로(하위 메뉴 목록에서만)
   if(k=='HOME'&&scr=='score'&&sE){sE=0;drawShots();return drawScoreHint()} // 발수 고치기만 그만둔다
   if(k=='HOME'&&scr=='score'&&sc.length){sc=[];sel=-1;ask=one=false;return drawScore()} // 사격점수: 먼저 리셋만 하고, 빈 채로 다시 길게 눌러야 목록으로
+  if(k=='HOME'&&scr=='calc'&&!empty(R0())){lineClear();return fx('del')} // 일반 계산기: 먼저 커서가 있는 한 줄만 지우고, 빈 줄에서 다시 길게 눌러야 목록으로(사용자 지시 2026-12-31)
   if(k=='HOME'){ // 한 단계 위로. 유틸리티: 먼저 리셋만 하고, 처음 상태에서 다시 길게 눌러야 하위 목록으로. 사격: 진행 중 -> 조건 고르기 -> 사격시스템 목록 -> 목록
     if(scr=='util'){hushU=true;if(ug==1&&tmS!='set'){tmS='set';drawTimer();utilHint()}else if(ug==4&&uS!='set'){uS='set';pkL=[];xDraw();xHint()}else ug!=1&&dirty()?util():sub(3)}else if(scr=='game')st=='set'||st=='end'||gm==4?sub(2):setup();else if(scr!='menu')menu();return}
   const lf=k=='LEFT'||k=='1',rt_=k=='RIGHT'||k=='3';if(scr=='sub'&&(lf||k=='ESC'))return menu();
@@ -176,6 +177,9 @@ function open_(n){return n.t=='o'?false:n.t=='n'?n.v==''||n.v=='-'||n.v=='.'||n.
 const pair=(a,b)=>a.t=='n'&&b.t=='v';                       // 2a 처럼 붙은 것은 한 변수 이름이다(곱하기가 아니다)
 function gap(n){if(n.t=='m')return n.c.some(r=>r.c.some(gap));return n.t=='r'&&n.c.some((k,i)=>i&&k.t!='o'&&n.c[i-1].t!='o'&&!pair(n.c[i-1],k))||n.c.some(gap)}
 const blank=r=>r.c.every(n=>n.t=='o'||isE(n));
+const empty=r=>r.c.length==1&&isE(r.c[0]),used=()=>doc.length>1||!empty(doc[0].r); // 아무것도 안 쓴 줄, 계산기에 쓴 것이 있는가
+function lineClear(){const L=doc[li];L.r=row_(num(''));L.res=null;L.ok=false;L.err='';note='';caret=true;at(L.r.c[0]);if(L.def)recalc();drawDoc();drawHint()}
+function calcReset(){doc=[newLine()];li=0;scrY=0;note='';caret=true;at(doc[0].r.c[0]);drawDoc(true);drawHint();fx('back')} // 모든 줄과 변수를 지운다
 const touch=()=>{doc[li].res=null;doc[li].ok=false};        // 식을 고치면 결과를 지운다
 // 커서가 있던 자리의 조각을 괄호로 묶기
 const wrap=(k,au)=>{const q=nd('q','',[row_(...k)]);q.ok=true;q.au=au;return q};
@@ -379,12 +383,13 @@ function drawLine(L,i,t){const me=i==li;rect(0,t,W,L.h,me?C.bar:C.bg);if(me)rect
   ink(L.r,i);CL=0;CR=W;if(cutW)text(E,'…',lim-cutW+2,y,C.mid);
   if(L.res){const x=Math.min(X0+w,lim);text(E,'=',x+8,y,Q.am);put_(L.res,x+width(E,'=')+16,y);ink(L.res,i)}
   if(L.err)text('F18',L.err,X0,t+L.h-9,C.red2)}
-function drawHint(){cut();rect(0,288,W,32,C.bar);const k=cell(),q=note?[note,C.grn]:k&&!k.m.ok?['Space 다음 열   [ 다음 행   ] 완성',C.txt]:[selN.length?'Space 더 넓게   ESC 지우기':cu.p&&cu.p.p?'Space 바깥으로   ESC 지우기':'Space 묶기   ESC 지우기',C.mid];hintT(fitTx('F18',q[0],310),14,q[1]);hintT('ESC 길게 목록으로',466,C.mid,2);cut()}
+function drawHint(){cut();rect(0,288,W,32,C.bar);const e=empty(R0()),k=cell(),q=note?[note,C.grn]:k&&!k.m.ok?['Space 다음 열   [ 다음 행   ] 완성',C.txt]:[e?used()?'Fn+Enter 초기화':'':'ESC 지우기   길게 한 줄 지우기',C.mid];hintT(fitTx('F18',q[0],310),14,q[1]);hintT(e?'ESC 길게 목록으로':'Enter 계산',466,C.mid,2);cut()}
 function fitTx(f,s,w){if(width(f,s)<=w)return s;while(width(f,s+'…')>w)s=s.slice(0,-1);return s+'…'}
 function calc(){scr='calc';note='';selN=[];li=doc.length-1;if(!blank(R0())&&doc[li].ok&&doc.length<LMAX){doc.push(newLine());li++}at(endOf(R0()));caret=true;frame(ITEMS[0],'','');drawDoc(true);drawHint();D.q=[];mark(0,0,W,H)}
 function calcKey(k){doc[li].err='';note='';caret=true;const L=doc[li];
   if(k=='ESC')back();else if(k=='ENTER')enter();else if(k=='UP')hop(-1);else if(k=='DOWN')hop(1);else if(k=='LEFT')goLeft();else if(k=='RIGHT')goRight();else if(k=='SPACE')widen();
-  else if(k==':=')putColon();else if(k=='SQRT')putRoot();else if(k=='^')putPow();else if(k=='(')putParen();else if(k==')')closeParen();else if(k=='[')matOpen();else if(k==']')matClose();
+  else if(k==':='){if(empty(R0())){if(used())calcReset();return}putColon()} // 빈 줄에서 Fn+Enter = 초기화(사용자 지시 2026-12-31), 식이 있으면 값 넣기 :=
+  else if(k=='SQRT')putRoot();else if(k=='^')putPow();else if(k=='(')putParen();else if(k==')')closeParen();else if(k=='[')matOpen();else if(k==']')matClose();
   else if('abc'.includes(k))putVar(k);else if('+-*/'.includes(k))putOp(k);else putNum(k);if(!L.ok&&L.def)recalc();drawDoc();drawHint()}
 const str=n=>n.t=='r'?n.c.map(str).join(''):n.t=='f'?'{'+str(n.c[0])+'|'+str(n.c[1])+'}':n.t=='p'?str(n.c[0])+'^{'+str(n.c[1])+'}':n.t=='q'?'('+str(n.c[0])+(n.ok?')':''):n.t=='s'?'√'+(str(n.c[0])=='2'?'':'<'+str(n.c[0])+'>')+'{'+str(n.c[1])+'}':n.t=='m'||n.t=='l'?'['+n.c.map(r=>r.c.map(str).join(', ')).join('; ')+']':isE(n)?'□':n.t=='o'?' '+sym(n)+' ':lab(n); // 화면 읽기와 시험용
 const calcSay=()=>(li+1)+'번째 줄 '+str(R0())+(doc[li].res?' = '+str(doc[li].res):'')+(doc[li].err?'. '+doc[li].err:'')+(li&&doc[li-1].ok&&blank(R0())?'. 윗줄 '+str(doc[li-1].r)+(doc[li-1].res?' = '+str(doc[li-1].res):''):'');
@@ -694,7 +699,7 @@ function gameKey(k){const n=k>='1'&&k<='4'?+k-1:-1;
   else if(st=='run'&&n>=0)hit(n)}
 // ----- 터치: 보이는 것을 그대로 누른다. tap 은 닿을 때, lift 는 뗄 때 부른다. 기기에서는 XPT2046 이 읽은 자리를 480 x 320 으로 바꿔 넣는다
 // 아래 안내줄은 글자마다 그 키를 누른 것과 같다. ESC 는 키처럼 떼어야 듣고 1초 누르면 길게가 되므로, 기능 안에서 한 번 닿아서는 나가지 않는다
-const hintKey=p=>p.startsWith('Fn+ESC')?['OPT']:p.includes('ESC')||p.startsWith('길게')?['ESC']:p.includes('Enter')?['ENTER']:p.startsWith('Space')?['SPACE']:p.startsWith('Fn+1')?['LEFT']:p.startsWith('Fn')?['FN']:p.includes('+ −')?['-','+']:{'+':['+'],'−':['-'],'[':['['],']':[']']}[p[0]]||[];
+const hintKey=p=>p.startsWith('Fn+ESC')?['OPT']:p.startsWith('Fn+Enter')?[':=']:p.includes('ESC')||p.startsWith('길게')?['ESC']:p.includes('Enter')?['ENTER']:p.startsWith('Space')?['SPACE']:p.startsWith('Fn+1')?['LEFT']:p.startsWith('Fn')?['FN']:p.includes('+ −')?['-','+']:{'+':['+'],'−':['-'],'[':['['],']':[']']}[p[0]]||[];
 function hintT(t,x,c,al=0){hb=hb.filter(q=>q[3]!=al);let u=al?x-width('F18',t):x;text('F18',t,x,310,c,al);
   for(const p of t.split('   ')){const w=width('F18',p),k=hintKey(p);k.forEach((q,i)=>hb.push([u+w*i/k.length,u+w*(i+1)/k.length,q,al]));u+=w+width('F18','   ')}} // + − 는 왼쪽 반이 −, 오른쪽 반이 +
 function tkey(k){if(k=='OPT')return canOpt()&&optKey();if(k=='ESC')return press(4,clk);if(k=='FN')return press(15,clk);if(fn){fn=false;badge()}onKey(k)}
