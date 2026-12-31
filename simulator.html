@@ -6,10 +6,10 @@
 @supports(height:100dvh){:root{--vh:100dvh}}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{min-height:var(--vh);display:flex;flex-direction:column;align-items:center;align-items:safe center;background:#e4e8ec;color:var(--ink);font:15px/1.4 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-header{flex:none;display:flex;gap:8px;padding:10px 8px 8px}
+header{flex:none;max-width:100vw;display:flex;gap:8px;padding:10px 8px 8px}
 .btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:20px;border:1px solid #c3cad2;background:#fff;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn svg{width:18px;height:18px}.btn.home{background:#0f4c81;border-color:#0f4c81;color:#fff}
-.btn.ic{padding:0 11px}.btn .x,.btn[aria-pressed=false] .w{display:none}.btn[aria-pressed=false] .x{display:inline}
+.btn.ic{padding:0 11px}.vk{padding:0 14px 0 0;gap:0;min-width:0}#snd{display:flex;align-items:center;height:100%;padding:0 6px 0 11px;border:0;background:none;color:inherit;cursor:pointer}#snd .x,#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=false] .x{display:inline}#snd:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:20px}#vr{width:110px;min-width:0;flex:1 1 auto;height:32px;margin:0;accent-color:var(--acc);touch-action:none}
 .btn:hover{border-color:var(--acc)}.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 main{flex:1;display:flex;align-items:center;justify-content:center;justify-content:safe center;padding-bottom:8px}
 /* 기기: 1u = 1 mm. 화면 83.52 x 55.68, 키 간격 19.05, 키 18.4 는 실제 치수 */
@@ -45,19 +45,19 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 #sz{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(440px,calc(100vw - 16px));padding:12px 14px;border:1px solid #c3cad2;border-radius:16px;background:#fff;box-shadow:0 6px 24px #2a3a4a44}#sz[hidden]{display:none}
 #sz p{margin:0 0 8px;word-break:keep-all}#sz div{display:flex;gap:8px;align-items:center}#sz div+div,#szh+div{margin-top:8px;justify-content:flex-end}#sz label{font-weight:600;margin-right:auto}#sz #szh{margin:6px 0 0;font-size:13px;color:var(--sub)}#szn{width:96px;height:40px;padding:0 10px;border:1px solid #8a949f;border-radius:10px;background:#fff;color:var(--ink);font:600 17px/1 Arial,sans-serif;text-align:right}#szn:focus-visible{outline:3px solid var(--acc);outline-offset:1px}#szr{flex:1;min-width:0;height:32px;accent-color:var(--acc)}.btn.ic.pm{width:44px;justify-content:center;font-size:20px;touch-action:manipulation}
 .szon{scrollbar-gutter:stable}.szon .rule{pointer-events:auto;cursor:ew-resize;touch-action:none}.szon .rule rect{stroke:#0b6bcb;stroke-width:.5}
-@media(max-width:480px){header{gap:6px}header .btn{padding:0 11px}#szb span{display:none}}
+@media(max-width:480px){header{gap:6px}header .btn{padding:0 11px}#szb span,#again span{display:none}}
 @media(prefers-reduced-motion:reduce){#kb i,#kb button::before{transition:none}}
 </style></head><body>
 <header><a class="btn home" href="./"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2h2.7V20h5v-5.6h3.6V20h5v-8.8h2.7z"/></svg>첫 화면으로</a>
-<button class="btn" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg>다시 켜기</button>
-<button class="btn ic" id="snd" type="button" aria-label="소리" title="소리 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button class="btn" id="again" type="button" aria-label="다시 켜기" title="다시 켜기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg><span>다시 켜기</span></button>
+<div class="btn vk" title="볼륨 노브"><button id="snd" type="button" aria-label="소리" title="소리 끄기/켜기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><input id="vr" type="range" min="0" max="100" step="1" aria-label="볼륨"></div>
 <button class="btn" id="szb" type="button" aria-label="실물 크기 맞추기" title="실물 크기 맞추기" aria-expanded="false" aria-controls="sz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h19v8.500h-19zM7 8v3.500M12 8v4.500M17 8v3.500"/></svg><span>실물 크기</span></button></header>
 <section id="sz" aria-label="실물 크기 맞추기" hidden><p>실물 자를 모니터에 대고, 화면 아래쪽 자와 눈금이 맞을 때까지 조절하세요. 0은 움직이지 않으며, 화면의 자를 옆으로 끌어도 됩니다.</p>
 <div><button class="btn ic pm" id="szm" type="button" aria-label="조금 작게">−</button><input id="szr" type="range" min="0" max="2.773" step=".002" aria-label="기기 크기"><button class="btn ic pm" id="szp" type="button" aria-label="조금 크게">+</button></div>
 <div><label for="szn">크기 숫자</label><input id="szn" type="text" inputmode="decimal" autocomplete="off" maxlength="8" title="실물 1 mm 를 그리는 모니터 화소 수" aria-describedby="szh"><button class="btn" id="szg" type="button">적용</button></div><p id="szh">적어 두었다가 다음에 넣으면 같은 크기가 됩니다(같은 모니터).</p>
 <div><button class="btn" id="szf" type="button">창에 맞추기</button><button class="btn home" id="szo" type="button">완료</button></div></section>
 <main><div id="dev"><div class="lid"><div class="glass"><svg class="rule" viewBox="-3 0 92 6.4" role="img" aria-label="실물 치수 눈금자. 액정 가로 83.5 mm"><rect x="-2.9" y="0" width="91.8" height="6.3" rx=".7"/><path transform="matrix(1 0 0 -1 0 6.4)" d="M0 6.4v-3M1 6.4v-1.4M2 6.4v-1.4M3 6.4v-1.4M4 6.4v-1.4M5 6.4v-2.2M6 6.4v-1.4M7 6.4v-1.4M8 6.4v-1.4M9 6.4v-1.4M10 6.4v-3M11 6.4v-1.4M12 6.4v-1.4M13 6.4v-1.4M14 6.4v-1.4M15 6.4v-2.2M16 6.4v-1.4M17 6.4v-1.4M18 6.4v-1.4M19 6.4v-1.4M20 6.4v-3M21 6.4v-1.4M22 6.4v-1.4M23 6.4v-1.4M24 6.4v-1.4M25 6.4v-2.2M26 6.4v-1.4M27 6.4v-1.4M28 6.4v-1.4M29 6.4v-1.4M30 6.4v-3M31 6.4v-1.4M32 6.4v-1.4M33 6.4v-1.4M34 6.4v-1.4M35 6.4v-2.2M36 6.4v-1.4M37 6.4v-1.4M38 6.4v-1.4M39 6.4v-1.4M40 6.4v-3M41 6.4v-1.4M42 6.4v-1.4M43 6.4v-1.4M44 6.4v-1.4M45 6.4v-2.2M46 6.4v-1.4M47 6.4v-1.4M48 6.4v-1.4M49 6.4v-1.4M50 6.4v-3M51 6.4v-1.4M52 6.4v-1.4M53 6.4v-1.4M54 6.4v-1.4M55 6.4v-2.2M56 6.4v-1.4M57 6.4v-1.4M58 6.4v-1.4M59 6.4v-1.4M60 6.4v-3M61 6.4v-1.4M62 6.4v-1.4M63 6.4v-1.4M64 6.4v-1.4M65 6.4v-2.2M66 6.4v-1.4M67 6.4v-1.4M68 6.4v-1.4M69 6.4v-1.4M70 6.4v-3M71 6.4v-1.4M72 6.4v-1.4M73 6.4v-1.4M74 6.4v-1.4M75 6.4v-2.2M76 6.4v-1.4M77 6.4v-1.4M78 6.4v-1.4M79 6.4v-1.4M80 6.4v-3M81 6.4v-1.4M82 6.4v-1.4M83 6.4v-1.4"/><text x="0" y="5.7">0</text><text x="10" y="5.7">1</text><text x="20" y="5.7">2</text><text x="30" y="5.7">3</text><text x="40" y="5.7">4</text><text x="50" y="5.7">5</text><text x="60" y="5.7">6</text><text x="70" y="5.7">7</text><text x="80" y="5.7">8</text><text x="85.6" y="5.7">cm</text></svg><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="data/sim_font.js?h=9f671d45"></script>
+<script src="data/sim_font.js?h=542a07f4"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -107,7 +107,16 @@ const canOpt=()=>scr=='game'&&gm<2&&st=='set'||scr=='score'&&!sc.length&&!sE||sc
 const ITEMS=['일반 계산기','사격용 계산기','사격시스템','유틸리티','설정'];
 const kids=i=>i==2?GAME.length:i==3?UTIL.length:0; // 하위 메뉴의 개수(0 = 없음)
 let scr='boot',cur=0;
-function badge(){cut();rect(352,6,40,28,C.bar);if(fn){rrect(352,7,40,26,6,C.acc);text('F18','Fn',372,26,C.bg,1)}cut()}
+// 볼륨: 뒷벽 노브(10 kΩ 직선형)를 Teensy 22번(A8)으로 읽은 0~100. 앰프가 디지털(I2S)이라 소리 크기는 이 값으로 정한다. 노브 자리는 전원을 꺼도 남으므로 boot 에서 되돌리지 않는다
+// 평소에는 작은 그림과 숫자, 돌리는 동안과 멈춘 뒤 VOLW 까지는 막대로 크게(그동안 Fn 표시는 가려진다). 기기에서는 떨림을 걸러 1 이상 달라졌을 때만 knob 을 부른다
+const VOLW=1200;let vol=60,volT=-1;
+const loud=()=>vol*vol/1e4; // 귀에 고르게 커지도록 제곱. 0~1
+function spk(x,y,c){rect(x,y-3,4,7,c);for(let i=0;i<6;i++)rect(x+4+i,y-3-i,1,7+2*i,c);if(!vol){line(x+13,y-3,x+19,y+3,2,C.red2);line(x+19,y-3,x+13,y+3,2,C.red2)}else{arc(x+9,y,5,2,-.8,.8,c);if(vol>50)arc(x+9,y,9,2,-.8,.8,c)}}
+function badge(){cut();rect(264,6,152,28,C.bar);const c=C.txt;
+  if(volT>=0){spk(268,20,c);rrect(294,14,82,12,5,C.line);if(vol)rrect(294,14,Math.max(10,Math.round(vol*.82)),12,5,C.acc);text('F18',''+vol,414,26,C.wht,2)}
+  else{if(fn){rrect(306,7,40,26,6,C.acc);text('F18','Fn',326,26,C.bg,1)}spk(355,20,c);text('F18',''+vol,380,26,c)}cut()}
+function knob(v,now){v=Math.max(0,Math.min(100,Math.round(v)));if(v==vol)return;vol=v;if(scr!='boot'){volT=now;badge()}}
+function volStep(now){if(volT<0||now-volT<VOLW)return false;volT=-1;if(scr!='boot')badge();return true}
 function battery(){const x=424,y=10,c=C.txt;rrect(x,y,38,20,3,c);rrect(x+2,y+2,34,16,2,C.bar);rect(x+39,y+6,4,8,c);for(let i=0;i<4;i++)rect(x+4+i*8,y+4,6,12,C.grn)}
 function frame(title,hint,right){rect(0,0,W,H,C.bg);rect(0,0,W,40,C.bar);text('F24',title,14,29,C.txt);battery();badge();D.q=[];mark(0,0,W,H);rect(0,288,W,32,C.bar);hintT(hint,14,C.mid);hintT(right,466,C.mid,2)}
 function icon(i,x,y,bg){ // 가운데 (x, y), 약 110 x 110
@@ -324,7 +333,7 @@ function number(v){const a=Math.abs(v),s=v<0?'−':'';if(a&&(a>=1e15||a<5e-6)){l
   let t=a.toFixed(5).replace(/\.?0+$/,'');return(t=='0'?'':s)+comma(t)}
 // ----- 그리기: 크기를 재고(size), 자리를 주고(put_), 그린다(ink). y 는 글자 기준선
 // 크기 단계 l: 0 보통, 1 그 지수, 2 한 줄에 다 안 들어갈 때의 작은 글자, 3 그 지수. 아래 표는 단계마다: 글꼴, 가로선 높이, 윗변, 아랫변, 빈칸 폭, 연산자 여백, 지수가 겹치는 높이
-const FS=['F30','F20','F24','F18'],AX=[10,7,8,6],AS=[25,17,20,15],DS=[6,5,5,4],BW=[25,17,20,15],OP=[14,8,12,6],RS=[15,11,12,11];
+const FS=['F28','F19','F22','F17'],AX=[9,7,7,6],AS=[23,16,18,14],DS=[6,5,5,4],BW=[23,16,18,14],OP=[12,8,10,6]/* 반으로 나누므로 짝수 */,RS=[14,10,11,10];
 const rise=l=>AS[l]-RS[l]+DS[l|1]; // 결과 7.4×10^16 의 지수 기준선이 올라가는 높이
 const SY={'+':'+','-':'−',':=':':=','=':'='};
 const sym=n=>n.v=='*'?(n.d?'·':'×'):n.v=='/'?(n.d?'/':'÷'):SY[n.v];
@@ -358,7 +367,7 @@ function ink(n,R){const F=FS[n.l],{x,y,w,a,b}=n,ax=AX[n.l],c=C.acc;
 const code=n=>n.t+(n.v||'')+(n.d?'!':'')+(n.ok?'.':'')+(n==cu?'@'+sd:'')+(selN.includes(n)?'#':'')+'('+n.c.map(code).join()+')';
 const X0=14,X1=464,Y0=42,Y1=286;
 function box(){const k=selN.length?selN:[cu],z=k[k.length-1];return[k[0].x,Math.min(...k.map(n=>n.y-n.a)),z.x+z.w,Math.max(...k.map(n=>n.y+n.b))]}
-function drawDoc(all){let y=0;doc.forEach(L=>{const fz=z=>{L.z=z;size(L.r,z);if(L.res)size(L.res,z);return L.r.w+(L.res?L.res.w+width(FS[z],'=')+16:0)<=X1-X0};fz(0)||fz(2);let a=L.r.a,b=L.r.b;if(L.res){a=Math.max(a,L.res.a);b=Math.max(b,L.res.b)}L.a=a;L.h=Math.max(L.z?42:48,a+b+18);L.pad=(L.h-a-b)>>1;if(L.err)L.h+=22;L.top=y;y+=L.h});
+function drawDoc(all){let y=0;doc.forEach(L=>{const fz=z=>{L.z=z;size(L.r,z);if(L.res)size(L.res,z);return L.r.w+(L.res?L.res.w+width(FS[z],'=')+16:0)<=X1-X0};fz(0)||fz(2);let a=L.r.a,b=L.r.b;if(L.res){a=Math.max(a,L.res.a);b=Math.max(b,L.res.b)}L.a=a;L.h=Math.max(L.z?40:46,a+b+18);L.pad=(L.h-a-b)>>1;if(L.err)L.h+=22;L.top=y;y+=L.h});
   const L=doc[li],vh=Y1-Y0,o=scrY;if(L.top+L.h-scrY>vh)scrY=L.top+L.h-vh;if(L.top<scrY)scrY=L.top;scrY=Math.max(0,Math.min(scrY,Math.max(0,y-vh)));const vis=y>vh,bh=Math.max(24,Math.round(vh*vh/y)),by=vis?Y0+Math.round(scrY*(vh-bh)/(y-vh)):0,bs=vis?by*1000+bh:0;if(o!=scrY||!bs!=!barS)all=true;
   const bar=()=>{if(!vis)return;rect(469,Y0,11,vh,C.bg);rrect(472,Y0+2,5,vh-4,2.5,C.bar);rrect(472,by+2,5,bh-4,2.5,C.mid)}; // 줄이 화면을 넘으면 오른쪽에 스크롤 막대
   CT=Y0;CB=Y1;doc.forEach((l,i)=>{const g=[l.top,l.h,i==li,i==li&&caret,code(l.r),l.res?code(l.res):'',l.err,[...names(l.r.c)].map(n=>known(n,i)).join('')].join('|');if(!all&&g==l.sig)return;l.sig=g;const t=Y0+l.top-scrY;if(t+l.h<=Y0||t>=Y1)return;cut();drawLine(l,i,t);bar();cut()});
@@ -463,7 +472,7 @@ function uicon(i,x,y){const c=UTIL[i].c;
 
 // ----- 유틸리티 3~5: 반응속도, 주사위, 랜덤 뽑기. uS: 지금 단계, uE: 다음 일이 있을 때(신호가 난 때), uF: 굴러가는 그림을 바꿀 때
 // 무작위는 rnd() 하나로 뽑는다. 기기에서는 켤 때마다 다른 순서가 나오게 하드웨어 난수로 바꾼다
-const RTN=5,RTMIN=100,RTMAX=3000,PMAX=100,DMAX=6;let rtP=0,rtPE=0,rtQ=0,rtG=0,uS='',uE=0,uF=0,rtL=[],rtM='',diN=2,diV=[],pkT='',pkL=[],pkV=0; // rtP: 미리 누를 때마다 더하는 시간(ms, 0 = 없음. 끄기 전까지 남는다), rtPE: 고치는 중인 값, rtQ: 이번 회차에 쌓인 페널티, rtG: 방금 기록에 들어간 페널티, rtL: 잰 시간(ms, 페널티 포함), rtM: 무효인 까닭, diN: 주사위 수, pkT: 누른 숫자, pkL: 뽑은 순서
+const RTN=5,RTMIN=100,RTMAX=3000,PMAX=100,DMAX=6,RTPD=50;let rtP=RTPD,rtPE=0,rtQ=0,rtG=0,uS='',uE=0,uF=0,rtL=[],rtM='',diN=2,diV=[],pkT='',pkL=[],pkV=0; // rtP: 미리 누를 때마다 더하는 시간(ms, 0 = 없음. 처음 값 +50은 사용자 결정 2026-12-31. 끄기 전까지 남는다), rtPE: 고치는 중인 값, rtQ: 이번 회차에 쌓인 페널티, rtG: 방금 기록에 들어간 페널티, rtL: 잰 시간(ms, 페널티 포함), rtM: 무효인 까닭, diN: 주사위 수, pkT: 누른 숫자, pkL: 뽑은 순서
 const rtA=()=>Math.round(rtL.reduce((a,b)=>a+b,0)/rtL.length),rtB=()=>Math.min(...rtL),rtW=()=>Math.max(...rtL),dirty=()=>ug==0?swR||swA:ug==2?uS!='idle':uS!='set'; // 길게 누르면 먼저 리셋할 것이 있는가
 function xInit(){uS=ug==2?'idle':'set';rtL=[];rtQ=rtG=0;rtM='';diV=[];pkT='';pkL=[]}
 const penTx=v=>v?v+' ms':'없음';
@@ -725,8 +734,8 @@ function gameSay(){return GAME[gm].n+'. '+(gm==4?'섬 '+T4.filter(t=>t.go).lengt
 
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
-function boot(n){if(!n){sN=SDEF;rtP=0} // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
-  if(n==0){scr='boot';fn=false;escT=-1;cur=0;snds.length=0;wipe();rect(0,0,W,H,C.blk);return 350}
+function boot(n){if(!n){sN=SDEF;rtP=RTPD} // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
+  if(n==0){scr='boot';volT=-1;fn=false;escT=-1;cur=0;snds.length=0;wipe();rect(0,0,W,H,C.blk);return 350}
   if(n==1){rect(0,0,W,H,C.bg);const L=FN.LOGO;bitmap(L.d,0,L.w,L.h,(W-L.w)>>1,34,C.acc);text('F40','전자타겟시스템',240,222,C.wht,1);rrect(120,250,240,10,5,C.line)}
   if(n<=5){rrect(120,250,48*n,10,5,C.acc);rect(120,272,240,28,C.bg);text('F18',STEPS[n-1],240,292,C.mid,1);return n==5?650:420}
   menu();fx('on');return 0}
@@ -781,15 +790,18 @@ const PC={'/':3,Escape:4,Backspace:4,'*':8,' ':9,'-':13,Enter:14,f:15,F:15,'.':1
 addEventListener('keydown',v=>{if(v.ctrlKey||v.altKey||v.metaKey||v.isComposing||v.target.closest('.btn')&&(v.key=='Enter'||v.key==' '))return;let i=/^\d$/.test(v.key)?KEYS.findIndex(k=>k[0]==v.key):PC[v.key];
   if(AR[v.key]){i=KEYS.findIndex(k=>k[1]==AR[v.key]);if(!fn&&!atEnd())push(FI)}else if(i==null||v.repeat&&v.key!='Backspace'){if(i!=null)v.preventDefault();return}v.preventDefault();push(i);if(v.key=='Backspace'){release(i);flush()}});
 addEventListener('keyup',v=>{if(v.key=='Escape'){release(EI);flush()}});addEventListener('blur',()=>escT=-1);
-setInterval(()=>{const t=performance.now(),a=poll(t),b=step(t);if(a||b)flush()},33);
+setInterval(()=>{const t=performance.now(),a=poll(t),b=step(t),c=volStep(t);if(a||b||c)flush()},33);
 $('lcd').addEventListener('pointerdown',v=>{if(v.button)return;const b=$('lcd').getBoundingClientRect();v.preventDefault();step(performance.now());tap((v.clientX-b.left)*W/b.width,(v.clientY-b.top)*H/b.height);flush();try{$('lcd').setPointerCapture(v.pointerId)}catch(e){}});
 $('lcd').addEventListener('pointerup',()=>{lift();flush()});$('lcd').addEventListener('pointercancel',()=>{escT=-1;tHold=false});$('lcd').addEventListener('contextmenu',v=>v.preventDefault());
 // 소리: 기기의 스피커 대신 브라우저로 낸다
-let au=null,mute=false,on1=[];function play(){if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)snds.length=0; // 아직 아무것도 누르지 않았으면 브라우저가 소리를 막는다. 밀렸다가 한꺼번에 나지 않게 버린다
-  for(const[f,ms,at]of snds){if(mute)continue;try{au=au||new AudioContext();if(au.state=='suspended')au.resume();const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+at/1000;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.setValueAtTime(.07,t+ms/1000-.01);g.gain.linearRampToValueAtTime(0,t+ms/1000);o.connect(g).connect(au.destination);o.start(t);o.stop(t+ms/1000);on1.push(o);o.onended=()=>on1=on1.filter(x=>x!=o)}catch(e){}}snds.length=0}
-for(const n of['pointerup','keydown'])addEventListener(n,()=>{try{au=au||new AudioContext();if(au.state=='suspended')au.resume()}catch(e){}},true); // 휴대폰은 손을 뗄 때 소리를 켤 수 있다
+let au=null,amp=null,on1=[];const vset=()=>{if(amp)amp.gain.setTargetAtTime(loud(),au.currentTime,.01)},auon=()=>{if(!au){au=new AudioContext();amp=au.createGain();amp.gain.value=loud();amp.connect(au.destination)}if(au.state=='suspended')au.resume()};function play(){if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)snds.length=0; // 아직 아무것도 누르지 않았으면 브라우저가 소리를 막는다. 밀렸다가 한꺼번에 나지 않게 버린다
+  for(const[f,ms,at]of snds){try{auon();const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+at/1000;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.setValueAtTime(.2,t+ms/1000-.01);g.gain.linearRampToValueAtTime(0,t+ms/1000);o.connect(g).connect(amp);o.start(t);o.stop(t+ms/1000);on1.push(o);o.onended=()=>on1=on1.filter(x=>x!=o)}catch(e){}}snds.length=0}
+for(const n of['pointerup','keydown'])addEventListener(n,()=>{try{auon()}catch(e){}},true); // 휴대폰은 손을 뗄 때 소리를 켤 수 있다
 function hush(){for(const o of on1)try{o.stop()}catch(e){}on1=[]}
-$('snd').onclick=()=>{mute=!mute;if(mute)hush();$('snd').setAttribute('aria-pressed',!mute);$('snd').blur()};
+// 볼륨 노브: 슬라이더가 기기 뒷벽 노브를 대신한다. 스피커 버튼은 노브를 0으로 돌리고, 다시 누르면 있던 자리로
+let vol0=vol;const turn=v=>{knob(v,performance.now());$('vr').value=vol;$('snd').setAttribute('aria-pressed',vol>0);vset();flush()};
+$('vr').value=vol;$('vr').oninput=e=>turn(+e.target.value);$('vr').onpointerup=()=>$('vr').blur();$('snd').onclick=()=>{if(vol){vol0=vol;turn(0)}else turn(vol0);$('snd').blur()};
+for(const n of['keydown','keyup'])$('vr').addEventListener(n,v=>{if(/^(Arrow|Home|End|Page)/.test(v.key))v.stopPropagation()}); // 노브를 돌리는 키가 기기 키로 들어가지 않게
 let tm=0;function on(n=0){clearTimeout(tm);const t=boot(n);flush();if(t)tm=setTimeout(on,t,n+1)}
 setInterval(()=>{tick();flush()},500);
 $('again').onclick=()=>{on();$('again').blur()};on();
