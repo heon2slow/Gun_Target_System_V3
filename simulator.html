@@ -119,7 +119,7 @@ function icon(i,x,y,bg){ // 가운데 (x, y), 약 110 x 110
 function row(i){const y=43+i*49,s=i==cur;rect(8,y,292,46,C.bg);rrect(8,y,292,46,7,s?C.acc:C.bar);text('F24',(i+1)+'.',22,y+32,s?C.bg:C.acc);text('F24',ITEMS[i],52,y+32,s?C.bg:C.txt);if(kids(i)){const c=s?C.bg:C.line2;line(276,y+14,285,y+23,4,c);line(285,y+23,276,y+32,4,c)}} // 하위 메뉴가 있으면 오른쪽에 꺾쇠
 function panel(){rect(308,43,164,242,C.bg);rrect(308,43,164,242,7,C.bar);icon(cur,390,kids(cur)?148:164,C.bar);if(kids(cur)){rrect(320,240,140,34,17,C.acc);text('F18','하위 메뉴 '+kids(cur)+'개',390,263,C.bg,1)}}
 const menuHint=()=>{rect(0,288,W,32,C.bar);hintT('↑ ↓ 이동',14,C.mid);hintT(kids(cur)?'→ Enter 하위 메뉴':'Enter 선택',466,kids(cur)?C.acc:C.mid,2)};
-function wipe(){cfg=[[4,1],[2,1],[4,15],[1,3,3],[]];dT=[DTDEF,DTDEF];auto=false;sb=streak=champ=0;sc=[];sel=-1;one=ask=false;doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0])} // 목록으로 나가면 쓰던 내용을 모두 지운다
+function wipe(){cfg=[[4,1],[2,1],[4,15],[1,3,3],[]];dT=[DTDEF,DTDEF];auto=false;pvS=null;sb=streak=champ=0;sc=[];sel=-1;one=ask=false;doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0])} // 목록으로 나가면 쓰던 내용을 모두 지운다
 function menu(){scr='menu';wipe();frame('전자타겟시스템','','');menuHint();for(let i=0;i<5;i++)row(i);panel()}
 function move(n){const o=cur;cur=(n+5)%5;if(cur!=o){cut();row(o);cut();row(cur);cut();panel();cut();menuHint();cut()}}
 function app(){scr='app';frame(ITEMS[cur],'','ESC 길게 목록으로');icon(cur,240,120,C.bg);text('F24','화면 준비 중',240,232,C.wht,1);text('F18','이 기능은 다음 단계에서 만듭니다',240,264,C.mid,1)}
@@ -542,7 +542,7 @@ const snds=[];const snd=(f,ms,at=0)=>snds.push([f,ms,at]); // 스피커로 낼 �
 const bit=i=>mask>>i&1,all4=v=>T4.every(t=>t.k==v);
 let sg=2;const SL=()=>sg==2?GAME:UTIL,SC=()=>sg==2?Q2.ol:Q2.ut; // 하위 목록이 있는 항목: 2 사격시스템, 3 유틸리티
 const rowAt=i=>SL().length>4?[84+i*41,36]:[90+i*50,44]; // 하위 목록 한 줄의 위쪽 y와 높이
-function sub(g=sg){sg=g;scr='sub';streak=champ=0;const n=SL().length;rect(0,0,W,H,C.bg);rect(0,0,W,40,C.bar);let x=text('F18','전자타겟시스템',14,27,C.line2);x=text('F18',' › ',x,27,SC());text('F24',ITEMS[sg],x,29,C.wht);rect(0,38,W,2,SC());battery();badge();
+function sub(g=sg){sg=g;scr='sub';pvS=null;streak=champ=0;const n=SL().length;rect(0,0,W,H,C.bg);rect(0,0,W,40,C.bar);let x=text('F18','전자타겟시스템',14,27,C.line2);x=text('F18',' › ',x,27,SC());text('F24',ITEMS[sg],x,29,C.wht);rect(0,38,W,2,SC());battery();badge();
   rect(0,288,W,32,C.bar);hintT('↑ ↓ 이동   Enter 선택',14,C.mid);hintT('← ESC 윗메뉴',466,SC(),2);
   rrect(8,46,292,34,7,C.line);text('F18',(sg+1)+'.',22,69,C.mid);text('F18',ITEMS[sg],48,69,C.txt); // 윗목록에서 고른 항목이 뿌리가 되고 아래로 가지가 뻗는다
   for(let i=0;i<n;i++){const[y,h]=rowAt(i);rect(24,y+h/2-1,22,3,SC());if(i==n-1)rect(24,80,3,y+h/2-78,SC());subRow(i)}subPanel();D.q=[];mark(0,0,W,H)}
@@ -587,7 +587,7 @@ function drawEdit(){cut();rect(0,152,W,136,Q.field);text('F18','옵션 수정',1
     if(j){text('F24',ew?es+'연승':'-',310,y+25,ew?C.wht:C.mid,1);if(s&&ew){text('F18','←',150,y+22,es>1?Q.gold:C.line2);text('F18','→',446,y+22,es<ESMAX?Q.gold:C.line2)}}
     else{['없음','1P','2P'].forEach((t,i)=>{const x=176+i*90;rrect(x,y+4,84,24,6,ew==i?[C.mid,Q.p1,Q.p2][i]:C.bg);text('F18',t,x+42,y+22,ew==i?i?C.wht:C.bg:C.mid,1)});if(s){text('F18','←',150,y+22,ew?Q.gold:C.line2);text('F18','→',446,y+22,ew<2?Q.gold:C.line2)}}}cut()}
 function editKey(k){const d=k=='LEFT'||k=='1'||k=='-'?-1:k=='RIGHT'||k=='3'||k=='+'?1:0;
-  if(k=='ESC')setup();else if(k=='ENTER'){if(gm==1){champ=ew;streak=ew?es:0}dT[gm]=ed;setup()}
+  if(k=='ESC')setup();else if(k=='ENTER'){if(gm==1){if(ew!=champ)pvS=null;champ=ew;streak=ew?es:0}dT[gm]=ed;setup()}
   else if(gm==1&&(k=='UP'||k=='5'))er=(er+2)%3;else if(gm==1&&(k=='DOWN'||k=='2'))er=(er+1)%3;
   else if(d){if(er==2)ed=Math.min(DTMAX,Math.max(DTMIN,ed+d));else if(er){if(ew)es=Math.min(ESMAX,Math.max(1,es+d))}else{ew=Math.min(2,Math.max(0,ew+d));if(ew&&!es)es=1}}
   else return;if(k!='ESC'&&k!='ENTER')drawEdit()}
@@ -615,11 +615,11 @@ function hit(i){const t=T4[i];if(scr!='game'||t.go==0||t.k<.8)return false;
   if(gm==4){t.go=0;t.hit=t.dn=clk;snd(329,40);snd(523,40,90);drawCheck();return true}
   if(st!='run'||!bit(i))return false;t.go=0;t.hit=t.dn=clk;down|=1<<i;snd(329,40);snd(523,40,90);if(gm==2)pts++;if(gm==3&&rs<0)rs=clk;
   const s=gm==1&&i>1?1:0;hl[s].push(clk-hr[s]);hr[s]=clk;const m=mask&mine(s);if((down&m)==m){if(gm==3){bank=Math.max(0,bank-drain(rt()));rs=-1;ro++;need[0]=1;mg='';snd(784,70,160)}else if(gm==2){need[0]=1;sets[0]++}else{sets[s]++;if(sets[s]>=cfg[gm][1]){win=s+1;finish(false);return true}need[s]=1}}drawRun();return true}
-function finish(late){over=late;st='end';tEnd=late?limit():clk-t0;if(gm==1&&!late){streak=champ==win?streak+1:1;champ=win}T4.forEach(t=>{if(t.go){t.go=0;t.dn=clk}});eT=clk;shown=false;keep();
+function finish(late){over=late;st='end';tEnd=late?limit():clk-t0;if(gm==1&&!late){if(champ==win)streak++;else{if(streak)pvS=[champ,streak];streak=1;champ=win}}T4.forEach(t=>{if(t.go){t.go=0;t.dn=clk}});eT=clk;shown=false;keep();
   if(late&&gm<2){snd(92,100);snd(92,500,120)}else[523,392,329,261].forEach((f,i)=>snd(f,125,i*175))} // 마지막 타겟이 넘어지는 것까지 보여 준 뒤 step 이 종료 화면을 띄운다
-// 직전 기록: 게임마다 바로 앞판의 결과. 1 대 1 은 자리(1P, 2P)마다 바로 앞에 쏜 사람의 기록(사용자 지시 2026-12-31). 도중에 그만둔 판은 남기지 않고, 다시 켜면 없음
-let pvR=null;const lastR=[null,null,null,null],cond=()=>[...cfg[gm],gm<2?dT[gm]:0].join();
-function keep(){pvR=lastR[gm];lastR[gm]={c:cond(),t:gm==0?over?'시간 초과':sec(tEnd)+'초':gm==2?pts+'점':gm==3?ro+'라운드':[0,1].map(s=>avg(hl[s])+(over?'':win==s+1?' 승':' 패'))}}
+// 직전 기록: 게임마다 바로 앞판의 결과. 1 대 1 은 이전 플레이어의 연승(pvS): 1P가 5연승한 뒤 2P가 이겨 6연승 중이면 '1P 5연승'(사용자 지시 2026-12-31). 도중에 그만둔 판은 남기지 않고, 다시 켜면 없음
+let pvR=null,pvS=null;const lastR=[null,null,null,null],cond=()=>[...cfg[gm],gm<2?dT[gm]:0].join();
+function keep(){if(gm==1)return;pvR=lastR[gm];lastR[gm]={c:cond(),t:gm==0?over?'시간 초과':sec(tEnd)+'초':gm==2?pts+'점':ro+'라운드'}}
 const pvTx=()=>!pvR?'직전 기록 없음':'직전 기록 '+pvR.t+(pvR.c==cond()?'':' (다른 조건)');
 function randStep(){ // 랜덤슈팅의 진행
   if(rs<0){if(need[0]){if(all4(0)){mask=0;raiseFor(0);drawRun()}}else if(T4.every((t,i)=>!bit(i)||t.k>=.8))rs=clk}
@@ -666,7 +666,7 @@ function drawEnd(){shown=true;bk0=clk;bkOn=true;cut();rect(0,40,W,248,C.bg);cons
   if(gm==1){if(streak&&!over)text('F18',streak+'연승',462,132,Q.gold,2);drawDuel()}
   else E[3].forEach(([k,v],i)=>{const x=8+(i&1)*234,y=150+(i>>1)*46;rrect(x,y,230,42,7,C.bar);text('F18',k,x+12,y+28,C.mid);text('F24',v,x+219,y+30,C.wht,2)});cut();hintG()}
 function drawDuel(){for(const s of[0,1]){const x=170+s*152;rrect(x,149,150,26,6,s?Q.p2:Q.p1);text('F24',(s+1)+'P',x+75,171,C.wht,1)} // 1P 와 2P 를 나란히 견준다
-  [['끝낸 세트',s=>sets[s]+' / '+cfg[1][1]],['맞힌 타겟',s=>hl[s].length+' / '+cfg[1][0]*cfg[1][1]],['하나에 평균',s=>avg(hl[s])],['가장 빠름',s=>best(hl[s])],['직전 플레이어',s=>pvR?pvR.t[s]:'없음']].forEach(([k,f],i)=>{const y=178+i*22,g=i==4;rrect(8,y,464,20,5,C.bar);text('F18',k,20,y+16,g?Q.gold:C.mid);for(const s of[0,1])text('F18',f(s),245+s*152,y+16,g?Q.gold:!over&&win==s+1?C.wht:C.txt,1)})}
+  [['끝낸 세트',s=>sets[s]+' / '+cfg[1][1]],['맞힌 타겟',s=>hl[s].length+' / '+cfg[1][0]*cfg[1][1]],['하나에 평균',s=>avg(hl[s])],['가장 빠름',s=>best(hl[s])],['이전 플레이어']].forEach(([k,f],i)=>{const y=178+i*22,g=i==4;rrect(8,y,464,20,5,C.bar);text('F18',k,20,y+16,g?Q.gold:C.mid);if(g)text('F18',pvS?pvS[0]+'P '+pvS[1]+'연승':'기록 없음',321,y+16,Q.gold,1);else for(const s of[0,1])text('F18',f(s),245+s*152,y+16,!over&&win==s+1?C.wht:C.txt,1)})}
 // 0.03초마다 부른다. 그린 것이 있으면 true
 function step(now){clk=now;const dt=Math.min(100,Math.max(0,clk-last));last=clk;if(scr=='util')return utilStep();if(scr!='game'||st=='edit')return false;let r=false;
   for(const t of T4)t.k=t.go?Math.min(1,t.k+dt/UPMS):Math.max(0,t.k-dt/DNMS);
@@ -721,7 +721,7 @@ function tapCalc(x,y){if(y<Y0)return;const Y=y-Y0+scrY,j=doc.findIndex(l=>Y>=l.t
   let t=null,d=1e9;const see=n=>{if((n.t=='n'||n.t=='v')&&!n.c.length){const e=Math.hypot(Math.max(n.x-x,x-n.x-n.w,0),Math.max(n.y-n.a-y,y-n.y-n.b,0));if(e<d){d=e;t=n}}n.c.forEach(see)};see(R0());
   if(t&&t!=cu){if(isE(cu))trimE();at(t)}else if(t)at(t);fx('move');drawDoc();drawHint()} // 다른 줄이나 숫자를 누르면 커서를 그리로 옮긴다
 function keyLit(i){const n=+KEYS[i][0]-1;return scr=='game'&&(st=='run'||gm==4)&&n>=0&&n<4&&T4[n].go==1&&(gm==4||!!bit(n))} // 서 있는 타겟 번호 키에 불을 켠다
-function gameSay(){return GAME[gm].n+'. '+(gm==4?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'옵션 수정. 타겟당 '+ed+'초'+(gm==1?', 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):''):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+optV(j)+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. '+(gm==3?ro+'라운드, 하트 '+hp+'개. ':'')+'선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):gm==3?'끝, '+ro+'라운드 진출':'끝, '+pts+'점')+(atEnd()?gm==1?pvR?'. 직전 플레이어 1P '+pvR.t[0]+', 2P '+pvR.t[1]:'':'. '+pvTx():'')}
+function gameSay(){return GAME[gm].n+'. '+(gm==4?'섬 '+T4.filter(t=>t.go).length+'개, 자동 세우기 '+(reset?'켬':'끔'):st=='edit'?'옵션 수정. 타겟당 '+ed+'초'+(gm==1?', 마지막 승자 '+(ew?ew+'P, '+es+'연승':'없음'):''):st=='set'?GAME[gm].o.map((o,j)=>o[0]+' '+optV(j)+o[3]).join(', '):st=='wait'?'준비':st=='run'?'진행 중. '+(gm==3?ro+'라운드, 하트 '+hp+'개. ':'')+'선 타겟 '+T4.map((t,i)=>bit(i)&&t.go?i+1:'').filter(Boolean).join(', '):gm==0?(over?'시간 초과':'성공, '+sec(tEnd)+'초'):gm==1?(over?'승부 없음':win+'P 승리'):gm==3?'끝, '+ro+'라운드 진출':'끝, '+pts+'점')+(atEnd()?gm==1?pvS?'. 이전 플레이어 '+pvS[0]+'P '+pvS[1]+'연승':'':'. '+pvTx():'')}
 
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
