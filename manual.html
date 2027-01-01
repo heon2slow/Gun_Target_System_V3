@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전자타겟시스템 - 유저 매뉴얼</title><link rel="stylesheet" href="manual.css"></head><body>
+<div class="top"><b>유저 매뉴얼</b><a href="qc.html">QC 매뉴얼</a><a href="index.html">첫 화면으로</a></div>
+<main>
+<h1>전자타겟시스템 유저 매뉴얼</h1>
+<p class="lead">콘트롤러 Numpad21 한 대와 무선 타겟 최대 네 대를 쓰는 방법입니다.</p>
+<div class="note"><b>아직 완성품이 아닙니다.</b> 기기 모양과 단자는 지금 설계를, 화면과 키 조작은 <a href="simulator.html">소프트웨어 시뮬레이션</a>을 기준으로 적었습니다. 기기에 넣을 프로그램은 아직 만들지 않았습니다. <span class="tbd">미정</span> 표시는 정해지지 않았거나 실물로 확인하지 못한 것입니다.</div>
+
+<section class="toc"><h2>차례</h2><ol>
+<li><a href="#safe">안전하게 쓰기</a></li><li><a href="#parts">각 부분의 이름</a></li><li><a href="#ready">처음 준비하기</a></li><li><a href="#power">켜고 끄기, 충전하기</a></li><li><a href="#keys">키와 화면 쓰는 법</a></li><li><a href="#calc">일반 계산기</a></li><li><a href="#score">사격용 계산기</a></li><li><a href="#game">사격모드</a></li><li><a href="#util">유틸리티</a></li><li><a href="#radio">FM 라디오</a></li><li><a href="#target">타겟 쓰기</a></li><li><a href="#store">보관하기</a></li><li><a href="#trouble">이럴 때는</a></li><li><a href="#tbd">아직 정해지지 않은 것</a></li></ol></section>
+
+<section id="safe"><h2>1. 안전하게 쓰기</h2><ul>
+<li>사격할 때는 모두 눈 보호구를 쓰고, 타겟 뒤와 둘레에 사람이 없는지 확인합니다. 쓸 수 있는 총과 탄, 거리는 <span class="tbd">미정</span>입니다.</li>
+<li>타겟을 만지거나 옮길 때는 먼저 타겟의 전원을 끕니다. 표적은 무선 신호로 갑자기 서거나 누울 수 있습니다.</li>
+<li><b>충전에는 5 V만 씁니다.</b> 9 V나 12 V 어댑터를 꽂지 않습니다. 막는 회로가 있지만 실수에 대비한 것입니다.</li>
+<li>배터리는 <b>보호회로가 들어 있는 18650</b>만 씁니다. 거꾸로 넣지 않습니다.</li>
+<li>콘트롤러의 배터리 3개는 서로 나란히 이어져 있습니다. 같은 제품의 새것 3개를 쓰고, 처음 넣기 전에 세 개의 전압 차이가 0.1 V 안인지 확인합니다.</li>
+<li>배터리가 부풀거나, 새거나, 만지기 어렵게 뜨거우면 쓰지 않습니다.</li>
+</ul></section>
+
+<section id="parts"><h2>2. 각 부분의 이름</h2>
+<h3>콘트롤러 앞</h3>
+<div class="fig"><img src="data/man_front.webp" alt="덮개를 연 콘트롤러. 덮개 손잡이, 화면, 키패드, 스피커, 통풍구에 번호가 붙어 있다" width="800" height="820"><ol>
+<li><b>덮개 손잡이</b> 아래 끝을 앞으로 살짝 당기면 걸쇠가 풀립니다.</li>
+<li><b>화면</b> 4인치이고 손가락으로 눌러도 됩니다.</li>
+<li><b>키패드</b> 키 19개. 키마다 불이 들어옵니다.</li>
+<li><b>스피커</b> 키패드와 화면 사이 홈에서 소리가 납니다.</li>
+<li><b>통풍구</b> 양옆에 있습니다. 막지 않습니다.</li></ol></div>
+<ul><li><b>배터리 전압계</b>는 화면 뒤쪽 윗면에 있습니다. 덮개를 닫아도 보이고, 뒷면이 위로 가게 세우면 글자가 바로 읽힙니다.</li><li><b>안테나 보관 자리</b>는 앞에서 볼 때 왼쪽 옆면에 있습니다. 동전으로 여닫습니다.</li></ul>
+<h3>콘트롤러 뒤</h3>
+<div class="fig wide"><img src="data/man_back.webp" alt="콘트롤러 뒷면. 위층 네 개와 아래층 네 개의 단자와 스위치에 번호가 붙어 있다" width="915" height="438"><ol>
+<li><b>FM 안테나 단자</b> 접이식 막대 안테나를 돌려 끼웁니다.</li>
+<li><b>전원 스위치</b> I 쪽을 누르면 켜지고 O 쪽을 누르면 꺼집니다.</li>
+<li><b>모드 선택 손잡이</b> 네 단입니다. 켤 때 한 번만 읽습니다.</li>
+<li><b>볼륨 휠</b> 화면 위쪽에 지금 크기가 나옵니다.</li>
+<li><b>DC 잭</b> 5 V 3 A, 가운데가 +인 어댑터.</li>
+<li><b>충전 USB-C</b> 평소 충전에 씁니다.</li>
+<li><b>Teensy USB</b> 프로그램을 넣을 때만 씁니다. 충전되지 않습니다.</li>
+<li><b>2.4GHz 안테나 단자</b> 타겟과 통신하는 안테나를 끼웁니다.</li></ol></div>
+<h3>타겟</h3>
+<div class="fig"><img src="data/man_tfront.webp" alt="타겟. 표적판, 고무 범퍼, 안테나, 뒤 뚜껑에 번호가 붙어 있다" width="870" height="800"><ol>
+<li><b>표적판</b> 맞으면 뒤로 넘어집니다.</li><li><b>고무 범퍼</b> 넘어지는 충격을 받습니다.</li><li><b>2.4GHz 안테나</b> 콘트롤러와 통신합니다.</li><li><b>뒤 뚜껑</b> 경첩으로 열립니다. 속에 배터리와 타겟 보드가 있습니다.</li></ol></div>
+<div class="fig"><img src="data/man_tback.webp" alt="타겟 뒷면. 안테나 단자, USB 단자, 전원 스위치, 전압표시기에 번호가 붙어 있다" width="465" height="290"><ol>
+<li><b>안테나 단자</b></li><li><b>USB 단자</b> 타겟 배터리를 충전하고 프로그램을 넣습니다.</li><li><b>전원 스위치</b></li><li><b>전압표시기</b> 스위치를 켰을 때만 배터리 전압이 나옵니다.</li></ol></div>
+</section>
+
+<section id="ready"><h2>3. 처음 준비하기</h2>
+<h3>콘트롤러에 배터리 넣기</h3>
+<div class="fig small"><img src="data/man_bottom.webp" alt="콘트롤러 바닥. 배터리 뚜껑과 걸쇠에 번호가 붙어 있다" width="410" height="580"><div><ol>
+<li><b>배터리 뚜껑</b></li><li><b>걸쇠</b></li></ol>
+<p>전원 스위치를 끄고 충전 케이블을 뺀 다음 시작합니다.</p>
+<ul><li>걸쇠의 돌기를 엄지로 기기 앞쪽으로 약 1 mm 밀면서 뚜껑을 들어 올립니다.</li><li>18650 세 개를 모두 같은 방향으로 넣습니다. <b>용수철이 있는 쪽이 −</b>, 볼록한 판이 있는 쪽이 +입니다.</li><li>뚜껑 앞쪽의 걸이 두 개를 먼저 끼우고, 뒤쪽을 눌러 딸깍 소리가 나게 닫습니다.</li></ul></div></div>
+<h3>안테나 끼우기</h3>
+<ul><li>2.4GHz 안테나: 왼쪽 옆면 뚜껑을 동전으로 돌려 열고 안테나를 꺼내, 뒷면 아래층의 단자에 손으로 돌려 끼웁니다.</li>
+<li>FM 안테나: 라디오를 들을 때만 뒷면 위층의 단자에 끼웁니다. 덮개와 부딪히지 않게 옆이 아니라 뒤쪽으로 조금 눕힙니다.</li></ul>
+<div class="note"><b>두 안테나를 바꿔 끼우지 마세요.</b> 단자 모양이 같아서 서로 끼워집니다. 부서지지는 않지만 타겟과 통신하는 거리와 라디오 소리가 나빠집니다.</div>
+<h3>타겟에 배터리 넣기</h3>
+<ul><li>타겟 전원을 끄고 <b>USB 케이블을 뺍니다.</b> USB를 꽂은 채 배터리를 거꾸로 넣으면 보호되지 않습니다.</li><li>표적을 세워 둔 채 뒤 뚜껑을 열고, 보호회로가 있는 18650 한 개를 넣습니다. <b>+가 앞쪽(표적 쪽), 용수철이 있는 −가 뒤쪽</b>입니다. 뺄 때는 앞쪽 끝을 들어 올립니다.</li></ul>
+</section>
+
+<section id="power"><h2>4. 켜고 끄기, 충전하기</h2>
+<ol><li>덮개 손잡이의 아래 끝을 앞으로 살짝 당기면서 덮개를 끝까지(125°) 엽니다. 멈춘 뒤에는 더 밀지 않습니다.</li><li>뒷면의 전원 스위치를 켭니다. 부팅 화면이 지나면 목록이 나옵니다.</li><li>끌 때는 전원 스위치를 끕니다.</li></ol>
+<p>모드 선택 손잡이는 켜기 전에 돌려 놓습니다. 켠 뒤에 돌리면 다음에 켤 때 바뀝니다. 1~4단이 각각 어떤 모드인지는 <span class="tbd">미정</span>입니다.</p>
+<h3>충전</h3>
+<div class="tw"><table><tr><th></th><th>콘트롤러</th><th>타겟</th></tr>
+<tr><th>꽂는 곳</th><td>뒷면 충전 USB-C 또는 DC 잭(5 V 3 A)</td><td>뒷면 USB 단자</td></tr>
+<tr><th>전원 스위치</th><td>켜 있어도, 꺼 있어도 충전됩니다. 쓰면서 충전하면 끝까지 차지 않을 수 있습니다.</td><td><b>꺼야 충전됩니다.</b> 끈 뒤 길게는 25초쯤 지나 충전이 시작됩니다(계산값).</td></tr>
+<tr><th>충전 시간, 완료 표시</th><td><span class="tbd">미정</span></td><td><span class="tbd">미정</span></td></tr></table></div>
+<p>콘트롤러의 전압계는 전원을 켰을 때만 나옵니다. 충전기를 꽂은 동안에는 배터리가 아니라 충전기 쪽 전압이 나옵니다. 화면의 배터리 표시도 같습니다.</p>
+</section>
+
+<section id="keys"><h2>5. 키와 화면 쓰는 법</h2>
+<div class="keys" role="img" aria-label="키 배치. 윗줄부터 7 8 9 나누기 ESC, 4 5 6 곱하기 Mod, 1 2 3 빼기 Enter, FN 0 점 더하기">
+<span><small>a</small>7</span><span><small>b</small>8</span><span><small>c</small>9</span><span><small>√</small>÷</span><span class="e">ESC</span>
+<span><small>[</small>4</span><span><small>↑</small>5</span><span><small>]</small>6</span><span><small>^</small>×</span><span class="m">Mod</span>
+<span><small>←</small>1</span><span><small>↓</small>2</span><span><small>→</small>3</span><span><small>(</small>−</span><span class="g n"><small>:=</small>Enter</span>
+<span class="g">FN</span><span>0</span><span><small>10</small>.</span><span><small>)</small>+</span></div>
+<ul><li>왼쪽 위의 작은 글자는 <kbd>FN</kbd>을 <b>눌렀다 뗀 다음</b> 그 키를 누르면 나옵니다. FN은 바로 다음 키 하나에만 걸리고, 잘못 눌렀으면 한 번 더 눌러 풉니다.</li></ul>
+<div class="tw"><table><tr><th>하고 싶은 것</th><th>키</th><th>화면</th></tr>
+<tr><td>목록에서 위아래로</td><td><kbd>5</kbd> <kbd>2</kbd></td><td>줄을 한 번 누름</td></tr>
+<tr><td>고르기, 들어가기</td><td><kbd>Enter</kbd> (하위 메뉴는 <kbd>3</kbd>도 됨)</td><td>고른 줄을 한 번 더 누름</td></tr>
+<tr><td>하위 메뉴에서 윗메뉴로</td><td><kbd>ESC</kbd> 또는 <kbd>1</kbd></td><td>위쪽 제목을 누름</td></tr>
+<tr><td>직전에 넣은 것 지우기</td><td><kbd>ESC</kbd> 짧게</td><td>아래쪽 ESC 글자를 누름</td></tr>
+<tr><td>기능에서 나가기</td><td><b><kbd>ESC</kbd> 1초 이상</b></td><td>제목이나 ESC 글자를 1초 누름</td></tr>
+<tr><td>옵션 열기</td><td><kbd>FN</kbd> 다음 <kbd>Mod</kbd></td><td>아래쪽 Fn+Mod 글자를 누름</td></tr></table></div>
+<p>기능에서 나갈 때 내용이 남아 있으면 첫 번째 길게 누르기는 지우기만 하고, 한 번 더 길게 눌러야 나갑니다. 화면 맨 아래 줄에 지금 쓸 수 있는 키가 늘 나옵니다.</p>
+</section>
+
+<section id="calc"><h2>6. 일반 계산기</h2>
+<div class="fig"><img src="data/man_calc.webp" alt="일반 계산기 화면. 여러 줄의 식과 결과, 분수가 보인다" width="480" height="320"><div><p>식을 종이에 쓰는 모양 그대로 넣습니다. 50줄까지 쓰고, 앞줄의 값을 고치면 아래 줄도 다시 계산합니다.</p>
+<ul><li><kbd>Enter</kbd> 계산하고 다음 줄로</li><li><kbd>FN</kbd> <kbd>Enter</kbd> 값 넣기(:=). 예: <b>a := 5</b></li><li><kbd>FN</kbd> 다음 <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> 변수 a, b, c</li></ul></div></div>
+<ul><li><kbd>÷</kbd>를 거듭 누르면 ÷ → 분수 → / 차례로 바뀝니다. <kbd>×</kbd>는 ×와 ·, <kbd>FN</kbd> <kbd>×</kbd>는 거듭제곱과 루트가 번갈아 나옵니다.</li>
+<li>숫자에 붙여 쓴 <b>2a</b>는 이름이 2a인 변수입니다. 곱하려면 <b>2×a</b>로 씁니다.</li>
+<li>방정식: <b>a² := 4</b>처럼 쓰면 a를 구합니다.</li>
+<li>행렬: <kbd>FN</kbd> <kbd>4</kbd>로 시작하고 다음 행으로 갈 때도 누릅니다. 다음 열은 <kbd>Mod</kbd>, 끝낼 때 <kbd>FN</kbd> <kbd>6</kbd>.</li>
+<li><kbd>ESC</kbd> 짧게: 직전 입력 지우기. 길게: 그 줄 지우기. 빈 줄에서 길게: 나가기.</li>
+<li><kbd>FN</kbd> <kbd>ESC</kbd>: 모든 줄과 변수 지우기. 먼저 묻고, <kbd>Enter</kbd>를 눌러야 지웁니다.</li>
+<li>옵션: 효과음, 세 자리마다 쉼표. 결과는 소수 다섯째 자리까지 나옵니다.</li></ul></section>
+
+<section id="score"><h2>7. 사격용 계산기</h2>
+<div class="fig"><img src="data/man_score.webp" alt="사격점수 계산기 화면. 점수 일곱 개와 총점 63점이 보인다" width="480" height="320"><div><p>한 발 점수를 0~10으로 차례대로 누르면 총점, 평균, 최고, 최저가 바로 나옵니다.</p>
+<ul><li>10점은 <kbd>.</kbd> 한 번, 또는 <kbd>1</kbd> <kbd>0</kbd></li><li>1점 다음에 0점을 넣으려면 사이에 <kbd>+</kbd></li><li>발수는 옵션에서 1~20발(처음 10발)</li></ul></div></div>
+<ul><li>다 쏘기 전에 <kbd>Enter</kbd>를 누르면 <b>남은 발은 모두 0점</b>이 됩니다. 바로 <kbd>ESC</kbd>를 누르면 되돌립니다.</li>
+<li>고치기: <kbd>FN</kbd> <kbd>1</kbd>로 앞 점수로 가서 숫자를 다시 누르거나, <kbd>FN</kbd> <kbd>5</kbd>와 <kbd>FN</kbd> <kbd>2</kbd>로 1점씩 바꿉니다. 끝나면 <kbd>Enter</kbd>.</li>
+<li>새로 시작: <kbd>FN</kbd> <kbd>ESC</kbd>를 누르고 <kbd>Enter</kbd>.</li>
+<li>점수는 목록으로 나가거나 전원을 끄면 지워집니다.</li></ul></section>
+
+<section id="game"><h2>8. 사격모드</h2>
+<div class="shots"><figure><img src="data/man_games.webp" alt="사격모드 목록" width="480" height="320"><figcaption>사격모드 목록</figcaption></figure><figure><img src="data/man_ta_run.webp" alt="타임어택 진행 화면" width="480" height="320"><figcaption>타임어택을 하는 중</figcaption></figure></div>
+<ol><li>게임을 고르고 타겟 수 같은 조건을 정합니다. <kbd>5</kbd> <kbd>2</kbd>로 줄, <kbd>1</kbd> <kbd>3</kbd>으로 값을 바꿉니다.</li><li><kbd>Enter</kbd>를 누르면 타겟이 모두 눕습니다.</li><li>2~7초 뒤 신호음이 울리고 타겟이 섭니다. 그때부터 쏩니다.</li><li>끝나면 결과가 나옵니다. 아무 키나 누르면 조건 화면으로 돌아갑니다.</li></ol>
+<div class="tw"><table><tr><th>게임</th><th>하는 방법</th><th>정할 수 있는 것 (처음 값)</th></tr>
+<tr><td>타임어택</td><td>모두 쓰러뜨리는 데 걸린 시간을 잽니다.</td><td>타겟 1~4개(4), 1~4세트(1), 타겟당 시간 1~30초(7)</td></tr>
+<tr><td>1 대 1 대전</td><td>자기 타겟을 먼저 다 쓰러뜨리면 이깁니다. 1P는 타겟 1·2, 2P는 3·4. 연승을 셉니다.</td><td>한 사람 타겟 1~2개(2), 1~4세트(1), 타겟당 시간 1~30초(7)</td></tr>
+<tr><td>하이스코어</td><td>정한 시간 동안 몇 개나 맞히는지 셉니다.</td><td>타겟 1~4개(4), 5~30초(15)</td></tr>
+<tr><td>랜덤슈팅</td><td>무작위로 서는 타겟을 맞혀 몇 라운드까지 가는지 봅니다. 늦게 맞힐수록 전체 시간이 빨리 줄고, 제때 못 맞히면 하트가 하나 줄어듭니다.</td><td>라운드 타겟 1~2개(1), 하트 1~5개(3), 난이도 5단계(보통)</td></tr>
+<tr><td>서바이벌</td><td>자기 번호 타겟을 쏩니다. 라운드마다 못 맞힌 사람이 탈락하고 마지막 한 명이 이깁니다.</td><td>2~4명(4), 1~4세트(2), 타겟당 시간 1~60초(20)</td></tr>
+<tr><td>타겟 점검</td><td>타겟을 하나씩 세우고 눕혀 상태를 봅니다. 쏘기 전에 해 보면 좋습니다.</td><td>없음</td></tr></table></div>
+<p>타겟당 시간은 조건 화면에서 <kbd>FN</kbd> <kbd>Mod</kbd>로 바꿉니다. 그만두려면 <kbd>ESC</kbd>를 1초 누릅니다.</p></section>
+
+<section id="util"><h2>9. 유틸리티</h2>
+<div class="tw"><table><tr><th>기능</th><th>쓰는 법</th></tr>
+<tr><td>스톱워치</td><td><kbd>Enter</kbd> 시작과 멈춤, <kbd>Mod</kbd> 구간 기록(99개까지), <kbd>ESC</kbd> 길게 처음으로</td></tr>
+<tr><td>타이머</td><td>숫자를 누르면 분과 초가 됩니다(<kbd>1</kbd> <kbd>3</kbd> <kbd>0</kbd> = 1분 30초). <kbd>Enter</kbd> 시작과 멈춤, <kbd>ESC</kbd> 짧게 같은 시간으로 다시 시작</td></tr>
+<tr><td>반응속도</td><td><kbd>Enter</kbd>를 누르고 기다리다가 신호가 나면 아무 키나 누릅니다. 처음에는 5번 재고 평균을 냅니다. 옵션에서 1~10번으로 바꿉니다. 미리 누르면 기록에 50 ms를 더합니다(옵션에서 변경).</td></tr>
+<tr><td>주사위</td><td>1~6개(처음 2개)를 고르고 <kbd>Enter</kbd></td></tr>
+<tr><td>랜덤 뽑기</td><td>1부터 정한 수(2~99)까지 <kbd>Enter</kbd>마다 하나씩 겹치지 않게 뽑습니다.</td></tr></table></div></section>
+
+<section id="radio"><h2>10. FM 라디오</h2>
+<ol><li>뒷면 위층 단자에 막대 안테나를 끼우고 마디를 끝까지 폅니다.</li><li>충전 케이블을 뺍니다. <b>라디오는 배터리로만 듣도록</b> 만들었습니다. 충전기를 꽂으면 잡음이 섞일 수 있습니다.</li><li>방송을 고르는 화면과 키는 아직 만들지 않았습니다. <span class="tbd">미정</span></li><li>다 들었으면 마디를 접고 안테나를 빼서 따로 보관합니다.</li></ol></section>
+
+<section id="target"><h2>11. 타겟 쓰기</h2>
+<ol><li>평평한 곳에 놓고 안테나를 위로 세웁니다.</li><li>뒷면 전원 스위치를 켜고 전압표시기를 봅니다. 3.5 V보다 낮으면 충전합니다.</li><li>콘트롤러의 <b>사격모드 → 타겟 점검</b>에서 타겟이 서고 눕는지 확인합니다.</li><li>사격 뒤에는 전원을 끕니다.</li></ol>
+<h3>표적이 똑바로 서지 않을 때</h3><p>뒤 뚜껑을 열고 타겟 보드 앞쪽의 작은 가변저항을 십자 드라이버로 조금씩 돌려 맞춥니다. 가운데가 0°이고 양쪽으로 15°까지 바뀝니다. 서보에 손가락이 끼지 않게 조심합니다.</p>
+<p>타겟 번호(1~4)를 정하는 방법은 <span class="tbd">미정</span>입니다.</p></section>
+
+<section id="store"><h2>12. 보관하기</h2><ul>
+<li>FM 안테나를 빼고 전원을 끕니다.</li><li>2.4GHz 안테나는 옆면 보관 자리에 넣고, 뚜껑을 동전으로 끝까지 돌려 잠급니다.</li><li>덮개를 눌러 딸깍 소리가 나게 닫습니다.</li><li>오래 쓰지 않을 때는 콘트롤러와 타겟에서 배터리를 뺍니다.</li><li>뜨거운 차 안, 물기 있는 곳, 햇빛이 바로 드는 곳에 두지 않습니다. 방수 제품이 아닙니다.</li></ul></section>
+
+<section id="trouble"><h2>13. 이럴 때는</h2>
+<div class="tw"><table><tr><th>증상</th><th>확인할 것</th></tr>
+<tr><td>켜지지 않는다</td><td>배터리 방향과 전압을 봅니다. 충전기를 꽂고 다시 켜 봅니다. 그래도 안 되면 셀 퓨즈를 확인합니다(QC 매뉴얼).</td></tr>
+<tr><td>컴퓨터에 꽂았는데 기기가 보이지 않는다</td><td>Teensy USB로는 전원이 들어오지 않습니다. 전원 스위치를 켠 다음 꽂습니다.</td></tr>
+<tr><td>콘트롤러가 충전되지 않는다</td><td>Teensy USB가 아니라 충전 USB-C에 꽂았는지 봅니다. 5 V 충전기와 굵고 짧은 케이블로 바꿔 봅니다.</td></tr>
+<tr><td>타겟이 충전되지 않는다</td><td>타겟 전원을 껐는지 봅니다. 끄고 25초 넘게 기다립니다.</td></tr>
+<tr><td>타겟이 반응하지 않는다</td><td>타겟 전원과 전압, 두 기기의 2.4GHz 안테나가 맞는 단자에 단단히 끼워졌는지 봅니다. 가까이 옮겨 타겟 점검을 해 봅니다.</td></tr>
+<tr><td>표적이 서다 말거나 떨린다</td><td>배터리를 충전합니다. 표적이나 힌지에 걸리는 것이 없는지 봅니다.</td></tr>
+<tr><td>소리가 작거나 나지 않는다</td><td>볼륨 휠을 돌려 화면의 숫자를 봅니다. 기능마다 효과음 옵션이 꺼졌는지도 봅니다.</td></tr>
+<tr><td>키를 눌러도 다른 글자가 나온다</td><td>FN이 걸려 있을 수 있습니다. <kbd>FN</kbd>을 한 번 더 눌러 풉니다.</td></tr>
+<tr><td>라디오 잡음이 심하다</td><td>FM 안테나 단자에 끼웠는지, 끝까지 폈는지 봅니다. 충전 케이블을 빼고 창가로 옮깁니다.</td></tr>
+<tr><td>덮개가 저절로 내려온다</td><td>힌지를 조이는 정도를 다시 맞춰야 합니다(QC 매뉴얼).</td></tr></table></div></section>
+
+<section id="tbd"><h2>14. 아직 정해지지 않은 것</h2><ul>
+<li>기기에 넣을 프로그램 전체. 지금은 시뮬레이션만 있습니다.</li><li>모드 선택 손잡이 1~4단의 내용, 설정 화면, 기록 저장</li><li>라디오 방송을 고르는 화면</li><li>타겟 번호를 정하는 방법, 통신되는 거리</li><li>배터리로 쓰는 시간, 충전 시간, 충전 완료를 알리는 방법</li><li>쓸 수 있는 총과 탄, 사격 거리</li></ul></section>
+</main></body></html>

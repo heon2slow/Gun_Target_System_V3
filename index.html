@@ -16,14 +16,17 @@ nav div{padding:14px 16px 16px}nav b{display:block;font-size:19px;color:var(--ac
 @media(max-width:640px){nav{grid-template-columns:1fr;gap:12px;margin:20px 0 16px}nav a,nav .soon{flex-direction:row}nav img,nav .soon i{width:42%;flex:none;border-bottom:0;border-right:1px solid var(--line)}nav div{padding:12px 14px;align-self:center}}
 </style></head><body><main>
 <h1>전자타겟시스템</h1>
-<p>Numpad21은 사격 계산기 기능을 갖추고, 무선으로 타겟까지 제어하는 접이식 콘트롤러입니다. 이곳에서는 콘트롤러와 새로 추가한 타겟의 3D 모델링을 볼 수 있습니다. 콘트롤러는 덮개를 여닫고 조립 순서와 배선 연결을 확인할 수 있고, 타겟은 표적을 눕히고 세우거나 뒤 뚜껑을 여닫을 수 있습니다.</p>
+<p>Numpad21은 사격 계산기 기능을 갖추고, 무선으로 타겟까지 제어하는 접이식 콘트롤러입니다. 이곳에서는 콘트롤러와 새로 추가한 타겟의 3D 모델링을 볼 수 있습니다. 콘트롤러는 덮개를 여닫고 조립 순서와 배선 연결을 확인할 수 있고, 타겟은 표적을 눕히고 세우거나 뒤 뚜껑을 여닫을 수 있습니다. 쓰는 방법과 검사 방법은 맨 아래 매뉴얼에 있습니다.</p>
 <nav>
 <a href="viewer.html"><img src="data/thumb_case.webp" alt="" width="640" height="480"><div><b>콘트롤러 기구모델링</b><span>접이식 케이스와 그 안에 들어가는 부품 전체입니다. 덮개를 여닫고, 조립 순서를 한 단계씩 볼 수 있습니다.</span></div></a>
 <a href="viewer.html?v=target"><img src="data/thumb_target.webp" alt="" width="640" height="480"><div><b>타겟 기구모델링</b><span>콘트롤러가 무선으로 제어하는 타겟입니다. 서보로 표적을 눕히고 세우며, 뒤 뚜껑을 열면 타겟 보드와 배터리가 보입니다.</span></div></a>
 <a href="viewer.html?v=control"><img src="data/thumb_control.webp" alt="" width="640" height="480"><div><b>콘트롤 보드</b><span>기기의 본체 회로판입니다. 배터리 충전과 전원을 맡고, 키패드·화면·소리·무선 신호를 한곳에서 연결합니다. 두뇌인 Teensy와 모듈을 꽂기 전, 주문해서 받는 상태의 모습입니다.</span></div></a>
 <a href="viewer.html?v=keypad"><img src="data/thumb_keypad.webp" alt="" width="640" height="480"><div><b>키패드 보드</b><span>키 19개가 눌렸는지 읽는 회로판입니다. 키마다 스위치를 끼우는 소켓과 다이오드, RGB LED가 하나씩 있고, 케이블 하나로 콘트롤 보드에 연결합니다.</span></div></a>
 <a href="viewer.html?v=tboard"><img src="data/thumb_tboard.webp" alt="" width="640" height="480"><div><b>타겟 보드</b><span>타겟 안에 들어가는 회로판입니다. 18650 배터리 하나로 나노, 무선모듈, 서보를 움직입니다. 서보 전원을 따로 만들어 다른 부품이 덜 흔들립니다. 나노와 무선모듈을 붙이기 전의 모습입니다.</span></div></a>
+<a href="viewer.html?v=radio"><img src="data/thumb_radio.webp" alt="" width="640" height="480"><div><b>라디오 쪽보드</b><span>콘트롤러로 FM 라디오를 듣게 해 주는 작은 회로판입니다. 콘트롤 보드와 케이블 세 개로 연결합니다. 라디오 모듈과 안테나 케이블을 붙이기 전의 모습입니다.</span></div></a>
 <a href="simulator.html"><img src="data/thumb_sim.webp" alt="" width="640" height="480"><div><b>소프트웨어 시뮬레이션</b><span>콘트롤러에 들어갈 프로그램을 미리 써 보는 화면입니다. 4인치 화면 아래 키패드를 눌러 부팅부터 목록 선택까지 해 볼 수 있습니다.</span></div></a>
+<a href="manual.html"><img src="data/thumb_manual.webp" alt="" width="640" height="480"><div><b>유저 매뉴얼</b><span>콘트롤러와 타겟을 준비하고, 충전하고, 쓰는 방법입니다. 키 조작과 게임 설명, 문제가 생겼을 때 확인할 것도 있습니다.</span></div></a>
+<a href="qc.html"><img src="data/thumb_qc.webp" alt="" width="640" height="480"><div><b>QC 매뉴얼</b><span>부품이 들어왔을 때부터 완성까지 차례로 확인하는 검사표입니다. 잰 값과 결과를 적고 인쇄할 수 있습니다.</span></div></a>
 </nav>
 </main>
 <script>

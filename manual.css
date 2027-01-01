@@ -1,0 +1,23 @@
+:root{color-scheme:light;--ink:#1d2329;--sub:#59636e;--line:#cfd5db;--bg:#eef1f4;--acc:#0b6bcb;--warn:#9a3412;--wbg:#fff4e8}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;padding:8px 20px}
+.top b{flex:1;font-size:17px}.top a,.btn{font:inherit;font-size:14px;color:var(--acc);background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;text-decoration:none;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+.top a:hover,.btn:hover{border-color:var(--acc)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1060px;margin:0 auto;padding:28px 20px 60px}a{color:var(--acc)}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.3;margin:0 0 8px}.lead{color:var(--sub);margin:0 0 20px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px 24px;margin:0 0 18px}
+h2{font-size:21px;line-height:1.4;margin:0 0 12px}h3{font-size:17px;margin:22px 0 6px}p{margin:0 0 10px}ul,ol{margin:0 0 12px;padding-left:24px}li{margin:3px 0}
+.toc ol{columns:2;column-gap:32px;margin:0}.toc li{break-inside:avoid}
+.note{background:var(--wbg);border:1px solid #f0c9a0;border-radius:6px;padding:10px 14px;margin:0 0 14px}.note b{color:var(--warn)}
+.fig{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start;margin:10px 0 8px}.fig img,.shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
+.fig.small{grid-template-columns:minmax(0,280px) minmax(0,1fr)}.fig.wide{grid-template-columns:1fr}.fig ol{list-style:none;padding:0;margin:0;counter-reset:n}.fig.wide ol{columns:2;column-gap:28px}
+.fig li{counter-increment:n;position:relative;padding-left:36px;margin:0 0 8px;break-inside:avoid}.fig li:before{content:counter(n);position:absolute;left:0;top:2px;width:25px;height:25px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;font-weight:700;line-height:25px;text-align:center}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0 14px}.shots figure{margin:0}.shots figcaption{font-size:14px;color:var(--sub);margin-top:4px}
+.tw{overflow-x:auto;margin:0 0 12px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:#f5f7f9;font-weight:700}
+kbd{font:600 14px/1 inherit;font-family:inherit;border:1px solid #aab3bc;border-bottom-width:2px;border-radius:5px;padding:2px 7px;background:#fafbfc;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;margin:8px 0 14px}.keys span{position:relative;border:1px solid #b9c1c9;border-radius:7px;background:#fff;min-height:56px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.keys small{position:absolute;left:7px;top:3px;font-size:13px;line-height:1.3;color:var(--acc);font-weight:700}.keys .e{background:#d3261c;color:#fff;font-size:16px}.keys .g{background:#878f97;color:#fff;font-size:16px}.keys .g small,.keys .e small{color:#fff}.keys .n{grid-row:span 2}.keys .m{font-size:16px}
+.tbd{display:inline-block;font-size:13px;font-weight:700;color:var(--warn);background:var(--wbg);border:1px solid #f0c9a0;border-radius:4px;padding:0 6px;white-space:nowrap}
+@media(max-width:720px){.fig,.fig.small,.shots{grid-template-columns:1fr}.fig.wide ol,.toc ol{columns:1}section{padding:18px 16px}main{padding:20px 12px 40px}.top{padding:8px 12px}}
+@media print{body{background:#fff;font-size:11pt}.top,.noprint{display:none!important}section{border:0;padding:0;margin:0 0 14pt}main{max-width:none;padding:0}h2,h3{break-after:avoid}tr,.fig,figure{break-inside:avoid}}
