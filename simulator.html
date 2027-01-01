@@ -192,7 +192,10 @@ function calcReset(){doc=[newLine()];li=0;scrY=0;note='';caret=true;at(doc[0].r.
 const touch=()=>{doc[li].res=null;doc[li].ok=false};        // 식을 고치면 결과를 지운다
 // 커서가 있던 자리의 조각을 괄호로 묶기
 const wrap=(k,au)=>{const q=nd('q','',[row_(...k)]);q.ok=true;q.au=au;return q};
-function take(){const k=selN.length?selN:[cu],r=k[0].p,i=ix(k[0]);del(r,i,k.length);return[k,r,i]}
+// 2a 처럼 붙은 변수는 한 덩어리로: ^ √ ( 분수는 a 만이 아니라 2a 전체에 적용한다(사용자 결정 2027-01-02)
+function whole_(n){const c=n.p.c,i=ix(n);return i&&pair(c[i-1],n)?[c[i-1],n]:c[i+1]&&pair(n,c[i+1])?[n,c[i+1]]:[n]}
+const bunch=()=>selN.length>1?selN:whole_(selN[0]||cu);
+function take(w){const k=w?bunch():selN.length?selN:[cu],r=k[0].p,i=ix(k[0]);del(r,i,k.length);return[k,r,i]}
 function cell(){const m=up(cu,'m');return m&&!selN.length?{m,r:ix(cu.p),c:ix(cu)}:null}
 // 연산자가 있어야 할 자리: 두 값 사이의 연산자 위, 또는 그 연산자를 지운 빈칸. 여기에 값을 넣으면 '2 2'처럼 나란히 붙으므로 막는다
 function opSpot(){const r=cu.p,i=ix(cu),a=r.c[i-1],b=r.c[i+1];return r.t=='r'&&!cell()&&(isO(cu)||isE(cu))&&!!a&&!!b&&!isO(a)&&(!isO(b)&&!isE(b))}
@@ -203,6 +206,7 @@ function putNum(d){if(!selN.length&&opSpot())return say_('이 자리에는 연�
   else{const n=num(d);repl(cu,n);at(n)}}                  // 다른 덩어리 위에서 숫자를 누르면 그 덩어리를 바꾼다
 function putVar(c){if(!selN.length&&opSpot())return say_('이 자리에는 연산자를 넣으세요');touch();if(selN.length)drop();if(cu.t=='v'){if(cu.v.length<8)cu.v+=c;return}const n=vr(c);if(cell()&&cu.v){cu.t='v';cu.v+=c;return} // 행렬 칸은 한 덩어리로
   
+  const vn=cu.p.c[ix(cu)+1];if(cu.t=='n'&&cu.v!=''&&vn&&vn.t=='v'){if(vn.v.length<8)vn.v=c+vn.v;at(vn);return}
   if(cu.t=='n'&&cu.v!=''||cu.t=='o')ins(cu.p,ix(cu)+(isO(cu)&&!ix(cu)&&cu.p.c[1]&&!isE(cu.p.c[1])?0:1),n);else repl(cu,n);at(n)}
 function drop(){const[,r,i]=take(),n=num('');ins(r,i,n);at(n)}
 function neg(n){if(up(n,'p')&&n.p.p.t=='p'&&n.p==n.p.p.c[1]){n.v='-';at(n);return}const k=num('-'),q=wrap([k]);repl(n,q);at(k)} // 음수는 괄호 안에, 지수에서는 괄호 없이
@@ -213,7 +217,7 @@ function putOp(c){
   if(isE(n)){
     if(isO(pv,'*')&&c=='*'){pv.d=!pv.d;return}                 // × 를 거듭 누르면 × 와 · 가 바뀐다
     if(isO(pv,'/')&&c=='/'){if(pv.d)pv.d=false;else{del(r,i);frac(pv)}return} // ÷ 를 거듭 누르면 ÷ → 분수 → / → ÷
-    if(c=='/'&&r.p&&r.p.t=='f'&&r==r.p.c[1]&&r.c.length==1){const f=r.p,k=f.c[0].c,o=op('/'),e=num('');o.d=true;repl(f,k.length>1?wrap(k):k[0],o,e);at(e);return}
+    if(c=='/'&&r.p&&r.p.t=='f'&&r==r.p.c[1]&&r.c.length==1){const f=r.p,k=f.c[0].c,o=op('/'),e=num('');o.d=true;repl(f,...(k.length==2&&pair(k[0],k[1])?k:[k.length>1?wrap(k):k[0]]),o,e);at(e);return}
     if(pv&&!isO(pv)){if(nx&&!isO(nx)){const o=op(c);repl(n,o);at(o)}return}
     if(c=='-')neg(n);return}
   if(isO(n)){if(n.v==':=')return;if(c=='/'&&n.v=='/'){if(n.d)n.d=false;else frac(n);return}
@@ -221,20 +225,20 @@ function putOp(c){
   if(n.v=='-')return;const o=op(c);if(nx&&!isO(nx)){ins(r,i+1,o);at(o);return}
   const e=num('');ins(r,i+1,o,e);at(e)}
 function frac(o){const r=o.p,i=ix(o),a=r.c[i-1],b=r.c[i+1];if(!a||isO(a))return;if(depth(o,'f')>=DEEP){at(o);return say_('분수는 세 겹까지 쓸 수 있습니다')}
-  if(hasM(a)||b&&hasM(b)){at(o);return say_('행렬은 분수에 넣을 수 없습니다')}const kb=b&&!isO(b),up_=a.t=='q'&&a.au?a.c[0].c:[a],dn=kb?b:num('');
-  del(r,i-1,kb?3:2);const f=nd('f','',[row_(...up_),row_(dn)]);ins(r,i-1,f);at(endOf(dn))}
+  if(hasM(a)||b&&hasM(b)){at(o);return say_('행렬은 분수에 넣을 수 없습니다')}const kb=b&&!isO(b),A=whole_(a),B=kb?whole_(b):[num('')],up_=a.t=='q'&&a.au?a.c[0].c:A,dn=B[B.length-1],j=i-A.length;
+  del(r,j,A.length+1+(kb?B.length:0));const f=nd('f','',[row_(...up_),row_(...B)]);ins(r,j,f);at(endOf(dn))}
 function putPow(){touch();if(!selN.length){
     if(isE(cu)&&cu.p.p&&cu.p.p.t=='p'&&cu.p==cu.p.p.c[1]&&cu.p.c.length==1){const w=cu.p.p,k=bare(w.c[0]),s=root_(k);repl(w,s);at(endOf(s.c[1]));return} // ^ 를 거듭 누르면 루트로
     if(isE(cu)||isO(cu)||cu.v=='-')return say_('거듭제곱할 값이 없습니다')}
   if(cell())return say_('행렬 안에서는 숫자와 변수만 쓸 수 있습니다');const k0=selN.length?selN:[cu];if(k0.some(n=>isO(n,':=')))return;if(k0.some(hasM))return say_('행렬은 거듭제곱할 수 없습니다');if(depth(k0[0],'p')>=DEEP)return say_('거듭제곱은 세 겹까지 쓸 수 있습니다');
-  const[k,r,i]=take(),e=num(''),b=k.length>1||'fps'.includes(k[0].t)?wrap(k,true):k[0];ins(r,i,nd('p','',[row_(b),row_(e)]));at(e)}
+  const[k,r,i]=take(1),e=num(''),b=k.length>1||'fps'.includes(k[0].t)?wrap(k,true):k[0];ins(r,i,nd('p','',[row_(b),row_(e)]));at(e)}
 const bare=r=>r.c.length==1&&r.c[0].t=='q'&&r.c[0].au?r.c[0].c[0].c:r.c;
 const root_=k=>nd('s','',[row_(num('2')),row_(...k)]);
 function putRoot(){if(!selN.length&&opSpot())return say_('이 자리에는 연산자를 넣으세요');touch();if(cell())return say_('행렬 안에서는 숫자와 변수만 쓸 수 있습니다');const k0=selN.length?selN:[cu];if(k0.some(n=>isO(n,':='))||!selN.length&&isO(cu))return;if(k0.some(hasM))return say_('행렬에는 루트를 씌울 수 없습니다');if(depth(k0[0],'s')>=DEEP)return say_('루트는 세 겹까지 쓸 수 있습니다');
-  const[k,r,i]=take(),s=root_(k);ins(r,i,s);at(startOf(s.c[1]))}
+  const[k,r,i]=take(1),s=root_(k);ins(r,i,s);at(startOf(s.c[1]))}
 function putParen(){if(!selN.length&&opSpot())return say_('이 자리에는 연산자를 넣으세요');touch();if(cell())return say_('행렬 안에서는 숫자와 변수만 쓸 수 있습니다');if(selN.some(n=>isO(n,':=')))return;
   if(!selN.length&&(isE(cu)||isO(cu))){const e=num(''),q=wrap([e]);q.ok=false;if(isE(cu))repl(cu,q);else ins(cu.p,ix(cu)+1,q);at(e);return}
-  const[k,r,i]=take(),q=wrap(k);ins(r,i,q);at(q,'close')}    // 값이 있으면 그 값을 괄호로 묶는다
+  const[k,r,i]=take(1),q=wrap(k);ins(r,i,q);at(q,'close')}    // 값이 있으면 그 값을 괄호로 묶는다
 function closeParen(){if(selN.length)return putParen();const q=up(cu,'q');if(!q)return;if(!q.ok&&open_(q.c[0]))return say_('괄호 안의 식을 마저 쓰세요');q.ok=true;at(q,'close')}
 function putColon(){const r=R0();if(blank(r))return;if(colon(r)>=0)return say_('한 줄에는 :=를 하나만 쓸 수 있습니다');if(stuck())return;touch();const e=num('');ins(r,r.c.length,op(':='),e);at(e)}
 // 행렬: [ 시작과 다음 행, Mod 다음 열, ] 완성
