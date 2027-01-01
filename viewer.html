@@ -782,9 +782,9 @@ let rl1=null;const rlw=()=>rl1!='0',rlsay=on=>{rl1=on?'1':'0';rlset(on)};
 /* 사실적인 렌더링을 끌지 묻는다: 기종을 정해 두지 않고 실제로 그려 보니 느릴 때만(사용자 지시 2026-12-31). 한 번 고르면 그 화면에서는 다시 묻지 않는다 */
 const rlask=()=>{if($('lq'))return;rlset(false);const q=document.createElement('div');q.id='lq';q.setAttribute('role','dialog');q.setAttribute('aria-modal','true');q.setAttribute('aria-labelledby','lqt');q.innerHTML='<div><b id="lqt">사실적인 렌더링을 끌까요?</b><p>이 기기에서는 화면이 느리게 그려지고 있습니다. 끄면 단순한 화면으로 바뀌는 대신 더 부드럽게 움직입니다. 나중에 환경 버튼에서 언제든 바꿀 수 있습니다.</p><div class="row"><button class="main">끄고 보기</button><button>켜고 보기</button></div></div>';
  $('view').append(q);const[a,b]=q.querySelectorAll('button'),end=on=>{q.remove();rlsay(on)};a.onclick=()=>end(false);b.onclick=()=>end(true);q.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')end(false);if(e.key=='Tab'){e.preventDefault();(document.activeElement==a?b:a).focus()}};setTimeout(()=>a.focus(),0)};
-/* 한 장 그리는 시간의 가운데 값이 초당 15장보다 느리면 느린 것. 셰이더를 준비하는 처음 3장은 뺀다 */
+/* 한 장 그리는 시간의 가운데 값이 초당 10장보다 느리면 느린 것. 셰이더를 준비하는 처음 3장은 뺀다 */
 rlask1=()=>rl1==null&&self==top&&rlq.k<14;
-rlslow=d=>{if(rl1!=null||self!=top||!RL.on)return;if(++rlq.k<=3)return;rlq.push(d);if(rlq.length>9)rlq.shift();if(rlq.length==9&&[...rlq].sort((a,b)=>a-b)[4]>1/15)rlask()};
+rlslow=d=>{if(rl1!=null||self!=top||!RL.on)return;if(++rlq.k<=3)return;rlq.push(d);if(rlq.length>9)rlq.shift();if(rlq.length==9&&[...rlq].sort((a,b)=>a-b)[4]>1/10)rlask()};
 document.addEventListener('visibilitychange',()=>{rlq.length=rlq.k=0;rlk=false});
 if(!RL)rlno();else if(SS.get('rl0'))rlset(false);else rlset(rlw());
 SS.set('rl0');$('rl').onchange=e=>rlsay(e.target.checked);
