@@ -182,7 +182,7 @@ const up=(n,t)=>{for(n=n.p;n;n=n.p)if(n.t==t)return n;return null}; // 가장 �
 const depth=(n,t)=>{let k=0;for(;n;n=n.p)if(n.t==t)k++;return k};
 const hasM=n=>n.t=='m'||n.c.some(hasM),colon=r=>r.c.findIndex(n=>isO(n,':='));
 const say_=m=>{doc[li].err=m};
-function open_(n){return n.t=='o'?false:n.t=='n'?n.v==''||n.v=='-'||n.v=='.'||n.v=='-.':n.t=='v'?false:n.t=='m'&&!n.ok?true:!n.c.length||n.t=='r'&&isO(n.c[n.c.length-1])||n.c.some(open_)} // 아직 덜 쓴 식
+function open_(n){return n.t=='o'?false:n.t=='n'?n.v==''||n.v=='.'||n.v=='-.'||n.v=='-'&&!(n.p&&(n.p.c[ix(n)+1]||{}).t=='v'):n.t=='v'?false:n.t=='m'&&!n.ok?true:!n.c.length||n.t=='r'&&isO(n.c[n.c.length-1])||n.c.some(open_)} // 아직 덜 쓴 식
 const pair=(a,b)=>a.t=='n'&&b.t=='v';                       // 2a 처럼 붙은 것은 한 변수 이름이다(곱하기가 아니다)
 function gap(n){if(n.t=='m')return n.c.some(r=>r.c.some(gap));return n.t=='r'&&n.c.some((k,i)=>i&&k.t!='o'&&n.c[i-1].t!='o'&&!pair(n.c[i-1],k))||n.c.some(gap)}
 const blank=r=>r.c.every(n=>n.t=='o'||isE(n));
@@ -293,7 +293,8 @@ function calc2(a,b,o){const A=a.m,B=b.m;if(!A&&!B)return each(a,b,(x,y)=>o=='+'?
   if(o=='/')bad('행렬로는 나눌 수 없습니다');if(Array.isArray(a)||Array.isArray(b))bad('해가 둘인 값은 행렬과 계산할 수 없습니다');
   if(o=='*'){if(!A||!B){const k=A?b:a;return{m:(A||B).map(r=>r.map(v=>v*k))}}if(A[0].length!=B.length)bad('곱할 수 없는 크기의 행렬입니다');return{m:A.map(r=>B[0].map((_,j)=>r.reduce((s,v,i)=>s+v*B[i][j],0)))}}
   if(!A||!B)bad('행렬과 숫자는 더하거나 뺄 수 없습니다');if(A.length!=B.length||A[0].length!=B[0].length)bad('행렬의 크기가 다릅니다');return{m:A.map((r,i)=>r.map((v,j)=>o=='+'?v+B[i][j]:v-B[i][j]))}}
-const fold=k=>{const o=[];for(let i=0;i<k.length;i++)if(k[i+1]&&pair(k[i],k[i+1])){o.push(vr(k[i].v+k[i+1].v));i++}else o.push(k[i]);return o};
+// 붙은 것은 한 변수로 묶고, 앞의 음수 부호는 이름이 아니라 음수로 계산한다: -a = -1 × a, -2a = -1 × 2a(사용자 지시 2027-01-02)
+const fold=k=>{const o=[];for(let i=0;i<k.length;i++)if(k[i+1]&&pair(k[i],k[i+1])){const s=k[i].v,g=s[0]=='-',n=vr((g?s.slice(1):s)+k[i+1].v);o.push(g?nd('q','',[row_(num('-1'),op('*'),n)]):n);i++}else o.push(k[i]);return o};
 function look(name,R){for(let i=R-1;i>=0;i--){const d=doc[i].def;if(!d||d.n!=name)continue;if(!d.e)return d.v; // 정의한 식을 쓰는 자리에서 다시 계산한다
     if(busy.includes(name))throw{loop:1};busy.push(name);try{return seq(d.e,R)}catch(e){if(e.loop)throw e;return d.v}finally{busy.pop()}}
   bad("변수 '"+name+"'의 값이 없습니다"+(/^[\d.]/.test(name)?' (곱하기는 ×)':''))}
@@ -380,7 +381,7 @@ function curve(x,y0,y1,s,c){const m=(y0+y1)/2,h=(y1-y0)/2;shape(x-1,y0,x+8,y1,c,
 function ink(n,R){const F=FS[n.l],{x,y,w,a,b}=n,ax=AX[n.l],c=C.acc;
   if(n.t=='n'){if(n.v)text(F,lab(n),x,y,C.wht);else{const on=n==cu;rrect(x+1,y-a+1,w-2,a+b-1,3,on?(caret?C.acc:C.line):C.line2);rrect(x+3,y-a+3,w-6,a+b-5,2,on?C.bar:C.bg)}return}
   if(n.t=='g'){const[u,e]=n.v.split('^'),z=text(F,u,x,y,C.wht);if(e)text(FS[n.l|1],e,x+width(F,u)+1,y-rise(n.l),C.wht);return}if(n.t=='e')return text(F,n.v,x,y,C.red2);if(n.t=='o')return text(F,sym(n),x+OP[n.l]/2,y,n.v==':='||n.v=='='?Q.am:c);
-  if(n.t=='v'){const r=n.p,i=ix(n),q=r.c[i-1],full=(q&&pair(q,n)?q.v:'')+n.v,z=colon(doc[R].r),tgt=doc[R].def&&doc[R].def.n==full||r==doc[R].r&&z>=0&&(fold(r.c.slice(0,z)).length==1&&i<z||fold(r.c.slice(z+1)).length==1&&i>z),ok=tgt||known(full,R);
+  if(n.t=='v'){const r=n.p,i=ix(n),q=r.c[i-1],full=(q&&pair(q,n)?q.v.replace('-',''):'')+n.v,z=colon(doc[R].r),tgt=doc[R].def&&doc[R].def.n==full||r==doc[R].r&&z>=0&&(fold(r.c.slice(0,z)).length==1&&i<z||fold(r.c.slice(z+1)).length==1&&i>z),ok=tgt||known(full,R);
     text(F,vf(n),x,y,ok?C.grn:C.red2);if(!ok)for(let u=0;u<w;u++){const v=u%6;mark(x+u,y+3,x+u+1,y+6);dot(x+u,y+3+(v<3?v:6-v>2?2:6-v),C.red2,15)}return}
   if(n.t=='f')rect(x+2,y-ax,w-4,2,c);if(n.t=='q'){curve(x+1,y-a,y+b,1,c);if(n.ok)curve(x+w-9,y-a,y+b,-1,c);else curve(x+w-9,y-a,y+b,-1,C.line)}
   if(n.t=='s'){const k=x+n.k,h=(a+b)*.4;line(k+2,y+b-h,k+5,y+b-h-1,2,c);line(k+5,y+b-h-1,k+9,y+b-2,2.4,c);line(k+9,y+b-2,k+15,y-n.c[1].a-3,2,c);rect(k+15,y-n.c[1].a-4,w-n.k-16,2,c);if(deg2(n))return ink(n.c[1],R)}
