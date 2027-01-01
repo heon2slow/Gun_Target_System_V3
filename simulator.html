@@ -130,7 +130,7 @@ function icon(i,x,y,bg){ // 가운데 (x, y), 약 110 x 110
 function row(i){const y=43+i*49,s=i==cur;rect(8,y,292,46,C.bg);rrect(8,y,292,46,7,s?C.acc:C.bar);text('F24',(i+1)+'.',22,y+32,s?C.bg:C.acc);text('F24',ITEMS[i],52,y+32,s?C.bg:C.txt);if(kids(i)){const c=s?C.bg:C.line2;line(276,y+14,285,y+23,4,c);line(285,y+23,276,y+32,4,c)}} // 하위 메뉴가 있으면 오른쪽에 꺾쇠
 function panel(){rect(308,43,164,242,C.bg);rrect(308,43,164,242,7,C.bar);icon(cur,390,kids(cur)?148:164,C.bar);if(kids(cur)){rrect(320,240,140,34,17,C.acc);text('F18','하위 메뉴 '+kids(cur)+'개',390,263,C.bg,1)}}
 const menuHint=()=>{rect(0,288,W,32,C.bar);hintT('↑ ↓ 이동',14,C.mid);hintT(kids(cur)?'→ Enter 하위 메뉴':'Enter 선택',466,kids(cur)?C.acc:C.mid,2)};
-function wipe(){cfg=[[4,1],[2,1],[4,15],[1,3,3],[4,1],[]];dT=[DTDEF,DTDEF,0,0,DTSUR];pvS=null;sb=streak=champ=0;sc=[];sel=-1;one=ask=false;doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0])} // 목록으로 나가면 쓰던 내용을 모두 지운다
+function wipe(){cfg=[[4,1],[2,1],[4,15],[1,3,3],[4,2],[]];dT=[DTDEF,DTDEF,0,0,DTSUR];pvS=null;sb=streak=champ=0;sc=[];sel=-1;one=ask=false;doc=[newLine()];li=0;scrY=0;at(doc[0].r.c[0])} // 목록으로 나가면 쓰던 내용을 모두 지운다
 function menu(){scr='menu';wipe();frame('전자타겟시스템','','');menuHint();for(let i=0;i<5;i++)row(i);panel()}
 function move(n){const o=cur;cur=(n+5)%5;if(cur!=o){cut();row(o);cut();row(cur);cut();panel();cut();menuHint();cut()}}
 function app(){scr='app';frame(ITEMS[cur],'','ESC 길게 목록으로');icon(cur,240,120,C.bg);text('F24','화면 준비 중',240,232,C.wht,1);text('F18','이 기능은 다음 단계에서 만듭니다',240,264,C.mid,1)}
@@ -496,24 +496,24 @@ function uicon(i,x,y){const c=UTIL[i].c;
 
 // ----- 유틸리티 3~5: 반응속도, 주사위, 랜덤 뽑기. uS: 지금 단계, uE: 다음 일이 있을 때(신호가 난 때), uF: 굴러가는 그림을 바꿀 때
 // 무작위는 rnd() 하나로 뽑는다. 기기에서는 켤 때마다 다른 순서가 나오게 하드웨어 난수로 바꾼다
-const RTN=5,RTMIN=100,RTMAX=3000,PMAX=100,DMAX=6,RTPD=50;let rtP=RTPD,rtPE=0,rtQ=0,rtG=0,uS='',uE=0,uF=0,rtL=[],rtM='',diN=2,diV=[],pkT='',pkL=[],pkV=0; // rtP: 미리 누를 때마다 더하는 시간(ms, 0 = 없음. 처음 값 +50은 사용자 결정 2026-12-31. 끄기 전까지 남는다), rtPE: 고치는 중인 값, rtQ: 이번 회차에 쌓인 페널티, rtG: 방금 기록에 들어간 페널티, rtL: 잰 시간(ms, 페널티 포함), rtM: 무효인 까닭, diN: 주사위 수, pkT: 누른 숫자, pkL: 뽑은 순서
+const RTN=5,RTNX=10,RTMIN=100,RTMAX=3000,PMAX=100,DMAX=6,RTPD=50;let rtN=RTN,rtNE=0,penR=0,rtP=RTPD,rtPE=0,rtQ=0,rtG=0,uS='',uE=0,uF=0,rtL=[],rtM='',diN=2,diV=[],pkT='',pkL=[],pkV=0; // rtN: 재는 횟수(1~RTNX, 처음 RTN. 사용자 지시 2027-01-01), rtNE: 고치는 중인 횟수, penR: 옵션에서 고른 줄, rtP: 미리 누를 때마다 더하는 시간(ms, 0 = 없음. 처음 값 +50은 사용자 결정 2026-12-31. 끄기 전까지 남는다), rtPE: 고치는 중인 값, rtQ: 이번 회차에 쌓인 페널티, rtG: 방금 기록에 들어간 페널티, rtL: 잰 시간(ms, 페널티 포함), rtM: 무효인 까닭, diN: 주사위 수, pkT: 누른 숫자, pkL: 뽑은 순서
 const rtA=()=>Math.round(rtL.reduce((a,b)=>a+b,0)/rtL.length),rtB=()=>Math.min(...rtL),rtW=()=>Math.max(...rtL),dirty=()=>ug==0?swR||swA:ug==2?uS!='idle':uS!='set'; // 길게 누르면 먼저 리셋할 것이 있는가
 function xInit(){uS=ug==2?'idle':'set';rtL=[];rtQ=rtG=0;rtM='';diV=[];pkT='';pkL=[]}
 const penTx=v=>v?v+' ms':'없음';
-function penOpen(){uS='pen';rtPE=rtP;reBox();xHint()} // 시작 화면에서 Fn+Mod
+function penOpen(){uS='pen';rtPE=rtP;rtNE=rtN;penR=0;reBox();xHint()} // 시작 화면에서 Fn+Mod
 function xDraw(){if(ug==2){reBox();reList()}else if(ug==3)drawDice(true);else drawPick()}
 function xHint(){const c=UTIL[ug].c,w=(l,r,d)=>bar2(l,r,d||c);
-  if(ug==2)uS=='idle'?w('Fn+Mod 벌칙 시간 바꾸기   ESC 길게 나가기','Enter 시작'):uS=='pen'?w('← → 또는 + −   ESC 취소','Enter 저장'):uS=='wait'?w('ESC 처음부터','신호를 기다리세요',C.mid):uS=='go'?w('ESC 처음부터','아무 키나 누르세요'):w('ESC 처음부터',uS=='end'?'Enter 다시 재기':uS=='bad'?'Enter 다시 하기':'Enter 다음');
+  if(ug==2)uS=='idle'?w('Fn+Mod 옵션   ESC 길게 나가기','Enter 시작'):uS=='pen'?w('↑ ↓ 고르기   ← → 바꾸기   ESC 취소','Enter 저장'):uS=='wait'?w('ESC 처음부터','신호를 기다리세요',C.mid):uS=='go'?w('ESC 처음부터','아무 키나 누르세요'):w('ESC 처음부터',uS=='end'?'Enter 다시 재기':uS=='bad'?'Enter 다시 하기':'Enter 다음');
   else if(ug==3)uS=='roll'?w('굴러가는 중','',C.mid):w('1~6, + − 주사위 개수   ESC '+(uS=='done'?'처음부터':'길게 나가기'),uS=='done'?'Enter 다시 굴리기':'Enter 굴리기');
   else uS=='set'?w(pkT?'ESC 지우기   ESC 길게 나가기   + − 1씩':'숫자 키로 정하기   + − 1씩',pkT?'Enter 뽑기':'ESC 길게 나가기',pkT?c:C.mid):w('ESC 처음부터   ESC 길게 개수 바꾸기',uS=='spin'?'':uS=='end'?'Enter 새로 뽑기':'Enter 다음 뽑기')}
 function reBox(){cut();rect(14,48,452,140,C.bg);rrect(14,48,452,140,10,uS=='go'?C.grn:C.bar);const n=rtL.length,num=(v,y)=>{const x=text('F84',''+v,220,y,C.wht,1);text('F24','ms',x+8,y-2,C.txt)},ready=(s,y)=>{rrect(28,y,424,44,8,UTIL[2].c);text('F24','준비되면 Enter를 눌러 '+s,240,y+31,C.bg,1)}; // ready: 저절로 시작되지 않는다는 강조 띠
-  if(uS=='idle'){ready('시작',61);text('F18','시작한 뒤 초록색 신호가 나면 아무 키나 누르세요',240,130,C.wht,1);text('F18',RTN+'번 재서 평균을 냅니다 (1000 ms = 1초)',240,154,C.mid,1);text('F18',rtP?'미리 누르면 +'+rtP+' ms':'페널티 없음',240,178,rtP?UTIL[2].c:C.mid,1)}
-  if(uS=='pen'){text('F18','신호 전에 누르면 기록에 더하는 시간',240,84,C.mid,1);text('F40',penTx(rtPE),240,142,C.wht,1);text('F24','←',110,138,rtPE>0?UTIL[2].c:C.line2,1);text('F24','→',370,138,rtPE<PMAX?UTIL[2].c:C.line2,1)}
+  if(uS=='idle'){ready('시작',61);text('F18','시작한 뒤 초록색 신호가 나면 아무 키나 누르세요',240,130,C.wht,1);text('F18',(rtN>1?rtN+'번 재서 평균을 냅니다':'한 번만 잽니다')+' (1000 ms = 1초)',240,154,C.mid,1);text('F18',rtP?'미리 누르면 +'+rtP+' ms':'페널티 없음',240,178,rtP?UTIL[2].c:C.mid,1)}
+  if(uS=='pen')[['재는 횟수',rtNE+'회',rtNE>1,rtNE<RTNX],['미리 누르면',rtPE?'+'+rtPE+' ms':'벌칙 없음',rtPE>0,rtPE<PMAX]].forEach(([t,v,l,r],i)=>{const y=54+i*66,o=i==penR,c=UTIL[2].c;rrect(20,y,440,62,8,o?c:C.line2);rrect(22,y+2,436,58,6,C.bar);text('F24',t,36,y+40,o?C.wht:C.mid);text('F24','←',262,y+40,l?c:C.line2,1);text('F24',v,350,y+40,o?C.wht:C.txt,1);text('F24','→',438,y+40,r?c:C.line2,1)}); // 두 줄: ↑ ↓ 로 고르고 ← → 로 바꾼다
   if(uS=='wait')text('F40','기다리세요',240,132,C.mid,1);if(uS=='go')text('F40','지금!',240,132,C.bg,1);
   if(uS=='bad'){ready('다시 재기',134);text('F24',rtM,240,88,C.red2,1);text('F18',rtQ?'페널티 +'+rtQ+' ms':'이번 기록은 뺍니다',240,118,rtQ?UTIL[2].c:C.mid,1)}
   if(uS=='got'){ready((n+1)+'회 재기',134);text('F24',n+'회',30,84,C.mid);num(rtL[n-1],122);if(rtG){text('F18','페널티 포함',456,76,UTIL[2].c,2);text('F18','+'+rtG+' ms',456,100,UTIL[2].c,2)}}
-  if(uS=='end'){text('F18',RTN+'회 평균',240,76,C.mid,1);num(rtA(),148);text('F18','가장 빠른 기록 '+rtB()+' ms',240,176,UTIL[2].c,1)}cut()}
-function reList(){for(let i=0;i<RTN;i++){const x=14+i*92,v=rtL[i],on=i==rtL.length,e=v!=null&&uS=='end',b=e&&v==rtB(),w=e&&!b&&v==rtW();cut();rrect(x,198,84,80,8,on?C.line2:C.bar);if(on)rrect(x+2,200,80,76,6,C.bar);text('F18',(i+1)+'회',x+42,224,C.mid,1);text('F24',v==null?'-':''+v,x+42,260,v==null?C.line2:b?UTIL[2].c:w?C.red2:C.wht,1);cut()}} // 끝나면 가장 빠른 기록은 주황, 가장 느린 기록은 붉은 글자(모두 같으면 붉은 글자 없음)
+  if(uS=='end'){text('F18',rtN>1?rtN+'회 평균':'1회 기록',240,76,C.mid,1);num(rtA(),148);if(rtN>1)text('F18','가장 빠른 기록 '+rtB()+' ms',240,176,UTIL[2].c,1)}cut()}
+function reList(){const two=rtN>5,h=two?38:80;cut();rect(14,198,452,80,C.bg);cut();for(let i=0;i<rtN;i++){const x=14+i%5*92,y=198+(i/5|0)*42,v=rtL[i],on=i==rtL.length,e=v!=null&&uS=='end',b=e&&v==rtB(),w=e&&!b&&v==rtW(),t=v==null?'-':''+v,c=v==null?C.line2:b?UTIL[2].c:w?C.red2:C.wht;cut();rrect(x,y,84,h,8,on?C.line2:C.bar);if(on)rrect(x+2,y+2,80,h-4,6,C.bar);if(two){text('F18',''+(i+1),x+8,y+26,C.mid);text('F18',t,x+76,y+26,c,2)}else{text('F18',(i+1)+'회',x+42,224,C.mid,1);text('F24',t,x+42,260,c,1)}cut()}} // 6회부터는 다섯 칸씩 두 줄. 끝나면 가장 빠른 기록은 주황, 가장 느린 기록은 붉은 글자(모두 같으면 붉은 글자 없음)
 const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 function die(x,y,s,v,c,p){rrect(x,y,s,s,s/6,c);for(const k of PIP[v]||[])circle(x+s*(.25+.25*(k%3)),y+s*(.25+.25*(k/3|0)),s*.09,v==1?C.red:p)}
 function drawDice(all){const n=diN,g=n>3?8:18,s=Math.min(104,Math.floor((452-g*(n-1))/n)),x0=(W-s*n-g*(n-1))>>1;if(all){cut();rect(0,41,W,246,C.bg)}
@@ -532,11 +532,11 @@ function xStep(){
   if(clk>=uE){if(ug==3){roll();uS='done'}else{pkV=peek();pkL.push(pkV);uS=pkL.length==pkN()?'end':'show'}fx('ok');xDraw();xHint();return true}
   if(clk<uF)return false;uF=clk+80;snd(880,12);if(ug==3){roll();drawDice()}else{pkV=peek();big(''+pkV,122,C.line2)}return true}
 function xKey(k){const num=k>='0'&&k<='9'&&k.length==1;
-  if(ug==2&&uS=='pen'){const l=k=='LEFT'||k=='1'||k=='-',r=k=='RIGHT'||k=='3'||k=='+';if(l||r){const v=Math.max(0,Math.min(PMAX,rtPE+(l?-10:10)));fx(v==rtPE?'no':'move');rtPE=v;return reBox()}
-    if(k=='ENTER'){rtP=rtPE;fx('ok')}else if(k=='ESC')fx('back');else return fx('no');uS='idle';reBox();return xHint()}
+  if(ug==2&&uS=='pen'){const l=k=='LEFT'||k=='1'||k=='-',r=k=='RIGHT'||k=='3'||k=='+';if(l||r){const o=penR?rtPE:rtNE,v=penR?Math.max(0,Math.min(PMAX,o+(l?-10:10))):Math.max(1,Math.min(RTNX,o+(l?-1:1)));fx(v==o?'no':'move');if(penR)rtPE=v;else rtNE=v;return reBox()}if(k=='UP'||k=='5'||k=='DOWN'||k=='2'){penR=1-penR;fx('move');return reBox()}
+    if(k=='ENTER'){rtP=rtPE;rtN=rtNE;fx('ok')}else if(k=='ESC')fx('back');else return fx('no');uS='idle';xDraw();return xHint()}
   if(ug==2){if(k=='ESC'){if(uS=='idle')return;xInit();hushU=true;fx('back');xDraw();return xHint()}
     if(uS=='wait')return reBad('너무 빨랐습니다',rtP);
-    if(uS=='go'){const t=clk-uE;if(t<RTMIN)return reBad('너무 빨랐습니다',rtP);rtG=rtQ;rtL.push(Math.floor(t)+rtQ);rtQ=0;uS=rtL.length==RTN?'end':'got';hushU=true;fx('ok');xDraw();return xHint()}
+    if(uS=='go'){const t=clk-uE;if(t<RTMIN)return reBad('너무 빨랐습니다',rtP);rtG=rtQ;rtL.push(Math.floor(t)+rtQ);rtQ=0;uS=rtL.length>=rtN?'end':'got';hushU=true;fx('ok');xDraw();return xHint()}
     if(k!='ENTER')return;if(uS=='end')rtL=[];uS='wait';uE=clk+1500+rnd()*8500;fx('pick');xDraw();return xHint()}
   if(ug==3){if(uS=='roll')return;if(k=='ENTER')return spin(800);const o=diN;
     if(k=='ESC'){if(uS=='set')return fx('no')}else if(num&&+k>=1&&+k<=DMAX)diN=+k;else if(k=='+')diN=Math.min(DMAX,diN+1);else if(k=='-')diN=Math.max(1,diN-1);else return num?fx('no'):0;
@@ -546,7 +546,7 @@ function xKey(k){const num=k>='0'&&k<='9'&&k.length==1;
     if(k=='ESC')pkT=pkT.slice(0,-1);else if(num||k=='10'){const s=(pkT+k).replace(/^0+/,'');if(s.length<3)pkT=s}else if(k=='+'||k=='-')pkT=''+Math.min(99,Math.max(2,pkN()+(k=='+'?1:-1)));else return;
     if(o==pkT)return fx('no');fx(k=='ESC'?'del':'key');drawPick();return xHint()}
   if(k=='ESC'||k=='ENTER'&&uS=='end'){pkL=[];return spin(700)}if(k=='ENTER')spin(700)}
-function xSay(){return ug==2?(uS=='idle'?'준비되면 Enter를 눌러 시작. 페널티 '+penTx(rtP):uS=='pen'?'페널티 고치는 중 '+penTx(rtPE):uS=='wait'?'기다리는 중':uS=='go'?'지금 누르세요':uS=='bad'?rtM:uS=='end'?'평균 '+rtA()+' ms, 가장 빠른 기록 '+rtB()+' ms':rtL.length+'회 '+rtL[rtL.length-1]+' ms'):
+function xSay(){return ug==2?(uS=='idle'?'준비되면 Enter를 눌러 시작. '+rtN+'회, 페널티 '+penTx(rtP):uS=='pen'?'옵션. 재는 횟수 '+rtNE+'회'+(penR?'':' 고름')+', 페널티 '+penTx(rtPE)+(penR?' 고름':''):uS=='wait'?'기다리는 중':uS=='go'?'지금 누르세요':uS=='bad'?rtM:uS=='end'?'평균 '+rtA()+' ms, 가장 빠른 기록 '+rtB()+' ms':rtL.length+'회 '+rtL[rtL.length-1]+' ms'):
   ug==3?'주사위 '+diN+'개'+(uS=='done'?', '+diV.join(' ')+', 합계 '+diV.reduce((a,b)=>a+b,0):uS=='roll'?' 굴러가는 중':''):uS=='set'?'1부터 '+(pkT||'?')+'까지':uS=='spin'?'뽑는 중':pkL.length+'번째 '+pkV+(uS=='end'?', 모두 뽑음':'')}
 
 // ----- 사격모드: 하위 목록과 게임. 규칙은 기존 무선 타겟 프로그램(20x4 LCD 판)을 따른다
@@ -570,7 +570,7 @@ let ro=1,hp=3,bank=0,rs=-1,mg='',mgc=0,mgT=0,byT=false,hl=[[],[]],hr=[0,0],eT=0,
 const rup=()=>lv()[1]+lvUp()*(ro-1),late3=u=>Math.min(2,Math.floor(u/cfg[3][0]/LATE)); // 얼마나 늦었나: 0 제때, 1 늦음, 2 많이 늦음
 const ramp=u=>1+(u/cfg[3][0]/RAMP)**4,drain=u=>rup()*(u+u**5/(5*(cfg[3][0]*RAMP)**4)); // ramp: 지금 몇 배로 빨라졌나, drain: u ms 동안 줄어든 전체 시간(ramp 를 쌓은 값)
 const rl=()=>cfg[3][0]*RONE,rt=()=>rs<0?0:clk-rs;
-let sb=0,gm=0,st='set',opt=0,cfg=[[4,1],[2,1],[4,15],[1,3,3],[4,1],[]],dT=[DTDEF,DTDEF,0,0,DTSUR],reset=false,clk=0,last=0,t0=0,tw=0,tEnd=0,mask=0,down=0,need=[0,0],sets=[0,0],pts=0,win=0,over=false,streak=0,champ=0,tOld='',lampN=-1;
+let sb=0,gm=0,st='set',opt=0,cfg=[[4,1],[2,1],[4,15],[1,3,3],[4,2],[]],dT=[DTDEF,DTDEF,0,0,DTSUR],reset=false,clk=0,last=0,t0=0,tw=0,tEnd=0,mask=0,down=0,need=[0,0],sets=[0,0],pts=0,win=0,over=false,streak=0,champ=0,tOld='',lampN=-1;
 let rnd=Math.random;const T4=[0,1,2,3].map(()=>({k:1,go:1,hit:-1,dn:0,old:''})); // k: 0 누움..1 섬, go: 가려는 쪽, hit: 맞은 때, dn: 넘어진 때
 const snds=[];const snd=(f,ms,at=0)=>snds.push([f,ms,at]); // 스피커로 낼 소리: 주파수, 길이, 몇 ms 뒤
 const bit=i=>mask>>i&1,all4=v=>T4.every(t=>t.k==v);
@@ -769,7 +769,7 @@ function tapGame(x,y){const i=y>=156?CX.findIndex(c=>Math.abs(x-c)<54):-1;
 function tapUtil(x,y){if(y<41)return;
   if(ug==0){if(y<136)tkey('ENTER');else if(swR)tkey('SPACE');else tkey(y<211?'UP':'DOWN')} // 시계 = 시작·멈춤, 아래 = 가는 중에는 구간 기록, 멈추면 위아래로 넘기기
   else if(ug==1){if(tmS!='set')tkey('ENTER')}
-  else if(ug==2){if(y<190)tkey(uS=='pen'?x<240?'LEFT':'RIGHT':'ENTER')}
+  else if(ug==2){if(y>=190)return;if(uS!='pen')return tkey('ENTER');const i=y<118?0:1;if(x<235){if(i!=penR)tkey('DOWN');return}penR=i;tkey(x<350?'LEFT':'RIGHT')}
   else if(ug==3||uS=='show')tkey('ENTER')}
 function tapOpt(x,y){const i=COY.findIndex(t=>y>=t&&y<t+72);if(i<0||i>=cN())return;if(x>=290)cSet(i,x<379);else if(i!=cO){cO=i;drawCO();fx('move')}}
 function tapCalc(x,y){if(cO>=0)return tapOpt(x,y);if(y<Y0||cAsk)return;const Y=y-Y0+scrY,j=doc.findIndex(l=>Y>=l.top&&Y<l.top+l.h);if(j<0)return;const o=li;doc[li].err='';note='';caret=true;
@@ -781,7 +781,7 @@ function gameSay(){return GAME[gm].n+'. '+(gm==5?'섬 '+T4.filter(t=>t.go).lengt
 
 // 부팅: 켜기 단계마다 막대가 찬다. 실제 기기에서는 단계마다 진짜 확인이 들어간다
 const STEPS=['화면 켜는 중','키패드 확인','무선 모듈 확인','배터리 확인','설정 읽는 중'];
-function boot(n){if(!n){fin=false;sSnd=cSnd=cCom=true;cO=-1;rtP=RTPD} // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
+function boot(n){if(!n){fin=false;sSnd=cSnd=cCom=true;cO=-1;rtP=RTPD;rtN=RTN} // 다음 단계까지 기다릴 시간(ms)을 돌려준다. 0이면 끝
   if(n==0){scr='boot';volT=-1;fn=false;escT=-1;cur=0;snds.length=0;wipe();rect(0,0,W,H,C.blk);return 350}
   if(n==1){rect(0,0,W,H,C.bg);const L=FN.LOGO;bitmap(L.d,0,L.w,L.h,(W-L.w)>>1,34,C.acc);text('F40','전자타겟시스템',240,222,C.wht,1);rrect(120,250,240,10,5,C.line)}
   if(n<=5){rrect(120,250,48*n,10,5,C.acc);rect(120,272,240,28,C.bg);text('F18',STEPS[n-1],240,292,C.mid,1);return n==5?650:420}
