@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>전자타겟시스템 - 유저 매뉴얼</title><link rel="stylesheet" href="manual.css"></head><body>
+<title>전자타겟시스템 - 유저 매뉴얼</title><link rel="stylesheet" href="manual.css?h=2"></head><body>
 <div class="top"><b>유저 매뉴얼</b><a href="qc.html">QC 매뉴얼</a><a href="index.html">첫 화면으로</a></div>
 <main>
 <h1>전자타겟시스템 유저 매뉴얼</h1>
@@ -124,10 +124,14 @@
 <tr><td>타이머</td><td>숫자를 누르면 분과 초가 됩니다(<kbd>1</kbd> <kbd>3</kbd> <kbd>0</kbd> = 1분 30초). <kbd>Enter</kbd> 시작과 멈춤, <kbd>ESC</kbd> 짧게 같은 시간으로 다시 시작</td></tr>
 <tr><td>반응속도</td><td><kbd>Enter</kbd>를 누르고 기다리다가 신호가 나면 아무 키나 누릅니다. 처음에는 5번 재고 평균을 냅니다. 옵션에서 1~10번으로 바꿉니다. 미리 누르면 기록에 50 ms를 더합니다(옵션에서 변경).</td></tr>
 <tr><td>주사위</td><td>1~6개(처음 2개)를 고르고 <kbd>Enter</kbd></td></tr>
-<tr><td>랜덤 뽑기</td><td>1부터 정한 수(2~99)까지 <kbd>Enter</kbd>마다 하나씩 겹치지 않게 뽑습니다.</td></tr></table></div></section>
+<tr><td>랜덤 뽑기</td><td>1부터 정한 수(2~99)까지 <kbd>Enter</kbd>마다 하나씩 겹치지 않게 뽑습니다.</td></tr>
+<tr><td>FM 라디오</td><td><a href="#radio">다음 절</a>에서 설명합니다.</td></tr></table></div></section>
 
 <section id="radio"><h2>10. FM 라디오</h2>
-<ol><li>뒷면 위층 단자에 막대 안테나를 끼우고 마디를 끝까지 폅니다.</li><li>충전 케이블을 뺍니다. <b>라디오는 배터리로만 듣도록</b> 만들었습니다. 충전기를 꽂으면 잡음이 섞일 수 있습니다.</li><li>방송을 고르는 화면과 키는 아직 만들지 않았습니다. <span class="tbd">미정</span></li><li>다 들었으면 마디를 접고 안테나를 빼서 따로 보관합니다.</li></ol></section>
+<div class="note"><b>시뮬레이션에는 화면과 조작만 있습니다.</b> 소리는 나지 않고, 잡히는 방송은 보기로 넣은 것입니다.</div>
+<div class="fig"><img src="data/man_radio.webp" alt="FM 라디오 화면. 큰 주파수 숫자와 눈금, 저장한 방송 칸 여섯 개가 보인다" width="480" height="320"><div><p><b>유틸리티 → FM 라디오</b>에서 씁니다.</p>
+<ul><li><kbd>Enter</kbd> 켜기와 끄기</li><li><kbd>Mod</kbd> 다음 방송 찾기. 화면의 양쪽 꺾쇠를 눌러도 됩니다.</li><li><kbd>+</kbd> <kbd>−</kbd> 0.1 MHz씩 바꾸기. 눈금을 눌러도 됩니다.</li><li><kbd>FN</kbd> <kbd>Mod</kbd> 다음 <kbd>1</kbd>~<kbd>6</kbd> 지금 방송 저장</li><li><kbd>1</kbd>~<kbd>6</kbd> 저장한 방송 듣기</li></ul></div></div>
+<ol><li>뒷면 위층 단자에 막대 안테나를 끼우고 마디를 끝까지 폅니다.</li><li>충전 케이블을 뺍니다. <b>라디오는 배터리로만 듣도록</b> 만들었습니다. 충전기를 꽂으면 잡음이 섞일 수 있습니다.</li><li>유틸리티에서 FM 라디오를 열고 <kbd>Enter</kbd>로 켠 다음 방송을 찾습니다.</li><li>나갈 때는 <kbd>ESC</kbd>를 1초 누릅니다. 라디오도 함께 꺼집니다.</li><li>다 들었으면 마디를 접고 안테나를 빼서 따로 보관합니다.</li></ol></section>
 
 <section id="target"><h2>11. 타겟 쓰기</h2>
 <ol><li>평평한 곳에 놓고 안테나를 위로 세웁니다.</li><li>뒷면 전원 스위치를 켜고 전압표시기를 봅니다. 3.5 V보다 낮으면 충전합니다.</li><li>콘트롤러의 <b>사격모드 → 타겟 점검</b>에서 타겟이 서고 눕는지 확인합니다.</li><li>사격 뒤에는 전원을 끕니다.</li></ol>
@@ -151,5 +155,5 @@
 <tr><td>덮개가 저절로 내려온다</td><td>힌지를 조이는 정도를 다시 맞춰야 합니다(QC 매뉴얼).</td></tr></table></div></section>
 
 <section id="tbd"><h2>14. 아직 정해지지 않은 것</h2><ul>
-<li>기기에 넣을 프로그램 전체. 지금은 시뮬레이션만 있습니다.</li><li>모드 선택 손잡이 1~4단의 내용, 설정 화면, 기록 저장</li><li>라디오 방송을 고르는 화면</li><li>타겟 번호를 정하는 방법, 통신되는 거리</li><li>배터리로 쓰는 시간, 충전 시간, 충전 완료를 알리는 방법</li><li>쓸 수 있는 총과 탄, 사격 거리</li></ul></section>
+<li>기기에 넣을 프로그램 전체. 지금은 시뮬레이션만 있습니다.</li><li>모드 선택 손잡이 1~4단의 내용, 설정 화면, 기록 저장</li><li>라디오의 실제 수신과 소리(화면만 만들었음)</li><li>타겟 번호를 정하는 방법, 통신되는 거리</li><li>배터리로 쓰는 시간, 충전 시간, 충전 완료를 알리는 방법</li><li>쓸 수 있는 총과 탄, 사격 거리</li></ul></section>
 </main></body></html>

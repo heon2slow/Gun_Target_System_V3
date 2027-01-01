@@ -57,7 +57,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 <div><label for="szn">크기 숫자</label><input id="szn" type="text" inputmode="decimal" autocomplete="off" maxlength="8" title="실물 1 mm 를 그리는 모니터 화소 수" aria-describedby="szh"><button class="btn" id="szg" type="button">적용</button></div><p id="szh">적어 두었다가 다음에 넣으면 같은 크기가 됩니다(같은 모니터).</p>
 <div><button class="btn" id="szf" type="button">창에 맞추기</button><button class="btn home" id="szo" type="button">완료</button></div></section>
 <main><div id="dev"><div class="lid"><div class="glass"><svg class="rule" viewBox="-3 0 92 6.4" role="img" aria-label="실물 치수 눈금자. 액정 가로 83.5 mm"><rect x="-2.9" y="0" width="91.8" height="6.3" rx=".7"/><path transform="matrix(1 0 0 -1 0 6.4)" d="M0 6.4v-3M1 6.4v-1.4M2 6.4v-1.4M3 6.4v-1.4M4 6.4v-1.4M5 6.4v-2.2M6 6.4v-1.4M7 6.4v-1.4M8 6.4v-1.4M9 6.4v-1.4M10 6.4v-3M11 6.4v-1.4M12 6.4v-1.4M13 6.4v-1.4M14 6.4v-1.4M15 6.4v-2.2M16 6.4v-1.4M17 6.4v-1.4M18 6.4v-1.4M19 6.4v-1.4M20 6.4v-3M21 6.4v-1.4M22 6.4v-1.4M23 6.4v-1.4M24 6.4v-1.4M25 6.4v-2.2M26 6.4v-1.4M27 6.4v-1.4M28 6.4v-1.4M29 6.4v-1.4M30 6.4v-3M31 6.4v-1.4M32 6.4v-1.4M33 6.4v-1.4M34 6.4v-1.4M35 6.4v-2.2M36 6.4v-1.4M37 6.4v-1.4M38 6.4v-1.4M39 6.4v-1.4M40 6.4v-3M41 6.4v-1.4M42 6.4v-1.4M43 6.4v-1.4M44 6.4v-1.4M45 6.4v-2.2M46 6.4v-1.4M47 6.4v-1.4M48 6.4v-1.4M49 6.4v-1.4M50 6.4v-3M51 6.4v-1.4M52 6.4v-1.4M53 6.4v-1.4M54 6.4v-1.4M55 6.4v-2.2M56 6.4v-1.4M57 6.4v-1.4M58 6.4v-1.4M59 6.4v-1.4M60 6.4v-3M61 6.4v-1.4M62 6.4v-1.4M63 6.4v-1.4M64 6.4v-1.4M65 6.4v-2.2M66 6.4v-1.4M67 6.4v-1.4M68 6.4v-1.4M69 6.4v-1.4M70 6.4v-3M71 6.4v-1.4M72 6.4v-1.4M73 6.4v-1.4M74 6.4v-1.4M75 6.4v-2.2M76 6.4v-1.4M77 6.4v-1.4M78 6.4v-1.4M79 6.4v-1.4M80 6.4v-3M81 6.4v-1.4M82 6.4v-1.4M83 6.4v-1.4"/><text x="0" y="5.7">0</text><text x="10" y="5.7">1</text><text x="20" y="5.7">2</text><text x="30" y="5.7">3</text><text x="40" y="5.7">4</text><text x="50" y="5.7">5</text><text x="60" y="5.7">6</text><text x="70" y="5.7">7</text><text x="80" y="5.7">8</text><text x="85.6" y="5.7">cm</text></svg><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="data/sim_font.js?h=679e05d0"></script>
+<script src="data/sim_font.js?h=abb896c5"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -103,7 +103,7 @@ function leaveEnd(){escT=-1;if(shown&&clk-bk0>=ENDW){hushU=true;setup();fx('back
 // 타임어택·1 대 1 의 옵션 화면은 타이틀화면에서, 두 계산기의 옵션은 쓰는 중에 언제나, 반응속도의 페널티는 시작 화면에서 Fn+Mod. Fn만으로는 열리지 않는다(사용자 지시 2026-12-31)
 const dtMax=()=>gm==4?60:30; // 타겟당 시간의 가장 큰 값(초): 서바이벌만 60(사용자 지시 2026-12-31)
 const tmd=()=>gm<2||gm==4; // 타겟당 시간을 고칠 수 있는 게임
-const canOpt=()=>scr=='calc'&&!cAsk&&cO<0||scr=='game'&&tmd()&&st=='set'||scr=='score'&&!ask&&cO<0||scr=='util'&&ug==2&&uS=='idle';function optKey(){escT=-1;if(scr!='game'){fn=false;badge();scr=='calc'||scr=='score'?cOpen():penOpen()}else editOpen();fx('pick')}
+const canOpt=()=>scr=='calc'&&!cAsk&&cO<0||scr=='game'&&tmd()&&st=='set'||scr=='score'&&!ask&&cO<0||scr=='util'&&(ug==2&&uS=='idle'||ug==5&&uS=='on');function optKey(){escT=-1;if(scr!='game'){fn=false;badge();scr=='calc'||scr=='score'?cOpen():ug==5?fmSave():penOpen()}else editOpen();fx('pick')}
 
 // ----- 화면들
 const ITEMS=['일반 계산기','사격용 계산기','사격모드','유틸리티','설정'];
@@ -446,7 +446,8 @@ const Q2={ut:rgb(0xffb02e),ol:rgb(0xadbf5c),olB:rgb(0x72823c)};const UTIL=[
   {n:'타이머',c:Q2.ut,d:['정한 시간이','지나면 소리로','알립니다']},
   {n:'반응속도',c:Q2.ut,d:['신호가 난 뒤','누를 때까지의','시간을 잽니다']},
   {n:'주사위',c:Q2.ut,d:['주사위를','6개까지','굴립니다']},
-  {n:'랜덤 뽑기',c:Q2.ut,d:['번호나 순서를','겹치지 않게','뽑습니다']}];
+  {n:'랜덤 뽑기',c:Q2.ut,d:['번호나 순서를','겹치지 않게','뽑습니다']},
+  {n:'FM 라디오',c:Q2.ut,d:['막대 안테나를','꽂고 FM 방송을','듣습니다']}];
 const SWMAX=35999990,LAPS=99,LROW=4;let ug=0,uOld=[],swR=false,sw0=0,swA=0,laps=[],lapY=0; // swR: 가는 중, sw0: 시작한 때, swA: 멈출 때까지 쌓인 시간, laps: 구간을 끊은 때(전체 시간)
 let tv='',tmS='set',tmE=0,tmL=0,tmT=0,tmB=0,tmN=0,barO=-1; // tv: 누른 숫자(분분초초), tmS: set/run/hold/ring, tmE: 끝날 때, tmL: 남은 시간, tmT: 정한 시간
 const swT=()=>Math.min(SWMAX,swA+(swR?clk-sw0:0)),p2=n=>(''+n).padStart(2,'0');
@@ -471,7 +472,7 @@ const bell=()=>{for(let i=0;i<3;i++)snd(1245,110,i*170)};
 function utilStep(){if(ug>1)return xStep();if(ug==0)return swR?(swT()>=SWMAX&&(swA=SWMAX,swR=false,utilHint()),big(hms(swT()),112,swR?C.wht:C.txt)):false;
   if(tmS=='run'){tmL=Math.max(0,tmE-clk);if(!tmL){tmS='ring';tmB=clk+1000;tmN=1;bell();drawTimer();utilHint();return true}const a=big(ms_(Math.ceil(tmL/1000)),150,C.wht);return drawTBar()||a}
   if(tmS=='ring'&&tmN<30&&clk>=tmB){tmB+=1000;tmN++;bell();return true}return false} // 30번(약 30초) 울리고 그친다
-const atTop=()=>ug==1?tmS=='set'&&!tv:ug==4?uS=='set'&&!pkT:!dirty(); // 유틸리티의 첫 화면인가
+const atTop=()=>ug==5?uS=='off'||uS=='on':ug==1?tmS=='set'&&!tv:ug==4?uS=='set'&&!pkT:!dirty(); // 유틸리티의 첫 화면인가
 function utilKey(k){if(ug>1)return xKey(k);
   if(ug==0){
     if(k=='ENTER'){if(swR){swA=swT();swR=false}else if(swA<SWMAX){sw0=clk;swR=true}drawUtil()}
@@ -489,6 +490,7 @@ function utilKey(k){if(ug>1)return xKey(k);
 let hushU=false; // 브라우저가 울리던 소리를 끊게 한다
 function utilSay(){return UTIL[ug].n+'. '+(ug>1?xSay():ug==0?(swR?'가는 중':'멈춤 '+hms(swT()))+(laps.length?', 구간 '+laps.length+'개':''):tmS=='set'?'정하기 '+ms_(tvS()):tmS=='ring'?'시간이 다 됐습니다':(tmS=='run'?'가는 중':'멈춤')+', 정한 시간 '+ms_(tmT/1000))}
 function uicon(i,x,y){const c=UTIL[i].c;
+  if(i==5){line(x+34,y-18,x+12,y-58,5,C.mid);circle(x+12,y-58,5,C.txt);rrect(x-52,y-20,104,66,9,C.txt);circle(x-22,y+13,23,C.bg);circle(x-22,y+13,17,C.line);circle(x-22,y+13,6,C.txt);rrect(x+9,y-9,35,18,3,C.bg);rect(x+30,y-7,3,14,C.red);circle(x+17,y+28,8,c);circle(x+37,y+28,8,c)}
   if(i==0){rrect(x-7,y-62,14,14,3,C.txt);line(x+34,y-38,x+42,y-46,8,C.txt);circle(x,y,46,C.txt);circle(x,y,38,C.bg);arc(x,y,29,9,-1.57,1.2,c);line(x,y,x+17,y-19,5,c);circle(x,y,5,C.wht)}
   if(i==2){circle(x,y,48,C.txt);circle(x,y,40,C.bg);line(x+9,y-31,x-11,y+3,9,c);line(x-11,y+3,x+11,y-3,9,c);line(x+11,y-3,x-9,y+31,9,c)}
   if(i==3){die(x-50,y-44,58,5,C.txt,C.bg);die(x-4,y-8,54,3,c,C.bg)}
@@ -498,13 +500,14 @@ function uicon(i,x,y){const c=UTIL[i].c;
 // ----- 유틸리티 3~5: 반응속도, 주사위, 랜덤 뽑기. uS: 지금 단계, uE: 다음 일이 있을 때(신호가 난 때), uF: 굴러가는 그림을 바꿀 때
 // 무작위는 rnd() 하나로 뽑는다. 기기에서는 켤 때마다 다른 순서가 나오게 하드웨어 난수로 바꾼다
 const RTN=5,RTNX=10,RTMIN=100,RTMAX=3000,PMAX=100,DMAX=6,RTPD=50;let rtN=RTN,rtNE=0,penR=0,rtP=RTPD,rtPE=0,rtQ=0,rtG=0,uS='',uE=0,uF=0,rtL=[],rtM='',diN=2,diV=[],pkT='',pkL=[],pkV=0; // rtN: 재는 횟수(1~RTNX, 처음 RTN. 사용자 지시 2027-01-01), rtNE: 고치는 중인 횟수, penR: 옵션에서 고른 줄, rtP: 미리 누를 때마다 더하는 시간(ms, 0 = 없음. 처음 값 +50은 사용자 결정 2026-12-31. 끄기 전까지 남는다), rtPE: 고치는 중인 값, rtQ: 이번 회차에 쌓인 페널티, rtG: 방금 기록에 들어간 페널티, rtL: 잰 시간(ms, 페널티 포함), rtM: 무효인 까닭, diN: 주사위 수, pkT: 누른 숫자, pkL: 뽑은 순서
-const rtA=()=>Math.round(rtL.reduce((a,b)=>a+b,0)/rtL.length),rtB=()=>Math.min(...rtL),rtW=()=>Math.max(...rtL),dirty=()=>ug==0?swR||swA:ug==2?uS!='idle':uS!='set'; // 길게 누르면 먼저 리셋할 것이 있는가
-function xInit(){uS=ug==2?'idle':'set';rtL=[];rtQ=rtG=0;rtM='';diV=[];pkT='';pkL=[]}
+const rtA=()=>Math.round(rtL.reduce((a,b)=>a+b,0)/rtL.length),rtB=()=>Math.min(...rtL),rtW=()=>Math.max(...rtL),dirty=()=>ug==5?false:ug==0?swR||swA:ug==2?uS!='idle':uS!='set'; // 길게 누르면 먼저 리셋할 것이 있는가
+function xInit(){uS=ug==2?'idle':ug==5?'off':'set';rtL=[];rtQ=rtG=0;rtM='';diV=[];pkT='';pkL=[]}
 const penTx=v=>v?v+' ms':'없음';
 function penOpen(){uS='pen';rtPE=rtP;rtNE=rtN;penR=0;reBox();xHint()} // 시작 화면에서 Fn+Mod
-function xDraw(){if(ug==2){reBox();reList()}else if(ug==3)drawDice(true);else drawPick()}
+function xDraw(){if(ug==2){reBox();reList()}else if(ug==3)drawDice(true);else if(ug==5)fmDraw();else drawPick()}
 function xHint(){const c=UTIL[ug].c,w=(l,r,d)=>bar2(l,r,d||c);
   if(ug==2)uS=='idle'?w('Fn+Mod 옵션   ESC 길게 나가기','Enter 시작'):uS=='pen'?w('↑ ↓ 고르기   ← → 바꾸기   ESC 취소','Enter 저장'):uS=='wait'?w('ESC 처음부터','신호를 기다리세요',C.mid):uS=='go'?w('ESC 처음부터','아무 키나 누르세요'):w('ESC 처음부터',uS=='end'?'Enter 다시 재기':uS=='bad'?'Enter 다시 하기':'Enter 다음');
+  else if(ug==5)uS=='off'?w('ESC 길게 나가기','Enter 켜기'):uS=='seek'?w('ESC 찾기 멈춤','방송을 찾는 중',C.mid):uS=='save'?w('1~6 저장할 번호   ESC 취소','',C.mid):w('+ − 0.1씩   Mod 방송 찾기   Fn+Mod 저장','Enter 끄기');
   else if(ug==3)uS=='roll'?w('굴러가는 중','',C.mid):w('1~6, + − 주사위 개수   ESC '+(uS=='done'?'처음부터':'길게 나가기'),uS=='done'?'Enter 다시 굴리기':'Enter 굴리기');
   else uS=='set'?w(pkT?'ESC 지우기   ESC 길게 나가기   + − 1씩':'숫자 키로 정하기   + − 1씩',pkT?'Enter 뽑기':'ESC 길게 나가기',pkT?c:C.mid):w('ESC 처음부터   ESC 길게 개수 바꾸기',uS=='spin'?'':uS=='end'?'Enter 새로 뽑기':'Enter 다음 뽑기')}
 function reBox(){cut();rect(14,48,452,140,C.bg);rrect(14,48,452,140,10,uS=='go'?C.grn:C.bar);const n=rtL.length,num=(v,y)=>{const x=text('F84',''+v,220,y,C.wht,1);text('F24','ms',x+8,y-2,C.txt)},ready=(s,y)=>{rrect(28,y,424,44,8,UTIL[2].c);text('F24','준비되면 Enter를 눌러 '+s,240,y+31,C.bg,1)}; // ready: 저절로 시작되지 않는다는 강조 띠
@@ -527,12 +530,12 @@ function drawPick(){cut();rect(0,41,W,246,C.bg);cut();uOld=[];if(uS=='set'){big(
 const die6=()=>Math.floor(rnd()*6)+1,roll=()=>diV=Array.from({length:diN},die6),peek=()=>{const a=pkR();return a[Math.floor(rnd()*a.length)]};
 function spin(ms){uE=clk+ms;uF=clk+80;if(ug==3){uS='roll';roll()}else{uS='spin';pkV=peek()}fx('pick');xDraw();xHint()}
 function reBad(s,p=0){uS='bad';rtQ+=p;rtM=s;hushU=true;fx('no');reBox();xHint()}
-function xStep(){
+function xStep(){if(ug==5)return fmStep();
   if(ug==2){if(uS=='wait'&&clk>=uE){uS='go';uE=clk;snd(1245,400);reBox();xHint();return true}if(uS=='go'&&clk-uE>RTMAX){reBad('너무 늦었습니다');return true}return false}
   if(uS!='roll'&&uS!='spin')return false;
   if(clk>=uE){if(ug==3){roll();uS='done'}else{pkV=peek();pkL.push(pkV);uS=pkL.length==pkN()?'end':'show'}fx('ok');xDraw();xHint();return true}
   if(clk<uF)return false;uF=clk+80;snd(880,12);if(ug==3){roll();drawDice()}else{pkV=peek();big(''+pkV,122,C.line2)}return true}
-function xKey(k){const num=k>='0'&&k<='9'&&k.length==1;
+function xKey(k){if(ug==5)return fmKey(k);const num=k>='0'&&k<='9'&&k.length==1;
   if(ug==2&&uS=='pen'){const l=k=='LEFT'||k=='1'||k=='-',r=k=='RIGHT'||k=='3'||k=='+';if(l||r){const o=penR?rtPE:rtNE,v=penR?Math.max(0,Math.min(PMAX,o+(l?-10:10))):Math.max(1,Math.min(RTNX,o+(l?-1:1)));fx(v==o?'no':'move');if(penR)rtPE=v;else rtNE=v;return reBox()}if(k=='UP'||k=='5'||k=='DOWN'||k=='2'){penR=1-penR;fx('move');return reBox()}
     if(k=='ENTER'){rtP=rtPE;rtN=rtNE;fx('ok')}else if(k=='ESC')fx('back');else return fx('no');uS='idle';xDraw();return xHint()}
   if(ug==2){if(k=='ESC'){if(uS=='idle')return;xInit();hushU=true;fx('back');xDraw();return xHint()}
@@ -547,8 +550,36 @@ function xKey(k){const num=k>='0'&&k<='9'&&k.length==1;
     if(k=='ESC')pkT=pkT.slice(0,-1);else if(num||k=='10'){const s=(pkT+k).replace(/^0+/,'');if(s.length<3)pkT=s}else if(k=='+'||k=='-')pkT=''+Math.min(99,Math.max(2,pkN()+(k=='+'?1:-1)));else return;
     if(o==pkT)return fx('no');fx(k=='ESC'?'del':'key');drawPick();return xHint()}
   if(k=='ESC'||k=='ENTER'&&uS=='end'){pkL=[];return spin(700)}if(k=='ENTER')spin(700)}
-function xSay(){return ug==2?(uS=='idle'?'준비되면 Enter를 눌러 시작. '+rtN+'회, 페널티 '+penTx(rtP):uS=='pen'?'옵션. 재는 횟수 '+rtNE+'회'+(penR?'':' 고름')+', 페널티 '+penTx(rtPE)+(penR?' 고름':''):uS=='wait'?'기다리는 중':uS=='go'?'지금 누르세요':uS=='bad'?rtM:uS=='end'?'평균 '+rtA()+' ms, 가장 빠른 기록 '+rtB()+' ms':rtL.length+'회 '+rtL[rtL.length-1]+' ms'):
+function xSay(){return ug==5?fmSay():ug==2?(uS=='idle'?'준비되면 Enter를 눌러 시작. '+rtN+'회, 페널티 '+penTx(rtP):uS=='pen'?'옵션. 재는 횟수 '+rtNE+'회'+(penR?'':' 고름')+', 페널티 '+penTx(rtPE)+(penR?' 고름':''):uS=='wait'?'기다리는 중':uS=='go'?'지금 누르세요':uS=='bad'?rtM:uS=='end'?'평균 '+rtA()+' ms, 가장 빠른 기록 '+rtB()+' ms':rtL.length+'회 '+rtL[rtL.length-1]+' ms'):
   ug==3?'주사위 '+diN+'개'+(uS=='done'?', '+diV.join(' ')+', 합계 '+diV.reduce((a,b)=>a+b,0):uS=='roll'?' 굴러가는 중':''):uS=='set'?'1부터 '+(pkT||'?')+'까지':uS=='spin'?'뽑는 중':pkL.length+'번째 '+pkV+(uS=='end'?', 모두 뽑음':'')}
+
+// ----- 유틸리티 6: FM 라디오(사용자 지시 2027-01-01, 모양만). uS: off 꺼짐 / on 듣는 중 / seek 찾는 중 / save 저장할 번호 기다림
+// 실제 방송은 나오지 않는다. 기기에서는 RDA5807M 에 주파수를 보내고 fmLv 를 모듈이 알려 주는 신호 세기로 바꾼다. 주파수는 0.1 MHz 단위의 정수
+const FMLO=875,FMHI=1080,FMN=6,FMS=[[893,3],[919,4],[951,2],[977,4],[1013,3],[1061,4]]; // FMS: 모양을 보려고 지어낸 방송 [주파수, 세기 1~4]
+let fF=919,fP=Array(FMN).fill(0),fD=1,fC=0,fM=''; // fP: 저장한 주파수(0 = 빈 자리. 전원을 꺼도 남는 값), fD: 찾는 쪽, fC: 찾으며 지나온 칸 수, fM: 잠깐 알리는 말
+const fmTx=f=>(f/10).toFixed(1),fmX=f=>24+Math.round((f-FMLO)*432/(FMHI-FMLO)),fmLv=f=>FMS.reduce((m,s)=>Math.max(m,s[0]==f?s[1]:Math.abs(s[0]-f)==1?1:0),0);
+function fmTop(){cut();rect(0,44,W,28,C.bg);const on=uS!='off',v=on&&uS!='seek'?fmLv(fF):0;text('F18',uS=='off'?'FM 안테나를 꽂아 편 뒤 Enter를 누르세요':uS=='save'?fmTx(fF)+' MHz를 저장할 번호를 누르세요':fM||(uS=='seek'?'방송을 찾는 중':v>1?'방송이 잡혔습니다':v?'신호가 약합니다':'방송이 없습니다'),14,65,uS=='save'||uS=='off'?C.wht:C.mid);
+  if(on)for(let i=0;i<4;i++)rect(438+i*7,63-i*4,5,4+i*4,i<v?C.grn:C.line);cut()}
+function fmNum(){const s=fmTx(fF),n=uOld.length;big(s,142,uS=='off'?C.line2:C.wht);if(n!=s.length){cut();text('F24','MHz',358,140,C.mid);for(const[x,d]of[[32,-8],[448,8]]){line(x-d/2,92,x+d,112,5,UTIL[5].c);line(x+d,112,x-d/2,132,5,UTIL[5].c)}cut()}} // 양쪽 꺾쇠 = 그쪽으로 방송 찾기
+function fmDial(){cut();rect(0,154,W,56,C.bg);for(let f=880;f<=FMHI;f+=10){const l=f%40==0;rect(fmX(f)-1,l?168:174,2,l?16:10,l?C.mid:C.line2);if(l)text('F18',''+f/10,fmX(f),206,C.mid,1)}rect(24,183,432,2,C.line2);fP.forEach(f=>{if(f)circle(fmX(f),161,4,UTIL[5].c)});rrect(fmX(fF)-2,156,5,30,2,uS=='off'?C.line2:C.red);cut()}
+function fmBox(){cut();rect(0,216,W,68,C.bg);fP.forEach((f,i)=>{const x=14+i*76,o=f==fF&&uS!='off',c=UTIL[5].c;rrect(x,216,72,66,8,o||uS=='save'?c:C.line2);rrect(x+2,218,68,62,6,C.bar);text('F18',''+(i+1),x+36,239,o?c:C.mid,1);text('F24',f?fmTx(f):'-',x+36,270,f?C.wht:C.line2,1)});cut()}
+function fmDraw(){cut();rect(0,41,W,246,C.bg);cut();uOld=[];fmTop();fmNum();fmDial();fmBox()}
+function fmGo(f){fF=f<FMLO?FMHI:f>FMHI?FMLO:f;fmNum();fmDial()} // 끝에서 한 칸 더 가면 반대쪽 끝으로
+function fmSet(s,m=''){uS=s;fM=m;fmTop();fmNum();fmDial();fmBox();xHint()}
+function fmSave(){fmSet('save')}
+function fmSeek(d){fD=d;fC=0;uF=clk;fmSet('seek');fx('move')}
+function fmStep(){if(uS!='seek'||clk<uF)return false;let f=fF;for(let i=0;i<4&&clk>=uF;i++){uF=clk>uF+100?clk+20:uF+20;f+=fD;if(f<FMLO)f=FMHI;if(f>FMHI)f=FMLO;if(++fC>FMHI-FMLO){fF=f;fmSet('on','잡히는 방송이 없습니다');fx('no');return true}if(fmLv(f)>1){fF=f;fmSet('on');fx('ok');return true}}fmGo(f);return true}
+function fmKey(k){const n=k>='1'&&k<=''+FMN&&k.length==1?+k:0;
+  if(uS=='off'){if(k!='ENTER')return fx('no');fmSet('on');return fx('ok')}
+  if(uS=='seek'){if(k=='ESC'||k=='ENTER'||k=='SPACE'){fmSet('on');fx('stop')}return}
+  if(uS=='save'){if(n){fP[n-1]=fF;fmSet('on',n+'번에 저장했습니다');return fx('ok')}if(k!='ESC')return fx('no');fmSet('on');return fx('back')}
+  if(k=='ENTER'){fmSet('off');return fx('stop')}
+  if(k=='SPACE'||k=='RIGHT')return fmSeek(1);if(k=='LEFT')return fmSeek(-1);
+  if(k=='+'||k=='-'){fmGo(fF+(k=='+'?1:-1));fM='';fmTop();fmBox();return fx('move')}
+  if(n){if(!fP[n-1]){fM=n+'번은 비어 있습니다. Fn+Mod로 저장';fmTop();return fx('no')}fmGo(fP[n-1]);fM='';fmTop();fmBox();return fx('pick')}fx('no')}
+function fmTap(x,y){if(uS=='off')return tkey('ENTER');const b=Math.floor((x-12)/76);if(y>=214)return b>=0&&b<FMN?tkey(''+(b+1)):0;if(uS!='on')return;
+  if(y<154){if(x<90||x>390)tkey(x<90?'LEFT':'RIGHT');return}fmGo(Math.max(FMLO,Math.min(FMHI,FMLO+Math.round((x-24)*(FMHI-FMLO)/432))));fM='';fmTop();fmBox();fx('move')} // 눈금을 누르면 그 주파수로
+function fmSay(){return fmTx(fF)+' MHz, '+(uS=='off'?'꺼짐':uS=='seek'?'방송 찾는 중':uS=='save'?'저장할 번호 기다리는 중':'켜짐, 신호 '+fmLv(fF)+'칸'+(fM?', '+fM:''))}
 
 // ----- 사격모드: 하위 목록과 게임. 규칙은 기존 무선 타겟 프로그램(20x4 LCD 판)을 따른다
 // 타겟 4개는 가상이다. 기기에서는 hit(i)를 무선 알림이, 세우기와 눕히기를 무선 명령이 대신한다
@@ -771,6 +802,7 @@ function tapUtil(x,y){if(y<41)return;
   if(ug==0){if(y<136)tkey('ENTER');else if(swR)tkey('SPACE');else tkey(y<211?'UP':'DOWN')} // 시계 = 시작·멈춤, 아래 = 가는 중에는 구간 기록, 멈추면 위아래로 넘기기
   else if(ug==1){if(tmS!='set')tkey('ENTER')}
   else if(ug==2){if(y>=190)return;if(uS!='pen')return tkey('ENTER');const i=y<118?0:1;if(x<235){if(i!=penR)tkey('DOWN');return}penR=i;tkey(x<350?'LEFT':'RIGHT')}
+  else if(ug==5)fmTap(x,y);
   else if(ug==3||uS=='show')tkey('ENTER')}
 function tapOpt(x,y){const i=COY.findIndex(t=>y>=t&&y<t+72);if(i<0)return;if(x>=290)cSet(i,x<379);else if(i!=cO){cO=i;drawCO();fx('move')}}
 function tapCalc(x,y){if(cO>=0)return tapOpt(x,y);if(y<Y0||cAsk)return;const Y=y-Y0+scrY,j=doc.findIndex(l=>Y>=l.top&&Y<l.top+l.h);if(j<0)return;const o=li;doc[li].err='';note='';caret=true;
