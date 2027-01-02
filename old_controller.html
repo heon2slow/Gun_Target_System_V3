@@ -7,7 +7,7 @@ button{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);b
 button:hover{border-color:#9aa0a8}button:focus-visible{outline:2px solid #2a5bd7;outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 header{position:fixed;left:14px;top:calc(10px + env(safe-area-inset-top));pointer-events:none}h1{font-size:17px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
 /* 가로 화면: 오른쪽 세로 패널. 너비는 화면 너비를 따르고, 낮은 화면에서는 높이에 맞춰 줄인다 */
-.panel{--w:min(clamp(200px,25vw,420px),max(190px,(100vh - 165px)*1.15));position:fixed;right:12px;top:50%;transform:translateY(-50%);width:var(--w);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:calc(var(--w)*.04);display:grid;gap:calc(var(--w)*.035);align-items:center}
+.panel{--w:min(clamp(200px,25vw,420px),max(180px,(100vh - 205px)*1.2));position:fixed;right:12px;top:calc(50% + 24px);transform:translateY(-50%);width:var(--w);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:calc(var(--w)*.04);display:grid;gap:calc(var(--w)*.035);align-items:center}
 #lcd2{width:100%;display:block;border-radius:5px;border:4px solid #16171a}
 #pw{font-weight:700;min-height:44px}#pw[aria-pressed=true]{background:var(--red);border-color:var(--red)}
 .vol{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:12.5px;white-space:nowrap}input[type=range]{flex:1;min-width:0;width:100%;margin:0;accent-color:#333}
@@ -17,14 +17,25 @@ header{position:fixed;left:14px;top:calc(10px + env(safe-area-inset-top));pointe
 .key span{display:grid;place-items:center;align-content:center;gap:2px;height:100%;background:#f6f6f3;border-radius:5px;box-shadow:inset 0 0 0 1px #33363b,0 0 0 1px #fff9;font:600 clamp(8px,calc(var(--w)*.033),12px)/1 "Segoe UI",Arial,sans-serif;color:#26282c}.key svg{width:56%;height:auto;fill:#26282c}.key:active,.key.on{transform:translateY(4px);box-shadow:0 1px 0 #6f7d85,0 1px 2px #000a}
 #msg{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:#1d1f23;color:#fff;padding:7px 13px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw}#msg.on{opacity:1}
 /* 세로 화면: 아래쪽 납작한 패널. 윗줄 화면 | 타겟+전원, 아랫줄 버튼 | 볼륨 */
-@media(orientation:portrait){.panel{--w:min(100vw - 16px,560px);right:auto;left:50%;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px;gap:6px 8px;grid-template:"l t" 1fr "l p" auto "k v" auto/58fr 42fr}
-.tgs{grid-area:t}#lcd2{grid-area:l}#pw{grid-area:p;min-height:36px;padding:0 4px}.vol{grid-area:v;flex-direction:column;gap:6px}.keys{grid-area:k;gap:5px;padding:5px 5px 9px}
-.tg{padding:0;min-height:30px}.tg svg{height:calc(var(--w)*.075)}.tg b{display:none}.key{border-radius:7px;padding:5%}.key span{font-size:clamp(7.5px,calc(var(--w)*.021),11px);gap:1px}}
+@media(orientation:portrait){body:not(.solo) .panel{--w:min(100vw - 16px,560px);right:auto;left:50%;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px;gap:6px 8px;grid-template:"l t" 1fr "l p" auto "k v" auto/58fr 42fr}
+body:not(.solo) .tgs{grid-area:t}
+body:not(.solo) #lcd2{grid-area:l}
+body:not(.solo) #pw{grid-area:p;min-height:36px;padding:0 4px}
+body:not(.solo) .vol{grid-area:v;flex-direction:column;gap:6px}
+body:not(.solo) .keys{grid-area:k;gap:5px;padding:5px 5px 9px}
+body:not(.solo) .tg{padding:0;min-height:30px}
+body:not(.solo) .tg svg{height:calc(var(--w)*.075)}
+body:not(.solo) .tg b{display:none}
+body:not(.solo) .key{border-radius:7px;padding:5%}
+body:not(.solo) .key span{font-size:clamp(7.5px,calc(var(--w)*.021),11px);gap:1px}}
+/* 3D를 감추면 패널만 가운데에 크게 */
+body.solo #gl{display:none}body.solo .panel{--w:min(94vw,520px,max(180px,(100vh - 205px)*1.2));right:auto;left:50%;transform:translate(-50%,-50%)}
+#solo{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:2;pointer-events:auto;font-size:13px;min-height:36px}
 @media(max-width:640px),(max-height:480px){header p{display:none}h1{font-size:14px}}
 #home{display:inline-block;pointer-events:auto;background:#1f4e79;color:#fff;text-decoration:none;border-radius:20px;padding:8px 16px;margin-bottom:8px;font-weight:700}#home:focus-visible{outline:2px solid #2a5bd7;outline-offset:2px}
 </style></head><body>
 <canvas id="gl" aria-label="콘트롤러와 타겟 4개의 3D 모델"></canvas>
-<header><a id="home" href="old.html">첫 화면으로</a><h1>V2 콘트롤러</h1><p>전원을 켜면 덮개가 열리고, 뒤쪽 타겟 4개가 함께 움직입니다</p></header>
+<header><a id="home" href="old.html">첫 화면으로</a><h1>V2 콘트롤러</h1><p>전원을 켜면 덮개가 열리고, 뒤쪽 타겟 4개가 함께 움직입니다</p><button id="solo" aria-pressed="false">실시간 동작화면 감추기</button></header>
 <div id="msg" role="status"></div>
 <div class="panel" id="panel">
 <div class="tgs" role="group" aria-label="타겟 4개. 서 있는 타겟을 누르면 맞힌 것이 됩니다"><button class="tg" data-t="0" aria-label="1번 타겟 맞히기" title="1번 타겟 맞히기"><svg viewBox="0 0 40 62" aria-hidden="true"><path d="M14.2 15.5C12.6 13 12.3 4.5 15 2.4 17.4.8 22.6.8 25 2.4c2.7 2.1 2.4 10.6.8 13.1l8.4 4.3 3.3 16.6-7.3 14.4-5.4 2H15.2l-5.4-2L2.5 36.4 5.8 19.8z"/><path d="M18 53h4v8h-4z"/></svg><b>1</b></button><button class="tg" data-t="1" aria-label="2번 타겟 맞히기" title="2번 타겟 맞히기"><svg viewBox="0 0 40 62" aria-hidden="true"><path d="M14.2 15.5C12.6 13 12.3 4.5 15 2.4 17.4.8 22.6.8 25 2.4c2.7 2.1 2.4 10.6.8 13.1l8.4 4.3 3.3 16.6-7.3 14.4-5.4 2H15.2l-5.4-2L2.5 36.4 5.8 19.8z"/><path d="M18 53h4v8h-4z"/></svg><b>2</b></button><button class="tg" data-t="2" aria-label="3번 타겟 맞히기" title="3번 타겟 맞히기"><svg viewBox="0 0 40 62" aria-hidden="true"><path d="M14.2 15.5C12.6 13 12.3 4.5 15 2.4 17.4.8 22.6.8 25 2.4c2.7 2.1 2.4 10.6.8 13.1l8.4 4.3 3.3 16.6-7.3 14.4-5.4 2H15.2l-5.4-2L2.5 36.4 5.8 19.8z"/><path d="M18 53h4v8h-4z"/></svg><b>3</b></button><button class="tg" data-t="3" aria-label="4번 타겟 맞히기" title="4번 타겟 맞히기"><svg viewBox="0 0 40 62" aria-hidden="true"><path d="M14.2 15.5C12.6 13 12.3 4.5 15 2.4 17.4.8 22.6.8 25 2.4c2.7 2.1 2.4 10.6.8 13.1l8.4 4.3 3.3 16.6-7.3 14.4-5.4 2H15.2l-5.4-2L2.5 36.4 5.8 19.8z"/><path d="M18 53h4v8h-4z"/></svg><b>4</b></button></div>
@@ -33,4 +44,4 @@ header{position:fixed;left:14px;top:calc(10px + env(safe-area-inset-top));pointe
 <label class="vol"><span>볼륨</span><input type="range" id="vol" min="0" max="100" value="67"></label>
 <div class="keys" role="group" aria-label="조작 버튼"><button class="key" data-k="0" aria-label="BACK (뒤로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5 3.5 12 9 16.5zM8 10.2h7.6c4.6 0 4.6 7.6 0 7.6H9.5v2.9h6.3c8.3 0 8.3-13.4 0-13.4H8z"/></svg>BACK</span></button><button class="key" data-k="1" aria-label="UP (위로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 11h-4.6v10H9.6V11H5z"/></svg>UP</span></button><button class="key" data-k="2" aria-label="DOWN (아래로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 5 13h4.6V3h4.8v10H19z"/></svg>DOWN</span></button><button class="key" data-k="3" aria-label="ENTER (확인)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.2 4v8.6H10V8L3 14.3l7 6.3V16h10.6V4z"/></svg>ENTER</span></button></div>
 </div>
-<script src="old/model.js?v=0e925ab2"></script><script src="old/target.js?v=6f5e8fa1"></script><script src="old/firmware.js?v=c6dc4f24"></script><script src="old/app.js?v=0233e61a"></script></body></html>
+<script src="old/model.js?v=0e925ab2"></script><script src="old/target.js?v=6f5e8fa1"></script><script src="old/firmware.js?v=c6dc4f24"></script><script src="old/app.js?v=f1cf10a0"></script></body></html>

@@ -146,17 +146,19 @@ cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p){if(e.p
 const end=e=>{if(!pts.delete(e.pointerId)||pts.size||!dn)return;const d=dn;dn=null;if(d.mode==='key')return ku(d.k);if(e.type==='pointercancel'||d.mode!=='orbit'||mv>6||d.btn||!d.h)return;const g=d.h.b.g;if(g==='rk')sw(!S.on);else if(g==='tl'||g==='tr')st.lid>0?0:latch([g],go[g]?0:1);else if(g==='lid')lid(!go.lid);else if(d.h.b.n==='target')shot(+g[1])};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;cam.d=Math.min(2200,Math.max(90,cam.d*Math.exp(e.deltaY*.0011)));dirty=1},{passive:false});
 // ---- 아래 패널과 키보드 ----
+// 3D를 감추고 패널만 보기: 그리지 않으므로 가볍고, 덮개가 열리기를 기다리지 않고 바로 켜진다
+let solo=false;$('#solo').onclick=()=>{solo=document.body.classList.toggle('solo');$('#solo').textContent=solo?'실시간 동작화면 보기':'실시간 동작화면 감추기';$('#solo').setAttribute('aria-pressed',solo);if(!solo)view('all')};
 $('#pw').onclick=()=>sw(!(S.on||go.pw));$('#vol').oninput=e=>{audio();setVol(e.target.value/100)};
 document.querySelectorAll('[data-k]').forEach(b=>{const i=+b.dataset.k;b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);kd(i)});for(const t of['pointerup','pointercancel'])b.addEventListener(t,()=>ku(i));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();kd(i)}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();ku(i)}})});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>shot(+b.dataset.t));
 const KM={Backspace:0,Escape:0,ArrowUp:1,ArrowDown:2,Enter:3};addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,input'))return;if(e.key in KM){e.preventDefault();if(!e.repeat)kd(KM[e.key])}else if(/^[1-4]$/.test(e.key)){audio();S.hit(e.key-1)}});addEventListener('keyup',e=>{if(e.key in KM)ku(KM[e.key])});addEventListener('blur',()=>[0,1,2,3].forEach(ku));addEventListener('resize',()=>dirty=1);
 let last=0,ver=-1,tk='';const step=(o,k,g,r)=>{if(o[k]===g)return false;o[k]=g>o[k]?Math.min(g,o[k]+r):Math.max(g,o[k]-r);return true};
-const frame=n=>{const dt=Math.min(.25,(n-last)/1000);last=n;let m=false;
+const frame=n=>{const dt=Math.min(.25,(n-last)/1000)*(solo?30:1);last=n;let m=false;
  if(go.pend==='lid'&&st.tl===1&&st.tr===1){go.lid=1;go.pend=null;}if(go.pend==='lock'&&st.lid===0){go.tl=go.tr=0;go.pend=null;ui()}if(go.pw&&st.lid===1){go.pw=0;power(true)}
  m=step(st,'lid',go.lid,dt/1.1)||m;m=step(st,'tl',go.tl,dt/.35)||m;m=step(st,'tr',go.tr,dt/.35)||m;m=step(st,'rk',S.on?1:0,dt/.08)||m;st.k.forEach((v,i)=>{m=step(st.k,i,held[i],dt/.06)||m});st.t.forEach((v,i)=>{m=step(st.t,i,S.t[i]?1:0,dt/(S.t[i]?.4:.25))||m});
  if(fly){fly.t=Math.min(1,fly.t+dt/.6);const q=fly.t*fly.t*(3-2*fly.t),s=fly.s;cam.a=s.a+fly.da*q;cam.e=s.e+(fly.e-s.e)*q;cam.d=s.d+(fly.d-s.d)*q;cam.t=s.t.map((v,i)=>v+(fly.p[i]-v)*q);if(fly.t===1)fly=null;m=true}
  if(S.ver!==ver){ver=S.ver;const k=S.on+S.rows.map(r=>r.join('')).join('|');if(k!==tk){tk=k;tL.up();S.draw(lcd2);m=true}}document.querySelectorAll('[data-t]').forEach((b,i)=>b.classList.toggle('up',!!S.t[i]));document.querySelectorAll('[data-k]').forEach((b,i)=>b.classList.toggle('on',!!held[i]));
- if(m||dirty){dirty=0;draw()}requestAnimationFrame(frame)};
+ if((m||dirty)&&!solo){dirty=0;draw()}requestAnimationFrame(frame)};
 window.VIEW={cam,st,go,view,lid,latch,power,setVol,pick,draw:()=>draw(),project:p=>{const v=[0,1,2,3].map(i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i]);return[(v[0]/v[3]+1)/2*Wd(),(1-v[1]/v[3])/2*H()]},get X(){return X}};
 ui();{const v=VW.all,f=fit();Object.assign(cam,{a:v[1]*RAD,e:v[2]*RAD,d:v[3]*f,t:[...v[4]]})}requestAnimationFrame(frame);
 })();
