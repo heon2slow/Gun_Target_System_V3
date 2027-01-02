@@ -8,13 +8,14 @@ const CU={'\u0001':rows('00100,00100,01110,11111,01110,00100,00100,0'),'\u0002':
 function glyph(ch){ if(CU[ch])return CU[ch]; const c=F5[ch.charCodeAt(0)-32]||F5[0],r=[0,0,0,0,0,0,0,0];
   for(let x=0;x<5;x++){const v=parseInt(c.substr(x*2,2),16); for(let y=0;y<8;y++) if(v>>y&1) r[y]|=16>>x;} return r; }
 class Off extends Error{}
-const S=window.SIM={on:false,rows:[],ver:0,t:[0,0,0,0],alive:[1,1,1,1],btn:[0,0,0,0],speed:1,mode:'',sound:()=>{},volts:3.46,auto:false};
+const S=window.SIM={on:false,rows:[],ver:0,t:[0,0,0,0],k:[0,0,0,0],alive:[1,1,1,1],btn:[0,0,0,0],speed:1,mode:'',sound:()=>{},volts:3.46,auto:false};
 const now=()=>performance.now()*S.speed; let run=0,queue=[],hits=[];
 const clear=()=>{S.rows=Array.from({length:4},()=>Array(20).fill(' '));S.ver++};
 const P=(c,r,s)=>{[...String(s)].forEach((ch,i)=>{if(c+i<20)S.rows[r][c+i]=ch});S.ver++}; clear();
 S.press=i=>{if(!S.btn[i]){S.btn[i]=now()||1;if(S.on)queue.push({k:i,down:1})}};
 S.release=i=>{if(S.btn[i]){const h=now()-S.btn[i];S.btn[i]=0;if(S.on)queue.push({k:i,up:1,held:h})}};
-S.hit=i=>{if(S.on&&S.t[i]&&S.alive[i]){S.t[i]=0;hits.push(i);snd.hit();return true}return false};
+S.hit=i=>{if(S.on&&S.t[i]&&S.alive[i]&&S.k[i]>=.8){ // 다 서기 전에는 맞지 않는다
+ S.t[i]=0;hits.push(i);snd.hit();return true}return false};
 const T=(...a)=>S.sound(a);                         // [주파수, 길이ms, 쉬는ms]...
 const snd={btn:()=>T([200,65,0]),back:()=>T([100,150,0]),hit:()=>T([329,40,50],[523,40,0]),start:()=>T([1245,1000,0]),fail:()=>T([92,100,20],[92,500,0]),
  clear:()=>T([523,125,50],[392,125,50],[329,125,50],[261,125,0]),ready:()=>T([261,100,5],[329,100,5],[392,500,0])};
@@ -29,9 +30,12 @@ const up=(n,a=0)=>{for(let i=a;i<a+n;i++)if(S.alive[i])S.t[i]=1}, down=()=>S.t.f
 const f2=s=>s.toFixed(2).padStart(5,'0'), c20=s=>' '.repeat((20-[...s].length)>>1)+s;
 // 자동 세우기(AUTO RESET): 전원을 켠 직후, 메뉴, 제목, 게임이 끝난 뒤에는 늘 켜져 있고 READY부터 게임 중에만 꺼진다. 넘어진 타겟은 저마다 3초 뒤에 선다
 const RST=3000,fell=[0,0,0,0],autoUp=()=>{for(let i=0;i<4;i++){if(!S.auto||!S.alive[i]||S.t[i])fell[i]=0;else if(!fell[i])fell[i]=now();else if(now()-fell[i]>=RST){S.t[i]=1;fell[i]=0}}}, over=()=>{down();S.auto=true};
+// 타겟이 실제로 움직이는 시간: k는 0 누움..1 섬. 다음 세트는 그 편 타겟이 모두 다 눕고 REST만큼 지난 뒤에 세운다. 바로 세우면 마지막 타겟이 넘어지는 동작이 사라진다
+const UPMS=400,DNMS=250,REST=300,gone=[0,0];let kt=0;const move=()=>{const t=now(),d=Math.min(200,t-kt);kt=t;S.k=S.k.map((v,i)=>S.t[i]?Math.min(1,v+d/UPMS):Math.max(0,v-d/DNMS))};
+const again=(g,n,a,go)=>{if([0,1,2,3].some(i=>i>=a&&i<a+n&&S.alive[i]&&S.k[i]>0))return gone[g]=0;if(!gone[g])gone[g]=now();else if(now()-gone[g]>=REST){gone[g]=0;go()}};
 const start=async me=>{
  const wait=ms=>new Promise((ok,no)=>setTimeout(()=>run===me?ok():no(new Off),ms/S.speed));
- const tick=async()=>{await wait(15*S.speed);autoUp()}; const long=ms=>S.btn[0]&&!S.eaten&&now()-S.btn[0]>=ms;
+ const tick=async()=>{await wait(15*S.speed);move();autoUp()}; const long=ms=>S.btn[0]&&!S.eaten&&now()-S.btn[0]>=ms;
  const ev=()=>{let e;while((e=queue.shift())){if(e.up&&e.k===0&&S.eaten){S.eaten=0;continue}return e}return null};
  const eat=()=>{S.eaten=1;queue=[]};
  const quit=()=>{if(long(1000)){eat();snd.back();return true}return false};
@@ -55,21 +59,21 @@ const start=async me=>{
    await tick()}}
  async function ready(fmt){S.auto=false;clear();P(6,1,'<READY>');down();P(0,3,fmt());snd.ready();return sleep(2000+Math.random()*5000)}
  async function timeAttack(){S.mode='Time Attack';const o=[{n:'TARGET',v:4,lo:1,hi:4},{n:'SET',v:1,lo:1,hi:4}];
-  while(await title('< TIME ATTACK >',2,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let set=0,t0=now(),t=0,q=false,out=false;up(n);snd.start();
-   for(;;){t=(now()-t0)/1000;if(!left(n)){set++;if(set>=m)break;up(n)}if(t>=n*m*7){out=true;t=n*m*7;break}P(6,0,`SET:${set}/${m}`);P(5,1,'TIME:'+f2(t));P(0,3,line());if(quit()){q=true;break}await tick()}
+  while(await title('< TIME ATTACK >',2,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let set=0,t0=now(),t=0,q=false,out=false,w=false;gone.fill(0);up(n);snd.start();
+   for(;;){t=(now()-t0)/1000;if(!left(n)){if(!w){w=true;if(++set>=m)break}again(0,n,0,()=>{up(n);w=false})}if(t>=n*m*7){out=true;t=n*m*7;break}P(6,0,`SET:${set}/${m}`);P(5,1,'TIME:'+f2(t));P(0,3,line());if(quit()){q=true;break}await tick()}
    if(q)continue;over();P(0,0,' '.repeat(20));P(5,0,'<GAMEOVER>');P(5,1,'TIME:'+f2(t));P(0,3,line());out?snd.fail():snd.clear();if(await sleep(1200))continue;
    P(0,0,' '.repeat(20));P(6,0,`SET:${set}/${m}`);if(out)P(0,1,'      TIME OUT      ');await anyKey(s=>{P(2,2,PRESS(s));P(0,3,line())})}}
  async function versus(){S.mode='1vs1 Match';const o=[{n:'TARGET',v:2,lo:1,hi:2},{n:'SET',v:1,lo:1,hi:4}];let w=0,wn=0,rep=0;
   const l2=()=>{const t=tl();return ` [ ${t[0]} ${t[1]} ] VS [ ${t[2]} ${t[3]} ]`};
   const ex=()=>{P(10,3,wn?`${w}P WINS:${wn} `:'   WINS:0 ');for(const k of[1,2])if(S.btn[k]&&now()-S.btn[k]>2000&&now()-rep>400&&wn){rep=now();wn=Math.max(0,Math.min(99,wn+(k===1?1:-1)));snd.btn()}};
-  while(await title('< 1vs1 Match >',3,o,ex)){const n=o[0].v,m=o[1].v;if(await ready(l2))continue;clear();const s=[0,0];let t0=now(),t=0,q=false,win=0;up(n);up(n,2);snd.start();
-   for(;;){t=(now()-t0)/1000;for(const p of[0,1])if(!win&&!left(n,p*2)){if(++s[p]>=m)win=p+1;else up(n,p*2)}
+  while(await title('< 1vs1 Match >',3,o,ex)){const n=o[0].v,m=o[1].v;if(await ready(l2))continue;clear();const s=[0,0],wt=[0,0];let t0=now(),t=0,q=false,win=0;gone.fill(0);up(n);up(n,2);snd.start();
+   for(;;){t=(now()-t0)/1000;for(const p of[0,1])if(!win&&!left(n,p*2)){if(!wt[p]){wt[p]=1;if(++s[p]>=m)win=p+1}if(!win)again(p,n,p*2,()=>{up(n,p*2);wt[p]=0})}
     P(0,0,`${s[0]}/${m}`);P(6,0,'<FIGHT!>');P(17,0,`${s[1]}/${m}`);P(5,1,'TIME:'+f2(t));P(0,3,l2());if(win||t>=n*m*7)break;if(quit()){q=true;break}await tick()}
    if(q)continue;over();if(win){wn=w===win?wn+1:1;w=win;P(5,0,`<${win}P WINS!>`);snd.clear()}else{P(3,0,' <NO RESULT!> ');P(0,1,'      TIME OUT      ');snd.fail()}await anyKey(x=>{P(2,2,PRESS(x));P(0,3,l2())})}}
  async function high(){S.mode='High Score';const o=[{n:'TARGET',v:4,lo:1,hi:4},{n:'TIME',v:15,lo:5,hi:30}];
-  while(await title('< HIGH SCORE >',3,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let sc=0,t0=now(),q=false;hits=[];
+  while(await title('< HIGH SCORE >',3,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let sc=0,t0=now(),q=false;hits=[];gone.fill(0);
    const rnd=()=>{const a=[0,1,2,3].slice(0,n).filter(i=>S.alive[i]).sort(()=>Math.random()-.5);a.slice(0,1+Math.floor(Math.random()*a.length)).forEach(i=>S.t[i]=1)};rnd();snd.start();
-   for(;;){const t=m-(now()-t0)/1000;sc+=hits.length;hits=[];if(!left(n))rnd();P(5,0,'TIME:'+f2(Math.max(0,t)));P(6,1,`SCORE: ${sc}`);P(0,3,line());if(t<=0)break;if(quit()){q=true;break}await tick()}
+   for(;;){const t=m-(now()-t0)/1000;sc+=hits.length;hits=[];if(!left(n))again(0,n,0,rnd);P(5,0,'TIME:'+f2(Math.max(0,t)));P(6,1,`SCORE: ${sc}`);P(0,3,line());if(t<=0)break;if(quit()){q=true;break}await tick()}
    if(q)continue;over();P(0,1,'    TIME EXPIRED    ');snd.fail();if(await sleep(1200))continue;clear();P(5,0,'<GAMEOVER>');P(6,1,`SCORE: ${sc}`);await anyKey(x=>{P(2,2,PRESS(x));P(0,3,line())})}}
  async function calc(){S.mode='Score Calc';let v=10,a=[],done=0;const g=x=>x===10?'\u0002':String(x);
   for(;;){clear();P(0,0,`Input:${v}`);P(10,0,`(Shots:${a.length})`);P(1,1,a.map(g).join('\u0003'));const s=a.reduce((x,y)=>x+y,0);P(0,3,`Total:${s} / AVG:${(a.length?s/a.length:0).toFixed(1).padStart(4,'0')}`);
@@ -80,7 +84,7 @@ const start=async me=>{
    for(;;){if(quit())return;const e=ev();if(e&&e.down&&(e.k===1||e.k===2)){snd.btn();p=1-p;break}await tick()}}}finally{S.tune(null)}}
  try{await wait(250);S.cur=0;S.top=1;up(4);await diag();const M=[timeAttack,versus,high,diag,calc,info];for(;;){queue=[];await M[await menu()]()}}catch(e){if(!(e instanceof Off))throw e}
 };
-S.power=v=>{if(v===S.on)return;S.on=v;run++;queue=[];hits=[];S.eaten=0;S.btn.fill(0);S.mode='';S.auto=false;S.tune(null);down();clear();if(v)start(run)};
+S.power=v=>{if(v===S.on)return;S.on=v;run++;queue=[];hits=[];S.eaten=0;S.btn.fill(0);S.mode='';S.auto=false;S.tune(null);down();S.k.fill(0);kt=now();clear();if(v)start(run)};
 // prev를 주면 지난번과 달라진 글자만 다시 그린다
 S.draw=(cv,prev)=>{const g=cv.getContext('2d'),W=cv.width,H=cv.height,l=g.createLinearGradient(0,0,0,H),all=!prev||prev.on!==S.on;
  if(S.on){l.addColorStop(0,'#1b2fe0');l.addColorStop(.5,'#2440f2');l.addColorStop(1,'#1a2cd2')}else{l.addColorStop(0,'#0c1046');l.addColorStop(1,'#090b32')}g.fillStyle=l;if(all)g.fillRect(0,0,W,H);

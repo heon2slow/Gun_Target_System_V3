@@ -15,7 +15,7 @@ const setVol=v=>{vol=Math.max(0,Math.min(1,v));$('#vol').value=Math.round(vol*10
 // ---- 전원: 3D가 켜져 있으면 덮개를 다 연 다음 켜고, 끌 때는 먼저 끈 다음 덮개를 닫는다. 3D가 없으면 바로 ----
 const power=v=>{pw=false;S.power(v);S.ver++;if(D)D.power();ui()};
 const sw=v=>{audio();clearTimeout(sw.t);if(v){if(!D||D.opened())return power(true);pw=true;D.lid(1);ui()}else{const on=S.on;power(false);if(D)sw.t=setTimeout(()=>D&&D.lid(0),on?450:0)}};
-const shot=i=>{audio();if(!S.hit(i))msg(S.on?'지금은 넘어져 있는 타겟입니다':'전원이 꺼져 있습니다')};
+const shot=i=>{audio();if(!S.hit(i))msg(S.on?S.t[i]?'아직 서는 중인 타겟입니다':'지금은 넘어져 있는 타겟입니다':'전원이 꺼져 있습니다')};
 const kd=i=>{audio();if(!S.on)msg('전원이 꺼져 있습니다');S.press(i);held[i]=1},ku=i=>{if(held[i]){S.release(i);held[i]=0}};
 $('#pw').onclick=()=>sw(!(S.on||pw));$('#vol').oninput=e=>{audio();setVol(e.target.value/100)};
 key.forEach((b,i)=>{b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);kd(i)});for(const t of['pointerup','pointercancel'])b.addEventListener(t,()=>ku(i));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();kd(i)}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();ku(i)}})});
