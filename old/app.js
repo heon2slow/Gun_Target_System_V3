@@ -81,9 +81,11 @@ const pose=()=>{const e=t=>t*t*(3-2*t),L=rotX(-e(st.lid)*LID,50.3,44),lt=a=>mul(
   for(let r=0;r<RD;r++){const a=r/RD*2*Math.PI,c=Math.cos(a),sn=Math.sin(a),ny=-dz/l*sn,nz=dy/l*sn;wv[o++]=-4.2+w*1.4+c*.69;wv[o++]=y+ny*.6;wv[o++]=z+nz*.6;wv[o++]=c;wv[o++]=ny;wv[o++]=nz}}gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bufferSubData(gl.ARRAY_BUFFER,0,wv)};
 const WC=['#8d8272','#c8282d','#e07a1f','#e8c52a','#1f8f7a','#2266c4','#7a5bb5'].map(h=>[1,3,5].map(i=>Math.pow(parseInt(h.substr(i,2),16)/255,2.2)));
 const msg=t=>{const m=$('#msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),1900)};
-const ui=()=>{const lo=go.lid||go.pend==='lid';$('#lid').textContent=lo?'덮개 닫기':'덮개 열기';$('#latch').textContent=go.tl&&go.tr?'걸쇠 잠그기':'걸쇠 열기';$('#pw').textContent=S.on?'전원 끄기':'전원 켜기';$('#pw').setAttribute('aria-pressed',S.on)};
-const lid=v=>{if(v){go.tl=go.tr=1;go.pend='lid'}else{go.lid=0;go.pend='lock'}ui();dirty=1},latch=(k,v)=>{if(st.lid>0||go.lid||go.pend)return msg('덮개가 열려 있을 때는 걸쇠를 잠글 수 없습니다');for(const i of k)go[i]=v;ui();dirty=1};
+const ui=()=>{const on=!!(S.on||go.pw);$('#pw').textContent=on?'전원 끄기':'전원 켜기';$('#pw').setAttribute('aria-pressed',on)};
+const lid=v=>{if(v){go.tl=go.tr=1;go.pend='lid'}else{go.lid=0;go.pend='lock';go.pw=0}ui();dirty=1},latch=(k,v)=>{if(st.lid>0||go.lid||go.pend)return msg('덮개가 열려 있을 때는 걸쇠를 잠글 수 없습니다');for(const i of k)go[i]=v;ui();dirty=1};
 const power=v=>{audio();S.power(v);tV.up();S.ver++;ui();dirty=1};
+// 전원: 켜면 덮개를 다 연 다음 켜고, 끄면 먼저 끈 다음 덮개를 닫는다
+const sw=v=>{audio();clearTimeout(sw.t);if(v){if(st.lid===1&&go.lid)return power(true);go.pw=1;lid(1);view('open')}else{const on=S.on;go.pw=0;if(on)power(false);ui();sw.t=setTimeout(()=>{lid(0);view('home')},on?450:0)}};
 // ---- 소리 ----
 let ac,gain,tAt=0;const audio=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;gain=ac.createGain();gain.gain.value=vol*vol*.25;gain.connect(ac.destination)}if(ac.state==='suspended')ac.resume()};
 S.sound=a=>{S.lastSound=a;if(!ac)return;let t=ac.currentTime+.005;if(S.osc)try{S.osc.stop()}catch{}const o=ac.createOscillator(),e=ac.createGain();o.type='square';e.gain.value=0;o.connect(e).connect(gain);o.start(t);for(const[f,d,p]of a){o.frequency.setValueAtTime(f,t);e.gain.setValueAtTime(1,t);t+=d/1000;e.gain.setValueAtTime(0,t);t+=p/1000}o.stop(t+.02);S.osc=o};
@@ -92,7 +94,7 @@ const setVol=v=>{vol=Math.max(0,Math.min(1,v));$('#vol').value=Math.round(vol*10
 const RAD=Math.PI/180,VW={home:['기본 시점',-62,34,470,[0,8,40]],use:['사용 시점',-90,50,500,[0,26,62]],front:['앞',-90,10,400,[0,0,34]],back:['뒤',90,14,400,[0,10,36]],left:['왼쪽',180,12,420,[0,10,36]],right:['오른쪽',0,12,420,[0,10,36]],top:['위',-90,89,420,[0,0,40]],bottom:['바닥',-90,-89,420,[0,0,10]]};
 const cam={a:-62*RAD,e:34*RAD,d:470,t:[0,8,40]};let fly=null,dirty=1;const H=()=>cv.clientHeight||1,Wd=()=>cv.clientWidth||1;
 const view=k=>{const v=VW[k],f=Math.max(1,1.18/(Wd()/H()));let da=(v[1]*RAD-cam.a)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;fly={t:0,s:{...cam,t:[...cam.t]},da,e:v[2]*RAD,d:v[3]*f,p:v[4]};dirty=1};
-for(const k in VW){const b=document.createElement('button');b.textContent=VW[k][0];b.onclick=()=>view(k);$('#views').append(b)}
+for(const k in VW){const b=document.createElement('button');b.textContent=VW[k][0];b.onclick=()=>view(k);$('#views').append(b)}VW.open=['',-72,36,590,[0,28,64]]; // 전원을 켤 때: 열린 덮개까지 들어오게 본다
 let VP=I(),eye=[0,0,0];const camera=()=>{const c=Math.cos(cam.e);eye=[cam.t[0]+cam.d*c*Math.cos(cam.a),cam.t[1]+cam.d*c*Math.sin(cam.a),cam.t[2]+cam.d*Math.sin(cam.e)];const pr=persp(30*RAD,Wd()/H(),10,2500);if(!$('#panel').classList.contains('min')){const ph=$('#panel').offsetHeight;pr[9]=-ph/H()*.9}const s=Math.sin(cam.e);VP=mul(pr,look(eye,cam.t,[-s*Math.cos(cam.a),-s*Math.sin(cam.a),c]))};
 // ---- 그리기 ----
 const LD=nrm([-.42,-.48,.95]),LM=mul(ortho(190,50,650),look([LD[0]*350,LD[1]*350+20,LD[2]*350+40],[0,20,40],[0,1,0]));
@@ -117,19 +119,19 @@ const pan=(x,y)=>{const s=cam.d*2*Math.tan(15*RAD)/H(),a=cam.a,se=Math.sin(cam.e
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p){if(e.pointerType==='mouse'&&!fly){const n=performance.now();if(n-(cv._t||0)>60){cv._t=n;const h=pick(e.clientX,e.clientY);cv.classList.toggle('hit',!!(h&&act(h.b)))}}return}const dx=e.clientX-p[0],dy=e.clientY-p[1];
  if(pts.size===2){const o=[...pts.entries()].find(v=>v[0]!==e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(b>5)cam.d=Math.min(1100,Math.max(90,cam.d*a/b));pan(dx/2,dy/2)}
  else if(dn&&dn.mode==='vol')volAt(e.clientX,e.clientY);else if(dn&&dn.mode==='orbit'){mv+=Math.abs(dx)+Math.abs(dy);if(dn.btn===2||e.shiftKey)pan(dx,dy);else{cam.a-=dx*.0065;cam.e=Math.max(-89*RAD,Math.min(89*RAD,cam.e+dy*.0065))}}p[0]=e.clientX;p[1]=e.clientY;dirty=1});
-const end=e=>{if(!pts.delete(e.pointerId)||pts.size||!dn)return;const d=dn;dn=null;if(d.mode==='key')return ku(d.k);if(e.type==='pointercancel'||d.mode!=='orbit'||mv>6||d.btn||!d.h)return;const g=d.h.b.g;if(g==='rk')power(!S.on);else if(g==='tl'||g==='tr')st.lid>0?0:latch([g],go[g]?0:1);else if(g==='lid')lid(!go.lid)};
+const end=e=>{if(!pts.delete(e.pointerId)||pts.size||!dn)return;const d=dn;dn=null;if(d.mode==='key')return ku(d.k);if(e.type==='pointercancel'||d.mode!=='orbit'||mv>6||d.btn||!d.h)return;const g=d.h.b.g;if(g==='rk')sw(!S.on);else if(g==='tl'||g==='tr')st.lid>0?0:latch([g],go[g]?0:1);else if(g==='lid')lid(!go.lid)};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;cam.d=Math.min(1100,Math.max(90,cam.d*Math.exp(e.deltaY*.0011)));dirty=1},{passive:false});
 // ---- 아래 패널과 키보드 ----
-$('#lid').onclick=()=>lid(!(go.lid||go.pend==='lid'));$('#latch').onclick=()=>latch(['tl','tr'],go.tl&&go.tr?0:1);$('#pw').onclick=()=>power(!S.on);$('#vol').oninput=e=>{audio();setVol(e.target.value/100)};$('#mini').onclick=()=>{const m=$('#panel').classList.toggle('min');$('#mini').textContent=m?'화면과 버튼 펴기':'패널 접기';dirty=1};
+$('#pw').onclick=()=>sw(!(S.on||go.pw));$('#vol').oninput=e=>{audio();setVol(e.target.value/100)};$('#mini').onclick=()=>{const m=$('#panel').classList.toggle('min');$('#mini').textContent=m?'화면과 버튼 펴기':'패널 접기';dirty=1};
 document.querySelectorAll('[data-k]').forEach(b=>{const i=+b.dataset.k;b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);kd(i)});for(const t of['pointerup','pointercancel'])b.addEventListener(t,()=>ku(i));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();kd(i)}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();ku(i)}})});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{audio();if(!S.hit(+b.dataset.t))msg(S.on?'지금은 넘어져 있는 타겟입니다':'전원이 꺼져 있습니다')});
 const KM={Backspace:0,Escape:0,ArrowUp:1,ArrowDown:2,Enter:3};addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,input'))return;if(e.key in KM){e.preventDefault();if(!e.repeat)kd(KM[e.key])}else if(/^[1-4]$/.test(e.key)){audio();S.hit(e.key-1)}});addEventListener('keyup',e=>{if(e.key in KM)ku(KM[e.key])});addEventListener('blur',()=>[0,1,2,3].forEach(ku));addEventListener('resize',()=>dirty=1);
 let last=0,ver=-1,tk='';const step=(o,k,g,r)=>{if(o[k]===g)return false;o[k]=g>o[k]?Math.min(g,o[k]+r):Math.max(g,o[k]-r);return true};
 const frame=n=>{const dt=Math.min(.25,(n-last)/1000);last=n;let m=false;
- if(go.pend==='lid'&&st.tl===1&&st.tr===1){go.lid=1;go.pend=null;}if(go.pend==='lock'&&st.lid===0){go.tl=go.tr=0;go.pend=null;ui()}
+ if(go.pend==='lid'&&st.tl===1&&st.tr===1){go.lid=1;go.pend=null;}if(go.pend==='lock'&&st.lid===0){go.tl=go.tr=0;go.pend=null;ui()}if(go.pw&&st.lid===1){go.pw=0;power(true)}
  m=step(st,'lid',go.lid,dt/1.1)||m;m=step(st,'tl',go.tl,dt/.35)||m;m=step(st,'tr',go.tr,dt/.35)||m;m=step(st,'rk',S.on?1:0,dt/.08)||m;st.k.forEach((v,i)=>{m=step(st.k,i,held[i],dt/.06)||m});
  if(fly){fly.t=Math.min(1,fly.t+dt/.6);const q=fly.t*fly.t*(3-2*fly.t),s=fly.s;cam.a=s.a+fly.da*q;cam.e=s.e+(fly.e-s.e)*q;cam.d=s.d+(fly.d-s.d)*q;cam.t=s.t.map((v,i)=>v+(fly.p[i]-v)*q);if(fly.t===1)fly=null;m=true}
- if(S.ver!==ver){ver=S.ver;const k=S.on+S.rows.map(r=>r.join('')).join('|');if(k!==tk){tk=k;tL.up();S.draw(lcd2);m=true}}document.querySelectorAll('[data-t]').forEach((b,i)=>b.classList.toggle('up',!!S.t[i]));
+ if(S.ver!==ver){ver=S.ver;const k=S.on+S.rows.map(r=>r.join('')).join('|');if(k!==tk){tk=k;tL.up();S.draw(lcd2);m=true}}document.querySelectorAll('[data-t]').forEach((b,i)=>b.classList.toggle('up',!!S.t[i]));document.querySelectorAll('[data-k]').forEach((b,i)=>b.classList.toggle('on',!!held[i]));
  if(m||dirty){dirty=0;draw()}requestAnimationFrame(frame)};
 window.VIEW={cam,st,go,view,lid,latch,power,setVol,pick,draw:()=>draw(),project:p=>{const v=[0,1,2,3].map(i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i]);return[(v[0]/v[3]+1)/2*Wd(),(1-v[1]/v[3])/2*H()]},get X(){return X}};
 ui();const f=Math.max(1,1.18/(Wd()/H()));cam.d=470*f;requestAnimationFrame(frame);
