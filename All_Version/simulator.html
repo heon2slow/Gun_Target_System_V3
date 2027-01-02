@@ -77,7 +77,7 @@ header .home,#e3{font-size:13px;transition:opacity .18s}.env body:not(.menu) :is
 <div><label for="szn">크기 숫자</label><input id="szn" type="text" inputmode="decimal" autocomplete="off" maxlength="8" title="실물 1 mm 를 그리는 모니터 화소 수" aria-describedby="szh"><button class="btn" id="szg" type="button">적용</button></div><p id="szh">적어 두었다가 다음에 넣으면 같은 크기가 됩니다(같은 모니터).</p>
 <div><button class="btn" id="szf" type="button">창에 맞추기</button><button class="btn home" id="szo" type="button">완료</button></div></section>
 <main><div id="ctl"></div><div id="dev"><div class="lid"><div class="glass"><svg class="rule" viewBox="-3 0 92 6.4" role="img" aria-label="실물 치수 눈금자. 액정 가로 83.5 mm"><rect x="-2.9" y="0" width="91.8" height="6.3" rx=".7"/><path transform="matrix(1 0 0 -1 0 6.4)" d="M0 6.4v-3M1 6.4v-1.4M2 6.4v-1.4M3 6.4v-1.4M4 6.4v-1.4M5 6.4v-2.2M6 6.4v-1.4M7 6.4v-1.4M8 6.4v-1.4M9 6.4v-1.4M10 6.4v-3M11 6.4v-1.4M12 6.4v-1.4M13 6.4v-1.4M14 6.4v-1.4M15 6.4v-2.2M16 6.4v-1.4M17 6.4v-1.4M18 6.4v-1.4M19 6.4v-1.4M20 6.4v-3M21 6.4v-1.4M22 6.4v-1.4M23 6.4v-1.4M24 6.4v-1.4M25 6.4v-2.2M26 6.4v-1.4M27 6.4v-1.4M28 6.4v-1.4M29 6.4v-1.4M30 6.4v-3M31 6.4v-1.4M32 6.4v-1.4M33 6.4v-1.4M34 6.4v-1.4M35 6.4v-2.2M36 6.4v-1.4M37 6.4v-1.4M38 6.4v-1.4M39 6.4v-1.4M40 6.4v-3M41 6.4v-1.4M42 6.4v-1.4M43 6.4v-1.4M44 6.4v-1.4M45 6.4v-2.2M46 6.4v-1.4M47 6.4v-1.4M48 6.4v-1.4M49 6.4v-1.4M50 6.4v-3M51 6.4v-1.4M52 6.4v-1.4M53 6.4v-1.4M54 6.4v-1.4M55 6.4v-2.2M56 6.4v-1.4M57 6.4v-1.4M58 6.4v-1.4M59 6.4v-1.4M60 6.4v-3M61 6.4v-1.4M62 6.4v-1.4M63 6.4v-1.4M64 6.4v-1.4M65 6.4v-2.2M66 6.4v-1.4M67 6.4v-1.4M68 6.4v-1.4M69 6.4v-1.4M70 6.4v-3M71 6.4v-1.4M72 6.4v-1.4M73 6.4v-1.4M74 6.4v-1.4M75 6.4v-2.2M76 6.4v-1.4M77 6.4v-1.4M78 6.4v-1.4M79 6.4v-1.4M80 6.4v-3M81 6.4v-1.4M82 6.4v-1.4M83 6.4v-1.4"/><text x="0" y="5.7">0</text><text x="10" y="5.7">1</text><text x="20" y="5.7">2</text><text x="30" y="5.7">3</text><text x="40" y="5.7">4</text><text x="50" y="5.7">5</text><text x="60" y="5.7">6</text><text x="70" y="5.7">7</text><text x="80" y="5.7">8</text><text x="85.6" y="5.7">cm</text></svg><canvas id="lcd" width="480" height="320" role="img" aria-label="기기 화면"></canvas></div></div><div class="hinge"></div><div class="base"><div id="kb" role="group" aria-label="키패드"></div></div></div></main>
-<script src="../V3(Teensy_4.1)/data/sim_font.js?h=ba442d7f"></script>
+<script src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/sim_font.js?h=ba442d7f"></script>
 <script id="ui">
 // ===== 기기에서 돌아갈 부분 =====
 // 브라우저 기능은 쓰지 않는다. 화면은 480 x 320, RGB565 버퍼(307,200바이트)에 그리고 바뀐 네모만 내보낸다.
@@ -934,7 +934,7 @@ function sw(v){try{auon()}catch(e){}clearTimeout(sw.t);if(v){if(!E||E.opened())r
 $('pwb').onclick=()=>{sw(!(pwr||wait));$('pwb').blur()};
 // ----- 3D 환경 결합: 엔진(id="ui")과 env3d/ 는 서로를 모른다. 둘 사이는 이 io 하나뿐이다
 let E=null,want=false,eid=0;
-const ENVSRC=['../V3(Teensy_4.1)/env3d/controller.js?v=2264dd4d','../V3(Teensy_4.1)/env3d/target.js?v=b7fe6cba','../V3(Teensy_4.1)/env3d/env3d.js?v=a773b6d5'];
+const ENVSRC=['../../Gun_Target_Teensy/V3(Teensy_4.1)/env3d/controller.js?v=2264dd4d','../../Gun_Target_Teensy/V3(Teensy_4.1)/env3d/target.js?v=b7fe6cba','../../Gun_Target_Teensy/V3(Teensy_4.1)/env3d/env3d.js?v=a773b6d5'];
 const io={fb,W,H,stamp:()=>bl,on:()=>pwr,vol:()=>vol,
   up:i=>pwr&&T4[i].go==1,
   led:i=>!pwr?0:btns[i].classList.contains('hit')?1:btns[i].classList.contains('fnl')?.75:0,held:i=>btns[i].classList.contains('dn'),
