@@ -18,6 +18,12 @@ S.hit=i=>{if(S.on&&S.t[i]&&S.alive[i]){S.t[i]=0;hits.push(i);snd.hit();return tr
 const T=(...a)=>S.sound(a);                         // [주파수, 길이ms, 쉬는ms]...
 const snd={btn:()=>T([200,65,0]),back:()=>T([100,150,0]),hit:()=>T([329,40,50],[523,40,0]),start:()=>T([1245,1000,0]),fail:()=>T([92,100,20],[92,500,0]),
  clear:()=>T([523,125,50],[392,125,50],[329,125,50],[261,125,0]),ready:()=>T([261,100,5],[329,100,5],[392,500,0])};
+// 시스템 정보 화면의 음악(펌웨어 aboutHz, aboutBeat ...과 같은 값): 메인 → 보스 → 스테이지 클리어 → 3초 쉼 → 반복. 나눗셈은 기기처럼 정수로 버린다
+const TUNE=(()=>{const hz=[659,659,0,659,0,523,659,0,784,0,392,0,523,0,392,0,330,0,440,0,494,0,466,440,392,0,659,0,784,880,0,698,784,0,659,0,523,587,494,0,0,784,740,698,622,0,659,0,415,440,523,0,440,523,587,0,784,740,698,622,0,659,0,1047,0,1047,1047,0,0,0,0,622,0,587,0,523,0,0,0,523,523,0,523,0,523,587,659,523,0,440,392,0,523,523,0,523,0,523,587,659,0,0,0,0,659,659,0,659,0,523,659,784,0,0,0,0,262,523,220,440,233,466,0,0,175,349,147,294,156,311,0,0,175,349,147,294,156,311,0,0,311,277,294,277,311,311,208,196,277,262,370,349,165,466,440,415,311,247,233,220,208,0,0,0,196,262,330,392,523,659,784,659,165,262,311,415,523,622,831,622,233,294,349,466,587,698,932,0,932,0,932,0,932,1047],
+ bt=[8,8,8,8,8,8,8,8,4,4,4,4,4,8,8,4,4,8,8,8,8,8,8,4,8,16,16,8,8,8,8,8,8,8,8,8,8,8,4,8,4,8,8,8,8,8,8,8,8,8,8,8,8,8,8,4,8,8,8,8,8,8,8,8,8,8,8,8,8,8,4,4,8,8,4,4,4,4,4,8,8,8,8,8,8,4,8,8,8,8,4,4,8,8,8,8,8,8,8,8,4,4,4,4,8,8,8,8,8,8,8,8,4,4,4,4,12,12,12,12,12,12,6,3,12,12,12,12,12,12,6,3,12,12,12,12,12,12,6,6,18,18,18,6,6,6,6,6,6,18,18,18,18,18,18,10,10,10,10,10,10,6,6,6,12,12,12,12,12,12,4,4,12,12,12,12,12,12,4,4,12,12,12,12,12,12,4,40,12,40,12,40,12,1],
+ from=[0,12,24,40,55,70,79,92,104,116,124,132,164],len=[12,12,16,15,15,9,13,12,12,8,8,32,30],song=[0,0,0,0,0,0,0,0,0,1,1,1,2],base=[1000,1600,1800],hold=[9,10,10],gap=[10,13,10],play=[0,1,2,1,2,3,4,3,5,6,7,6,8,9,9,10,11,12],L=[];
+ for(const p of play)for(let k=0;k<len[p];k++){const i=from[p]+k,s=song[p],u=Math.floor(base[s]/bt[i]),g=Math.floor(u*gap[s]/10),h=!hz[i]?0:s===2?g:Math.floor(u*hold[s]/10);L.push([hz[i],h,g-h])}L[L.length-1][2]+=3000;return L})();
+S.tuneList=TUNE;S.tune=()=>{};
 const tl=()=>S.t.map((v,i)=>!S.alive[i]?'X':v?'O':'-'), line=()=>`TARGETS: [ ${tl().join(' ')} ]`;
 const up=(n,a=0)=>{for(let i=a;i<a+n;i++)if(S.alive[i])S.t[i]=1}, down=()=>S.t.fill(0), left=(n,a=0)=>S.t.slice(a,a+n).filter((v,i)=>v&&S.alive[a+i]).length;
 const f2=s=>s.toFixed(2).padStart(5,'0'), c20=s=>' '.repeat((20-[...s].length)>>1)+s;
@@ -69,12 +75,12 @@ const start=async me=>{
   for(;;){clear();P(0,0,`Input:${v}`);P(10,0,`(Shots:${a.length})`);P(1,1,a.map(g).join('\u0003'));const s=a.reduce((x,y)=>x+y,0);P(0,3,`Total:${s} / AVG:${(a.length?s/a.length:0).toFixed(1).padStart(4,'0')}`);
    for(;;){if(long(1500)){eat();snd.back();return}if(long(500)&&!done){done=1;if(a.length){a=[];snd.back();break}}if(!S.btn[0])done=0;
     const e=ev();if(e){if(e.up&&!e.k&&e.held<500&&a.length){a.pop();snd.btn();break}if(e.down&&e.k){snd.btn();if(e.k===1)v=Math.min(10,v+1);if(e.k===2)v=Math.max(0,v-1);if(e.k===3&&a.length<10)a.push(v);break}}await tick()}}}
- async function info(){S.mode='System Info';let p=0;for(;;){clear();if(!p){P(0,0,'\u0001\u0001Pro Shooting Box\u0001\u0001');P(8,1,'v1.3');P(0,2,'-'.repeat(20));P(3,3,'Made by \u0004\u0005·\u0006\u0007')}
+ async function info(){S.mode='System Info';let p=0;S.tune(TUNE);try{for(;;){clear();if(!p){P(0,0,'\u0001\u0001Pro Shooting Box\u0001\u0001');P(8,1,'v1.3');P(0,2,'-'.repeat(20));P(3,3,'Made by \u0004\u0005·\u0006\u0007')}
    else['[MCU] ATmega328P','[Display] 20x4 I2C','[R/F] nRF24L01','[Motor] MG90S'].forEach((s,i)=>P(0,i,s));
-   for(;;){if(quit())return;const e=ev();if(e&&e.down&&(e.k===1||e.k===2)){snd.btn();p=1-p;break}await tick()}}}
+   for(;;){if(quit())return;const e=ev();if(e&&e.down&&(e.k===1||e.k===2)){snd.btn();p=1-p;break}await tick()}}}finally{S.tune(null)}}
  try{await wait(250);S.cur=0;S.top=1;up(4);await diag();const M=[timeAttack,versus,high,diag,calc,info];for(;;){queue=[];await M[await menu()]()}}catch(e){if(!(e instanceof Off))throw e}
 };
-S.power=v=>{if(v===S.on)return;S.on=v;run++;queue=[];hits=[];S.eaten=0;S.btn.fill(0);S.mode='';S.auto=false;down();clear();if(v)start(run)};
+S.power=v=>{if(v===S.on)return;S.on=v;run++;queue=[];hits=[];S.eaten=0;S.btn.fill(0);S.mode='';S.auto=false;S.tune(null);down();clear();if(v)start(run)};
 // prev를 주면 지난번과 달라진 글자만 다시 그린다
 S.draw=(cv,prev)=>{const g=cv.getContext('2d'),W=cv.width,H=cv.height,l=g.createLinearGradient(0,0,0,H),all=!prev||prev.on!==S.on;
  if(S.on){l.addColorStop(0,'#1b2fe0');l.addColorStop(.5,'#2440f2');l.addColorStop(1,'#1a2cd2')}else{l.addColorStop(0,'#0c1046');l.addColorStop(1,'#090b32')}g.fillStyle=l;if(all)g.fillRect(0,0,W,H);

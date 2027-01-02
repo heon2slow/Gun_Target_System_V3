@@ -7,7 +7,10 @@ const msg=t=>{const m=$('#msg');m.textContent=t;m.classList.add('on');clearTimeo
 const ui=()=>{const on=S.on||pw;$('#pw').textContent=on?'전원 끄기':'전원 켜기';$('#pw').setAttribute('aria-pressed',on)};
 // ---- 소리 ----
 let ac,gain,vol=.67;const audio=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;gain=ac.createGain();gain.gain.value=vol*vol*.25;gain.connect(ac.destination)}if(ac.state==='suspended')ac.resume()};
-S.sound=a=>{S.lastSound=a;if(!ac)return;let t=ac.currentTime+.005;if(S.osc)try{S.osc.stop()}catch{}const o=ac.createOscillator(),e=ac.createGain();o.type='square';e.gain.value=0;o.connect(e).connect(gain);o.start(t);for(const[f,d,p]of a){o.frequency.setValueAtTime(f,t);e.gain.setValueAtTime(1,t);t+=d/1000;e.gain.setValueAtTime(0,t);t+=p/1000}o.stop(t+.02);S.osc=o};
+S.sound=a=>{S.lastSound=a;if(!ac)return;let t=ac.currentTime+.005;if(S.osc)try{S.osc.stop()}catch{}const o=ac.createOscillator(),e=ac.createGain();o.type='square';e.gain.value=0;o.connect(e).connect(gain);o.start(t);if(TN){const n=TN.at.find(x=>x>t);if(n){TN.g.gain.cancelScheduledValues(0);TN.g.gain.setValueAtTime(0,t);TN.g.gain.setValueAtTime(1,n);o.stop(n)}}for(const[f,d,p]of a){o.frequency.setValueAtTime(f,t);e.gain.setValueAtTime(1,t);t+=d/1000;e.gain.setValueAtTime(0,t);t+=p/1000}if(!TN)o.stop(t+.02);S.osc=o};
+// 정보 화면의 음악: 한 바퀴를 소리 시계에 맞춰 예약하고 끝나면 다시 건다. 스피커가 하나라서 버튼 소리는 음악을 끊고, 다음 음이 버튼 소리를 끊는다
+let TN=null;S.tune=L=>{if(TN){TN.o.onended=null;try{TN.o.stop()}catch{}TN.o.disconnect();TN=null;if(!L&&S.osc)try{S.osc.stop(ac.currentTime+.6)}catch{}}if(!L||!ac)return;if(S.osc)try{S.osc.stop()}catch{}
+ const o=ac.createOscillator(),e=ac.createGain(),g=ac.createGain(),at=[];let t=ac.currentTime+.02;o.type='square';e.gain.value=0;o.connect(e).connect(g).connect(gain);o.start(t);for(const[f,d,p]of L){at.push(t);if(f){o.frequency.setValueAtTime(f,t);e.gain.setValueAtTime(1,t);e.gain.setValueAtTime(0,t+d/1000)}t+=(d+p)/1000}o.stop(t);at.push(t);TN={o,g,at};o.onended=()=>S.tune(L)};
 const setVol=v=>{vol=Math.max(0,Math.min(1,v));$('#vol').value=Math.round(vol*100);if(gain)gain.gain.value=vol*vol*.25;if(D)D.touch()};
 // ---- 전원: 3D가 켜져 있으면 덮개를 다 연 다음 켜고, 끌 때는 먼저 끈 다음 덮개를 닫는다. 3D가 없으면 바로 ----
 const power=v=>{pw=false;S.power(v);S.ver++;if(D)D.power();ui()};
