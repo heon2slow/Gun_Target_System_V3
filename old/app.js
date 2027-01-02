@@ -1,6 +1,7 @@
-(()=>{'use strict';
-const $=s=>document.querySelector(s),M=window.MODEL,S=window.SIM,cv=$('#gl'),gl=cv.getContext('webgl2',{antialias:true});
-if(!gl){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:40% 10%">이 브라우저는 WebGL2를 지원하지 않아 3D를 표시할 수 없습니다.</p>');return}
+// 3D 그림. panel.js가 3D를 켤 때만 불러 START3D를 부르고, 끌 때 dispose로 모두 내려놓는다
+window.START3D=(A,cv)=>{'use strict';
+const {$,S,held,msg,audio,sw,shot,kd,ku,setVol}=A,M=window.MODEL,gl=cv.getContext('webgl2',{antialias:true});
+if(!gl)throw Error('WebGL2 없음');
 // ---- 행렬(열 우선) ----
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},I=()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 const tr=(x,y,z)=>{const m=I();m[12]=x;m[13]=y;m[14]=z;return m},rotX=(a,y,z)=>{const c=Math.cos(a),s=Math.sin(a),m=I();m[5]=c;m[6]=s;m[9]=-s;m[10]=c;m[13]=y-c*y+s*z;m[14]=z-s*y-c*z;return m};
@@ -84,7 +85,7 @@ const tRk=mk(300,420,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#ffe9e6';g.text
 const SEGS=['1110111','0010010','1011101','1011011','0111010','1101011','1101111','1010010','1111111','1111011'];
 const tV=mk(928,420,(g,w,h)=>{g.fillStyle='#0c0c0d';g.fillRect(0,0,w,h);const on=S.on,s=S.volts.toFixed(2).replace('.','');for(let i=0;i<3;i++){g.save();g.translate(90+i*265,62);g.transform(1,0,-.07,1,18,0);const m=SEGS[+s[i]],W=170,H=290,t=34,d=[[t*.6,0,W-t*1.2,t],[0,t*.6,t,H/2-t*.9],[W-t,t*.6,t,H/2-t*.9],[t*.6,H/2-t/2,W-t*1.2,t],[0,H/2+t*.3,t,H/2-t*.9],[W-t,H/2+t*.3,t,H/2-t*.9],[t*.6,H-t,W-t*1.2,t]];
  d.forEach((r,k)=>{const l=on&&m[k]==='1';g.fillStyle=l?'#ff2a22':on?'#3a3536':'#a9abab';g.beginPath();g.roundRect(...r,9);g.fill()});g.fillStyle=on&&i===0?'#ff2a22':on?'#3a3536':'#a9abab';g.beginPath();g.arc(W+30,H-16,19,0,7);g.fill();g.restore()}});
-const tL=mk(1170,390,(g,w,h,c)=>S.draw(c)),lcd2=$('#lcd2');
+const tL=mk(1170,390,(g,w,h,c)=>S.draw(c));
 // ---- 부품별 재질 ----
 const proj=(t,o,u,v,n,type=3)=>({type,t,to:o,tu:u,tv:v,tn:n}),B=M.bodies.map(b=>({...b})),by=Object.fromEntries(B.map(b=>[b.n,b]));
 for(const b of B){const n=b.n;b.g=n.startsWith('L_')?'lid':n.startsWith('TL')?'tl':n.startsWith('TR')?'tr':n.startsWith('RK')?'rk':n.startsWith('SL')?'sl':/^K\d/.test(n)?'k'+n[1]:'base';b.type=0;b.mat=[.5,.04,0,0];
@@ -93,22 +94,13 @@ const px=(n,t,x0,x1,y0,y1,f=1,type)=>{const b=by[n];Object.assign(b,f>0?proj(t,[
 px('L_label',tTop,-47.4,47.4,-25.4,25.4);by.L_label.mat=[.33,.05,0,0];Object.assign(by.B_label_side,proj(tSide,[0,21,8],[0,-1/42.5,0],[0,0,1/32.5],[-1,0,0]));by.B_label_side.mat=[.6,.04,0,0];
 [-29.6,-10.55,8.5,27.55].forEach((x,i)=>{px(`K${i}_cap`,tK[i],x-5.55,x+5.55,-28.15,-17.05)});px('L_lcd',tL,-38.95,38.95,-15.45,10.45,-1,4);by.L_lcd.mat=[.06,.045,0,0];by.L_lcd.col=[.006,.006,.02];px('L_plate1',tP1,-15,15,-35,-29,-1);px('L_plate2',tP2,-13.5,13.5,22.3,28.3,-1);px('B_volt',tV,-1.9,21.3,.1,10.6,1,4);by.B_volt.mat=[.15,.045,0,0];px('RK_rocker',tRk,33.5,43.4,-1.1,12.6);
 // ---- 동작 상태 ----
-const LID=122*Math.PI/180,LAT=100*Math.PI/180,st={lid:0,tl:0,tr:0,rk:0,k:[0,0,0,0],t:[0,0,0,0]},go={lid:0,tl:0,tr:0,pend:null};let vol=.67,X={};
-const pose=()=>{const e=t=>t*t*(3-2*t),L=rotX(-e(st.lid)*LID,50.3,44),lt=a=>mul(L,rotX(-e(a)*LAT,-44.7,57));X={base:I(),lid:L,tl:lt(st.tl),tr:lt(st.tr),rk:rotX(-st.rk*16*Math.PI/180,5.8,39),sl:tr(4.9+vol*10.6-12,0,0)};st.k.forEach((v,i)=>X['k'+i]=tr(0,0,-2.6*v));TX.forEach((x,i)=>{X['t'+i+'b']=tr(x,TY,TG.z);X['t'+i+'v']=X['t'+i+'b'];X['t'+i+'s']=mul(X['t'+i+'b'],rotZ(S.on?-.182:0,-11,95.5));X['t'+i+'p']=mul(X['t'+i+'b'],rotX(-(1-e(st.t[i]))*TG.open*RAD,...TG.hinge))});
+const LID=110*Math.PI/180,LAT=100*Math.PI/180,st={lid:0,tl:0,tr:0,rk:0,k:[0,0,0,0],t:[0,0,0,0]},go={lid:0,tl:0,tr:0,pend:null};let X={};
+const pose=()=>{const e=t=>t*t*(3-2*t),L=rotX(-e(st.lid)*LID,50.3,44),lt=a=>mul(L,rotX(-e(a)*LAT,-44.7,57));X={base:I(),lid:L,tl:lt(st.tl),tr:lt(st.tr),rk:rotX(-st.rk*16*Math.PI/180,5.8,39),sl:tr(4.9+A.vol()*10.6-12,0,0)};st.k.forEach((v,i)=>X['k'+i]=tr(0,0,-2.6*v));TX.forEach((x,i)=>{X['t'+i+'b']=tr(x,TY,TG.z);X['t'+i+'v']=X['t'+i+'b'];X['t'+i+'s']=mul(X['t'+i+'b'],rotZ(S.on?-.182:0,-11,95.5));X['t'+i+'p']=mul(X['t'+i+'b'],rotX(-(1-e(st.t[i]))*TG.open*RAD,...TG.hinge))});
  const q=e(st.lid),mx=(a,b)=>a+(b-a)*q,p0=[0,38,38.5],p1=[0,38+mx(9,4),38.5+mx(2.5,11)],p3=ap(L,[0,38,52]),p2=ap(L,[0,38+mx(9,4),52-mx(5,13)]);let o=0;
  for(let w=0;w<WN;w++)for(let s=0;s<=SEG;s++){const t=s/SEG,u=1-t,b=[u*u*u,3*u*u*t,3*u*t*t,t*t*t],d=[-3*u*u,3*u*u-6*u*t,6*u*t-3*t*t,3*t*t],f=(k,i)=>k[0]*p0[i]+k[1]*p1[i]+k[2]*p2[i]+k[3]*p3[i],y=f(b,1),z=f(b,2),dy=f(d,1),dz=f(d,2),l=Math.hypot(dy,dz);
   for(let r=0;r<RD;r++){const a=r/RD*2*Math.PI,c=Math.cos(a),sn=Math.sin(a),ny=-dz/l*sn,nz=dy/l*sn;wv[o++]=-4.2+w*1.4+c*.69;wv[o++]=y+ny*.6;wv[o++]=z+nz*.6;wv[o++]=c;wv[o++]=ny;wv[o++]=nz}}gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bufferSubData(gl.ARRAY_BUFFER,0,wv)};
 const WC=['#8d8272','#c8282d','#e07a1f','#e8c52a','#1f8f7a','#2266c4','#7a5bb5'].map(h=>[1,3,5].map(i=>Math.pow(parseInt(h.substr(i,2),16)/255,2.2)));
-const msg=t=>{const m=$('#msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),1900)};
-const ui=()=>{const on=!!(S.on||go.pw);$('#pw').textContent=on?'전원 끄기':'전원 켜기';$('#pw').setAttribute('aria-pressed',on)};
-const lid=v=>{if(v){go.tl=go.tr=1;go.pend='lid'}else{go.lid=0;go.pend='lock';go.pw=0}ui();dirty=1},latch=(k,v)=>{if(st.lid>0||go.lid||go.pend)return msg('덮개가 열려 있을 때는 걸쇠를 잠글 수 없습니다');for(const i of k)go[i]=v;ui();dirty=1};
-const power=v=>{audio();S.power(v);tV.up();S.ver++;ui();dirty=1};
-// 전원: 켜면 덮개를 다 연 다음 켜고, 끄면 먼저 끈 다음 덮개를 닫는다
-const sw=v=>{audio();clearTimeout(sw.t);if(v){if(st.lid===1&&go.lid)return power(true);go.pw=1;lid(1);view('all')}else{const on=S.on;go.pw=0;if(on)power(false);ui();sw.t=setTimeout(()=>{lid(0);view('all')},on?450:0)}};
-// ---- 소리 ----
-let ac,gain,tAt=0;const audio=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;gain=ac.createGain();gain.gain.value=vol*vol*.25;gain.connect(ac.destination)}if(ac.state==='suspended')ac.resume()};
-S.sound=a=>{S.lastSound=a;if(!ac)return;let t=ac.currentTime+.005;if(S.osc)try{S.osc.stop()}catch{}const o=ac.createOscillator(),e=ac.createGain();o.type='square';e.gain.value=0;o.connect(e).connect(gain);o.start(t);for(const[f,d,p]of a){o.frequency.setValueAtTime(f,t);e.gain.setValueAtTime(1,t);t+=d/1000;e.gain.setValueAtTime(0,t);t+=p/1000}o.stop(t+.02);S.osc=o};
-const setVol=v=>{vol=Math.max(0,Math.min(1,v));$('#vol').value=Math.round(vol*100);if(gain)gain.gain.value=vol*vol*.25;dirty=1};
+const lid=v=>{if(v){go.tl=go.tr=1;go.pend='lid'}else{go.lid=0;go.pend='lock'}view('all')},latch=(k,v)=>{if(st.lid>0||go.lid||go.pend)return msg('덮개가 열려 있을 때는 걸쇠를 잠글 수 없습니다');for(const i of k)go[i]=v;dirty=1};
 // ---- 카메라 ----
 const RAD=Math.PI/180,VW={all:['전체',-84,29,1290,[0,205,62]],home:['콘트롤러',-62,34,470,[0,8,40]],use:['사용 시점',-90,50,500,[0,26,62]]};
 // 패널이 차지하는 오른쪽(가로 화면) 또는 아래쪽(세로 화면) 비율. 그만큼 그림을 옆이나 위로 민다
@@ -134,9 +126,7 @@ const inv=m=>{const r=I();for(let i=0;i<3;i++)for(let j=0;j<3;j++)r[j*4+i]=m[i*4
 const ray=(x,y)=>{const f=nrm(sub(cam.t,eye)),s=Math.sin(cam.e),c=Math.cos(cam.e),up=[-s*Math.cos(cam.a),-s*Math.sin(cam.a),c],r=cross(f,up),k=Math.tan(15*RAD),[sx,sy]=cover(),ph=sy*.9,nx=(x/Wd()*2-1+sx)*k*Wd()/H(),ny=(1-y/H()*2-ph)*k;return nrm(f.map((v,i)=>v+r[i]*nx+up[i]*ny))};
 const pick=(x,y)=>{pose();const D=ray(x,y);let best=1e9,hit=null;const all=B.map(b=>[b,pos,idx,Q]);TX.forEach((_,i)=>{for(const b of TG.bodies)all.push([{...b,g:'t'+i+b.b,n:'target'},TP,TI,TG.q])});for(const[b,pos,idx,Q]of all){const m=inv(X[b.g]),o=ap(m,eye),d=sub(ap(m,ap(tr(...eye),D)),o);let t0=0,t1=best;for(let i=0;i<3;i++){let a=(b.lo[i]-.1-o[i])/d[i],c=(b.hi[i]+.1-o[i])/d[i];if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c)}if(t0>t1)continue;
  for(let i=b.i;i<b.i+b.c;i+=3){const A=idx[i]*3,Bq=idx[i+1]*3,C=idx[i+2]*3,ax=pos[A]*Q,ay=pos[A+1]*Q,az=pos[A+2]*Q,e1=[pos[Bq]*Q-ax,pos[Bq+1]*Q-ay,pos[Bq+2]*Q-az],e2=[pos[C]*Q-ax,pos[C+1]*Q-ay,pos[C+2]*Q-az],p=cross(d,e2),det=dot(e1,p);if(Math.abs(det)<1e-9)continue;const tv=[o[0]-ax,o[1]-ay,o[2]-az],U=dot(tv,p)/det;if(U<0||U>1)continue;const q=cross(tv,e1),Vv=dot(d,q)/det;if(Vv<0||U+Vv>1)continue;const t=dot(e2,q)/det;if(t>0&&t<best){best=t;hit=b}}}return hit&&{b:hit,p:eye.map((v,i)=>v+D[i]*best)}};
-const shot=i=>{audio();if(!S.hit(i))msg(S.on?'지금은 넘어져 있는 타겟입니다':'전원이 꺼져 있습니다')};
 const act=b=>b.g==='rk'||b.g==='sl'||/slider/.test(b.n)||b.g[0]==='k'||b.g==='tl'||b.g==='tr'||b.g==='lid'||b.n==='target'&&!!S.t[b.g[1]];
-const kd=i=>{audio();if(!S.on)msg('전원이 꺼져 있습니다');S.press(i);held[i]=1;dirty=1},ku=i=>{if(held[i]){S.release(i);held[i]=0;dirty=1}},held=[0,0,0,0];
 const pts=new Map;let dn=null,mv=0;const volAt=(x,y)=>{const D=ray(x,y),t=(44-eye[2])/D[2];setVol((eye[0]+D[0]*t-4.9)/10.6)};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);fly=null;audio();if(pts.size===1){mv=0;const h=pick(e.clientX,e.clientY);dn={h,btn:e.button,mode:'orbit'};if(h&&e.button===0){if(h.b.g[0]==='k'){dn.mode='key';dn.k=+h.b.g[1];kd(dn.k)}else if(h.b.g==='sl'||/slider/.test(h.b.n)){dn.mode='vol';volAt(e.clientX,e.clientY)}}}else if(dn){if(dn.mode==='key')ku(dn.k);dn.mode='pinch'}});
 const pan=(x,y)=>{const s=cam.d*2*Math.tan(15*RAD)/H(),a=cam.a,se=Math.sin(cam.e),ce=Math.cos(cam.e),r=[-Math.sin(a),Math.cos(a),0],u=[-se*Math.cos(a),-se*Math.sin(a),ce];cam.t=cam.t.map((v,i)=>v-(r[i]*x-u[i]*y)*s)};
@@ -145,21 +135,17 @@ cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p){if(e.p
  else if(dn&&dn.mode==='vol')volAt(e.clientX,e.clientY);else if(dn&&dn.mode==='orbit'){mv+=Math.abs(dx)+Math.abs(dy);if(dn.btn===2||e.shiftKey)pan(dx,dy);else{cam.a-=dx*.0065;cam.e=Math.max(-89*RAD,Math.min(89*RAD,cam.e+dy*.0065))}}p[0]=e.clientX;p[1]=e.clientY;dirty=1});
 const end=e=>{if(!pts.delete(e.pointerId)||pts.size||!dn)return;const d=dn;dn=null;if(d.mode==='key')return ku(d.k);if(e.type==='pointercancel'||d.mode!=='orbit'||mv>6||d.btn||!d.h)return;const g=d.h.b.g;if(g==='rk')sw(!S.on);else if(g==='tl'||g==='tr')st.lid>0?0:latch([g],go[g]?0:1);else if(g==='lid')lid(!go.lid);else if(d.h.b.n==='target')shot(+g[1])};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;cam.d=Math.min(2200,Math.max(90,cam.d*Math.exp(e.deltaY*.0011)));dirty=1},{passive:false});
-// ---- 아래 패널과 키보드 ----
-// 3D를 감추고 패널만 보기: 그리지 않으므로 가볍고, 덮개가 열리기를 기다리지 않고 바로 켜진다
-let solo=false;$('#solo').onclick=()=>{solo=document.body.classList.toggle('solo');$('#solo').textContent=solo?'실시간 동작화면 보기':'실시간 동작화면 감추기';$('#solo').setAttribute('aria-pressed',solo);if(!solo)view('all')};
-if(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)$('#solo').onclick(); // 휴대폰은 처음부터 패널만
-$('#pw').onclick=()=>sw(!(S.on||go.pw));$('#vol').oninput=e=>{audio();setVol(e.target.value/100)};
-document.querySelectorAll('[data-k]').forEach(b=>{const i=+b.dataset.k;b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);kd(i)});for(const t of['pointerup','pointercancel'])b.addEventListener(t,()=>ku(i));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();kd(i)}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();ku(i)}})});
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>shot(+b.dataset.t));
-const KM={Backspace:0,Escape:0,ArrowUp:1,ArrowDown:2,Enter:3};addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,input'))return;if(e.key in KM){e.preventDefault();if(!e.repeat)kd(KM[e.key])}else if(/^[1-4]$/.test(e.key)){audio();S.hit(e.key-1)}});addEventListener('keyup',e=>{if(e.key in KM)ku(KM[e.key])});addEventListener('blur',()=>[0,1,2,3].forEach(ku));addEventListener('resize',()=>dirty=1);
-let last=0,ver=-1,tk='';const step=(o,k,g,r)=>{if(o[k]===g)return false;o[k]=g>o[k]?Math.min(g,o[k]+r):Math.max(g,o[k]-r);return true};
-const frame=n=>{const dt=Math.min(.25,(n-last)/1000)*(solo?30:1);last=n;let m=false;
- if(go.pend==='lid'&&st.tl===1&&st.tr===1){go.lid=1;go.pend=null;}if(go.pend==='lock'&&st.lid===0){go.tl=go.tr=0;go.pend=null;ui()}if(go.pw&&st.lid===1){go.pw=0;power(true)}
+// ---- 움직임 ----
+let last=0;const step=(o,k,g,r)=>{if(o[k]===g)return false;o[k]=g>o[k]?Math.min(g,o[k]+r):Math.max(g,o[k]-r);return true};
+const frame=n=>{const dt=Math.min(.25,(n-last)/1000);last=n;let m=false;
+ if(go.pend==='lid'&&st.tl===1&&st.tr===1){go.lid=1;go.pend=null;}if(go.pend==='lock'&&st.lid===0){go.tl=go.tr=0;go.pend=null}if(st.lid===1&&go.lid)A.opened();
  m=step(st,'lid',go.lid,dt/1.1)||m;m=step(st,'tl',go.tl,dt/.35)||m;m=step(st,'tr',go.tr,dt/.35)||m;m=step(st,'rk',S.on?1:0,dt/.08)||m;st.k.forEach((v,i)=>{m=step(st.k,i,held[i],dt/.06)||m});st.t.forEach((v,i)=>{m=step(st.t,i,S.t[i]?1:0,dt/(S.t[i]?.4:.25))||m});
  if(fly){fly.t=Math.min(1,fly.t+dt/.6);const q=fly.t*fly.t*(3-2*fly.t),s=fly.s;cam.a=s.a+fly.da*q;cam.e=s.e+(fly.e-s.e)*q;cam.d=s.d+(fly.d-s.d)*q;cam.t=s.t.map((v,i)=>v+(fly.p[i]-v)*q);if(fly.t===1)fly=null;m=true}
- if(S.ver!==ver){ver=S.ver;const k=S.on+S.rows.map(r=>r.join('')).join('|');if(k!==tk){tk=k;tL.up();S.draw(lcd2);m=true}}document.querySelectorAll('[data-t]').forEach((b,i)=>b.classList.toggle('up',!!S.t[i]));document.querySelectorAll('[data-k]').forEach((b,i)=>b.classList.toggle('on',!!held[i]));
- if((m||dirty)&&!solo){dirty=0;draw()}requestAnimationFrame(frame)};
-window.VIEW={cam,st,go,view,lid,latch,power,setVol,pick,draw:()=>draw(),project:p=>{const v=[0,1,2,3].map(i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i]);return[(v[0]/v[3]+1)/2*Wd(),(1-v[1]/v[3])/2*H()]},get X(){return X}};
-ui();{const v=VW.all,f=fit();Object.assign(cam,{a:v[1]*RAD,e:v[2]*RAD,d:v[3]*f,t:[...v[4]]})}requestAnimationFrame(frame);
-})();
+ if(m||dirty){dirty=0;draw()}};
+const dbg={cam,st,go,view,lid,latch,setVol,pick,draw:()=>draw(),project:p=>{const v=[0,1,2,3].map(i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i]);return[(v[0]/v[3]+1)/2*Wd(),(1-v[1]/v[3])/2*H()]},get X(){return X}};
+{const v=VW.all,f=fit();Object.assign(cam,{a:v[1]*RAD,e:v[2]*RAD,d:v[3]*f,t:[...v[4]]})}
+if(S.on){st.lid=st.tl=st.tr=st.rk=go.lid=go.tl=go.tr=1;st.t=S.t.map(v=>v?1:0)} // 켜진 채로 3D를 다시 켜면 덮개가 열린 모습부터
+tV.up();tL.up();
+return{frame,lid,opened:()=>st.lid===1&&!!go.lid,touch:()=>{dirty=1},power:()=>{tV.up();dirty=1},screen:()=>{tL.up();dirty=1},dbg,
+ dispose:()=>{const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();cv.width=cv.height=1}};
+};

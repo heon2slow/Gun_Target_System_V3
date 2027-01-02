@@ -21,7 +21,7 @@ const snd={btn:()=>T([200,65,0]),back:()=>T([100,150,0]),hit:()=>T([329,40,50],[
 const tl=()=>S.t.map((v,i)=>!S.alive[i]?'X':v?'O':'-'), line=()=>`TARGETS: [ ${tl().join(' ')} ]`;
 const up=(n,a=0)=>{for(let i=a;i<a+n;i++)if(S.alive[i])S.t[i]=1}, down=()=>S.t.fill(0), left=(n,a=0)=>S.t.slice(a,a+n).filter((v,i)=>v&&S.alive[a+i]).length;
 const f2=s=>s.toFixed(2).padStart(5,'0'), c20=s=>' '.repeat((20-[...s].length)>>1)+s;
-// 자동 세우기(AUTO RESET): 메뉴, 제목, 게임이 끝난 뒤에는 늘 켜져 있고 READY부터 게임 중에만 꺼진다. 넘어진 타겟은 저마다 3초 뒤에 선다
+// 자동 세우기(AUTO RESET): 전원을 켠 직후, 메뉴, 제목, 게임이 끝난 뒤에는 늘 켜져 있고 READY부터 게임 중에만 꺼진다. 넘어진 타겟은 저마다 3초 뒤에 선다
 const RST=3000,fell=[0,0,0,0],autoUp=()=>{for(let i=0;i<4;i++){if(!S.auto||!S.alive[i]||S.t[i])fell[i]=0;else if(!fell[i])fell[i]=now();else if(now()-fell[i]>=RST){S.t[i]=1;fell[i]=0}}}, over=()=>{down();S.auto=true};
 const start=async me=>{
  const wait=ms=>new Promise((ok,no)=>setTimeout(()=>run===me?ok():no(new Off),ms/S.speed));
@@ -32,7 +32,7 @@ const start=async me=>{
  const sleep=async ms=>{const e=now()+ms;while(now()<e){if(quit())return true;await tick()}return false};
  async function anyKey(draw){queue=[];let t0=now();for(;;){draw((now()-t0)%900<600);if(long(1000)){eat();snd.back();return}const e=ev();if(e&&e.down&&e.k){snd.btn();return}if(e&&e.up&&!e.k){snd.btn();return}await tick()}}
  const PRESS=s=>s?'Press any button':'                ';
- async function diag(){S.mode='Diagnostics';clear();S.auto=false;P(3,0,'<Diagnostics>');P(0,1,'QUIT: HOLD BACK KEY');
+ async function diag(){S.mode='Diagnostics';clear();S.auto=true;P(3,0,'<Diagnostics>');P(0,1,'QUIT: HOLD BACK KEY');
   for(;;){P(0,2,`AUTO RESET: ${S.auto?'ON ':'OFF'}`);P(0,3,line());if(quit())return;const e=ev();
    if(e&&e.down&&e.k){snd.btn();if(e.k===1)up(4);if(e.k===2)down();if(e.k===3)S.auto=!S.auto}
    await tick()}}
@@ -72,12 +72,14 @@ const start=async me=>{
  async function info(){S.mode='System Info';let p=0;for(;;){clear();if(!p){P(0,0,'\u0001\u0001Pro Shooting Box\u0001\u0001');P(8,1,'v1.3');P(0,2,'-'.repeat(20));P(3,3,'Made by \u0004\u0005·\u0006\u0007')}
    else['[MCU] ATmega328P','[Display] 20x4 I2C','[R/F] nRF24L01','[Motor] MG90S'].forEach((s,i)=>P(0,i,s));
    for(;;){if(quit())return;const e=ev();if(e&&e.down&&(e.k===1||e.k===2)){snd.btn();p=1-p;break}await tick()}}}
- try{await wait(250);S.cur=0;S.top=1;await diag();const M=[timeAttack,versus,high,diag,calc,info];for(;;){queue=[];await M[await menu()]()}}catch(e){if(!(e instanceof Off))throw e}
+ try{await wait(250);S.cur=0;S.top=1;up(4);await diag();const M=[timeAttack,versus,high,diag,calc,info];for(;;){queue=[];await M[await menu()]()}}catch(e){if(!(e instanceof Off))throw e}
 };
 S.power=v=>{if(v===S.on)return;S.on=v;run++;queue=[];hits=[];S.eaten=0;S.btn.fill(0);S.mode='';S.auto=false;down();clear();if(v)start(run)};
-S.draw=(cv)=>{const g=cv.getContext('2d'),W=cv.width,H=cv.height;const l=g.createLinearGradient(0,0,0,H);
- if(S.on){l.addColorStop(0,'#1b2fe0');l.addColorStop(.5,'#2440f2');l.addColorStop(1,'#1a2cd2')}else{l.addColorStop(0,'#0c1046');l.addColorStop(1,'#090b32')}g.fillStyle=l;g.fillRect(0,0,W,H);
+// prev를 주면 지난번과 달라진 글자만 다시 그린다
+S.draw=(cv,prev)=>{const g=cv.getContext('2d'),W=cv.width,H=cv.height,l=g.createLinearGradient(0,0,0,H),all=!prev||prev.on!==S.on;
+ if(S.on){l.addColorStop(0,'#1b2fe0');l.addColorStop(.5,'#2440f2');l.addColorStop(1,'#1a2cd2')}else{l.addColorStop(0,'#0c1046');l.addColorStop(1,'#090b32')}g.fillStyle=l;if(all)g.fillRect(0,0,W,H);
  const mx=W*.035,my=H*.09,cw=(W-2*mx)/20,rh=(H-2*my)/4,d=Math.min(cw/5.9,rh/9);
- for(let r=0;r<4;r++)for(let c=0;c<20;c++){const x0=mx+c*cw+(cw-5*d)/2,y0=my+r*rh+(rh-8*d)/2,gl=glyph(S.rows[r][c]);
-  for(let y=0;y<8;y++)for(let x=0;x<5;x++){const o=S.on&&gl[y]>>(4-x)&1;g.fillStyle=o?'#f4f8ff':S.on?'rgba(10,22,150,.20)':'rgba(0,0,0,.10)';g.fillRect(x0+x*d,y0+y*d,d*.9,d*.9)}}};
+ for(let r=0;r<4;r++)for(let c=0;c<20;c++){const ch=S.rows[r][c];if(!all&&prev[r*20+c]===ch)continue;if(prev)prev[r*20+c]=ch;const x0=mx+c*cw+(cw-5*d)/2,y0=my+r*rh+(rh-8*d)/2,gl=glyph(ch);
+  if(!all){g.fillStyle=l;g.fillRect(Math.floor(x0)-1,Math.floor(y0)-1,Math.ceil(5*d)+2,Math.ceil(8*d)+2)}
+  for(let y=0;y<8;y++)for(let x=0;x<5;x++){const o=S.on&&gl[y]>>(4-x)&1;g.fillStyle=o?'#f4f8ff':S.on?'rgba(10,22,150,.20)':'rgba(0,0,0,.10)';g.fillRect(x0+x*d,y0+y*d,d*.9,d*.9)}}if(prev)prev.on=S.on};
 })();
