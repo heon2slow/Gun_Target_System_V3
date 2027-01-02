@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>전자타겟시스템 - 매뉴얼</title><link rel="stylesheet" href="../../Gun_Target_Teensy/V3(Teensy_4.1)/manual.css?h=4"></head><body>
+<title>전자타겟시스템 - 매뉴얼</title><link rel="stylesheet" href="../Gun_Target_Teensy/manual.css?h=4"></head><body>
 <div class="top"><b>매뉴얼</b><a href="buy.html">구매 목록</a><a href="v3.html">첫 화면으로</a></div>
 <main>
 <h1>전자타겟시스템 매뉴얼</h1>
 <p class="lead">부품이 왔을 때, 조립할 때, 다 만들어 쓸 때 펴 보는 한 권입니다.</p>
 <div class="note"><b>아직 실물로 해 본 것은 없습니다.</b> 기준값은 설계값이고, 키 조작은 <a href="simulator.html">전체 시스템 구성 살펴보기</a>와 같습니다. <b class="pg">프로그램</b> 표시가 붙은 테스트는 기기용이나 시험용 프로그램을 만든 뒤에 할 수 있습니다. <span class="tbd">미정</span>은 아직 정하지 않은 것입니다.</div>
 
-<figure class="intro noprint"><video id="iv" src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_intro.mp4?h=1" poster="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_intro.webp?h=1" width="1280" height="720" controls muted playsinline preload="metadata" aria-label="콘트롤러와 타겟을 쓰는 순서를 보여 주는 1분 영상"></video>
+<figure class="intro noprint"><video id="iv" src="../Gun_Target_Teensy/data/man_intro.mp4?h=1" poster="../Gun_Target_Teensy/data/man_intro.webp?h=1" width="1280" height="720" controls muted playsinline preload="metadata" aria-label="콘트롤러와 타겟을 쓰는 순서를 보여 주는 1분 영상"></video>
 <figcaption>1분으로 보는 사용 순서: 안테나 끼우기, 덮개 열기, 전원 켜기, 게임 고르기, 사격, 기록 보기. 소리는 영상의 스피커 단추를 누르면 나옵니다. 설계 모델로 만든 영상이라 실물과 다를 수 있습니다.</figcaption></figure>
 <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.getElementById('iv').play().catch(()=>{})</script>
 
@@ -36,7 +36,7 @@
 
 <section id="parts"><h2>각 부분의 이름</h2>
 <h3>콘트롤러 앞</h3>
-<div class="fig"><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_front.webp" alt="덮개를 연 콘트롤러. 덮개 손잡이, 화면, 키패드, 스피커, 통풍구에 번호가 붙어 있다" width="800" height="820"><ol>
+<div class="fig"><img src="../Gun_Target_Teensy/data/man_front.webp" alt="덮개를 연 콘트롤러. 덮개 손잡이, 화면, 키패드, 스피커, 통풍구에 번호가 붙어 있다" width="800" height="820"><ol>
 <li><b>덮개 손잡이</b> 아래 끝을 앞으로 살짝 당기면 걸쇠가 풀립니다.</li>
 <li><b>화면</b> 4인치이고 손가락으로 눌러도 됩니다.</li>
 <li><b>키패드</b> 키 19개. 키마다 불이 들어옵니다.</li>
@@ -44,7 +44,7 @@
 <li><b>통풍구</b> 양옆에 있습니다. 막지 않습니다.</li></ol></div>
 <ul><li><b>배터리 전압계</b>는 화면 뒤쪽 윗면에 있습니다. 덮개를 닫아도 보이고, 뒷면이 위로 가게 세우면 글자가 바로 읽힙니다.</li><li><b>안테나 보관 자리</b>는 앞에서 볼 때 왼쪽 옆면에 있습니다. 동전으로 여닫습니다.</li></ul>
 <h3>콘트롤러 뒤</h3>
-<div class="fig wide"><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_back.webp" alt="콘트롤러 뒷면. 위층 네 개와 아래층 네 개의 단자와 스위치에 번호가 붙어 있다" width="915" height="438"><ol>
+<div class="fig wide"><img src="../Gun_Target_Teensy/data/man_back.webp" alt="콘트롤러 뒷면. 위층 네 개와 아래층 네 개의 단자와 스위치에 번호가 붙어 있다" width="915" height="438"><ol>
 <li><b>FM 안테나 단자</b> 접이식 막대 안테나를 돌려 끼웁니다.</li>
 <li><b>전원 스위치</b> I 쪽을 누르면 켜지고 O 쪽을 누르면 꺼집니다.</li>
 <li><b>모드 선택 손잡이</b> 네 단입니다. 켤 때 한 번만 읽습니다.</li>
@@ -54,15 +54,15 @@
 <li><b>Teensy USB</b> 프로그램을 넣을 때만 씁니다. 충전되지 않습니다.</li>
 <li><b>2.4GHz 안테나 단자</b> 타겟과 통신하는 안테나를 끼웁니다.</li></ol></div>
 <h3>타겟</h3>
-<div class="fig"><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_tfront.webp" alt="타겟. 표적판, 고무 범퍼, 안테나, 뒤 뚜껑에 번호가 붙어 있다" width="870" height="800"><ol>
+<div class="fig"><img src="../Gun_Target_Teensy/data/man_tfront.webp" alt="타겟. 표적판, 고무 범퍼, 안테나, 뒤 뚜껑에 번호가 붙어 있다" width="870" height="800"><ol>
 <li><b>표적판</b> 맞으면 뒤로 넘어집니다.</li><li><b>고무 범퍼</b> 넘어지는 충격을 받습니다.</li><li><b>2.4GHz 안테나</b> 콘트롤러와 통신합니다.</li><li><b>뒤 뚜껑</b> 경첩으로 열립니다. 속에 배터리와 타겟 보드가 있습니다.</li></ol></div>
-<div class="fig"><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_tback.webp" alt="타겟 뒷면. 안테나 단자, USB 단자, 전원 스위치, 전압표시기에 번호가 붙어 있다" width="465" height="290"><ol>
+<div class="fig"><img src="../Gun_Target_Teensy/data/man_tback.webp" alt="타겟 뒷면. 안테나 단자, USB 단자, 전원 스위치, 전압표시기에 번호가 붙어 있다" width="465" height="290"><ol>
 <li><b>안테나 단자</b></li><li><b>USB 단자</b> 타겟 배터리를 충전하고 프로그램을 넣습니다.</li><li><b>전원 스위치</b></li><li><b>전압표시기</b> 스위치를 켰을 때만 배터리 전압이 나옵니다.</li></ol></div>
 </section>
 
 <section id="ready"><h2>배터리와 안테나</h2>
 <h3>콘트롤러에 배터리 넣기</h3>
-<div class="fig small"><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_bottom.webp" alt="콘트롤러 바닥. 배터리 뚜껑과 걸쇠에 번호가 붙어 있다" width="410" height="580"><div><ol>
+<div class="fig small"><img src="../Gun_Target_Teensy/data/man_bottom.webp" alt="콘트롤러 바닥. 배터리 뚜껑과 걸쇠에 번호가 붙어 있다" width="410" height="580"><div><ol>
 <li><b>배터리 뚜껑</b></li><li><b>걸쇠</b></li></ol>
 <p>전원 스위치를 끄고 충전 케이블을 뺀 다음 시작합니다.</p>
 <ul><li>걸쇠의 돌기를 엄지로 기기 앞쪽으로 약 1 mm 밀면서 뚜껑을 들어 올립니다.</li><li>18650 세 개를 모두 같은 방향으로 넣습니다. <b>용수철이 있는 쪽이 −</b>, 볼록한 판이 있는 쪽이 +입니다.</li><li>뚜껑 앞쪽의 걸이 두 개를 먼저 끼우고, 뒤쪽을 눌러 딸깍 소리가 나게 닫습니다.</li></ul></div></div>
@@ -103,7 +103,7 @@
 </section>
 
 <section id="calc"><h2>일반 계산기</h2>
-<div class="fig"><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_calc.webp" alt="일반 계산기 화면. 여러 줄의 식과 결과, 분수가 보인다" width="480" height="320"><div><p>식을 종이에 쓰는 모양 그대로 넣습니다. 50줄까지 쓰고, 앞줄의 값을 고치면 아래 줄도 다시 계산합니다.</p>
+<div class="fig"><img src="../Gun_Target_Teensy/data/man_calc.webp" alt="일반 계산기 화면. 여러 줄의 식과 결과, 분수가 보인다" width="480" height="320"><div><p>식을 종이에 쓰는 모양 그대로 넣습니다. 50줄까지 쓰고, 앞줄의 값을 고치면 아래 줄도 다시 계산합니다.</p>
 <ul><li><kbd>Enter</kbd> 계산하고 다음 줄로</li><li><kbd>FN</kbd> <kbd>Enter</kbd> 값 넣기(:=). 예: <b>a := 5</b></li><li><kbd>FN</kbd> 다음 <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> 변수 a, b, c</li></ul></div></div>
 <ul><li><kbd>÷</kbd>를 거듭 누르면 ÷ → 분수 → / 차례로 바뀝니다. <kbd>×</kbd>는 ×와 ·, <kbd>FN</kbd> <kbd>×</kbd>는 거듭제곱과 루트가 번갈아 나옵니다.</li>
 <li>숫자에 붙여 쓴 <b>2a</b>는 이름이 2a인 변수입니다. 곱하려면 <b>2×a</b>로 씁니다.</li>
@@ -114,7 +114,7 @@
 <li>옵션: 효과음, 세 자리마다 쉼표. 결과는 소수 다섯째 자리까지 나옵니다.</li></ul></section>
 
 <section id="score"><h2>사격용 계산기</h2>
-<div class="fig"><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_score.webp" alt="사격점수 계산기 화면. 점수 일곱 개와 총점 63점이 보인다" width="480" height="320"><div><p>한 발 점수를 0~10으로 차례대로 누르면 총점, 평균, 최고, 최저가 바로 나옵니다.</p>
+<div class="fig"><img src="../Gun_Target_Teensy/data/man_score.webp" alt="사격점수 계산기 화면. 점수 일곱 개와 총점 63점이 보인다" width="480" height="320"><div><p>한 발 점수를 0~10으로 차례대로 누르면 총점, 평균, 최고, 최저가 바로 나옵니다.</p>
 <ul><li>10점은 <kbd>.</kbd> 한 번, 또는 <kbd>1</kbd> <kbd>0</kbd></li><li>1점 다음에 0점을 넣으려면 사이에 <kbd>+</kbd></li><li>발수는 옵션에서 1~20발(처음 10발)</li></ul></div></div>
 <ul><li>다 쏘기 전에 <kbd>Enter</kbd>를 누르면 <b>남은 발은 모두 0점</b>이 됩니다. 바로 <kbd>ESC</kbd>를 누르면 되돌립니다.</li>
 <li>고치기: <kbd>FN</kbd> <kbd>1</kbd>로 앞 점수로 가서 숫자를 다시 누르거나, <kbd>FN</kbd> <kbd>5</kbd>와 <kbd>FN</kbd> <kbd>2</kbd>로 1점씩 바꿉니다. 끝나면 <kbd>Enter</kbd>.</li>
@@ -122,7 +122,7 @@
 <li>점수는 목록으로 나가거나 전원을 끄면 지워집니다.</li></ul></section>
 
 <section id="game"><h2>사격모드</h2>
-<div class="shots"><figure><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_games.webp" alt="사격모드 목록" width="480" height="320"><figcaption>사격모드 목록</figcaption></figure><figure><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_ta_run.webp" alt="타임어택 진행 화면" width="480" height="320"><figcaption>타임어택을 하는 중</figcaption></figure></div>
+<div class="shots"><figure><img src="../Gun_Target_Teensy/data/man_games.webp" alt="사격모드 목록" width="480" height="320"><figcaption>사격모드 목록</figcaption></figure><figure><img src="../Gun_Target_Teensy/data/man_ta_run.webp" alt="타임어택 진행 화면" width="480" height="320"><figcaption>타임어택을 하는 중</figcaption></figure></div>
 <ol><li>게임을 고르고 타겟 수 같은 조건을 정합니다. <kbd>5</kbd> <kbd>2</kbd>로 줄, <kbd>1</kbd> <kbd>3</kbd>으로 값을 바꿉니다.</li><li><kbd>Enter</kbd>를 누르면 타겟이 모두 눕습니다.</li><li>2~7초 뒤 신호음이 울리고 타겟이 섭니다. 그때부터 쏩니다.</li><li>끝나면 결과가 나옵니다. 아무 키나 누르면 조건 화면으로 돌아갑니다.</li></ol>
 <div class="tw"><table><tr><th>게임</th><th>하는 방법</th><th>정할 수 있는 것 (처음 값)</th></tr>
 <tr><td>타임어택</td><td>모두 쓰러뜨리는 데 걸린 시간을 잽니다.</td><td>타겟 1~4개(4), 1~4세트(1), 타겟당 시간 1~30초(7)</td></tr>
@@ -143,7 +143,7 @@
 
 <section id="radio"><h2>FM 라디오</h2>
 <div class="note"><b>전체 시스템 구성 살펴보기에는 라디오의 화면과 조작만 있습니다.</b> 소리는 나지 않고, 잡히는 방송은 보기로 넣은 것입니다.</div>
-<div class="fig"><img src="../../Gun_Target_Teensy/V3(Teensy_4.1)/data/man_radio.webp" alt="FM 라디오 화면. 큰 주파수 숫자와 눈금, 저장한 방송 칸 여섯 개가 보인다" width="480" height="320"><div><p>첫 목록의 <b>5. FM 라디오</b>에서 씁니다.</p>
+<div class="fig"><img src="../Gun_Target_Teensy/data/man_radio.webp" alt="FM 라디오 화면. 큰 주파수 숫자와 눈금, 저장한 방송 칸 여섯 개가 보인다" width="480" height="320"><div><p>첫 목록의 <b>5. FM 라디오</b>에서 씁니다.</p>
 <ul><li><kbd>Enter</kbd> 켜기와 끄기</li><li><kbd>Mod</kbd> 다음 방송 찾기. 화면의 양쪽 꺾쇠를 눌러도 됩니다.</li><li><kbd>+</kbd> <kbd>−</kbd> 0.1 MHz씩 바꾸기. 눈금을 눌러도 됩니다.</li><li><kbd>FN</kbd> <kbd>Mod</kbd> 다음 <kbd>1</kbd>~<kbd>6</kbd> 지금 방송 저장</li><li><kbd>1</kbd>~<kbd>6</kbd> 저장한 방송 듣기</li></ul></div></div>
 <ol><li>뒷면 위층 단자에 막대 안테나를 끼우고 마디를 끝까지 폅니다.</li><li>충전 케이블을 뺍니다. <b>라디오는 배터리로만 듣도록</b> 만들었습니다. 충전기를 꽂으면 잡음이 섞일 수 있습니다.</li><li>첫 목록에서 FM 라디오를 열고 <kbd>Enter</kbd>로 켠 다음 방송을 찾습니다.</li><li>나갈 때는 <kbd>ESC</kbd>를 1초 누릅니다. 라디오도 함께 꺼집니다.</li><li>다 들었으면 마디를 접고 안테나를 빼서 따로 보관합니다.</li></ol></section>
 
