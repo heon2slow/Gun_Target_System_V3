@@ -35,7 +35,7 @@ vec3 steel(vec3 N,vec3 V,float s){vec3 m=normalize(ln);bool sd=abs(m.x)>.7;vec3 
  float q=ln1(v,u,5.,w)*.9+ln1(v+31.,u,1.7,w)*.7+ln1(v+77.,u,.5,w)*.45,cl=vn(lp*.035+5.)-.5;vec3 up=abs(N.z)>.9?vec3(0.,1.,0.):vec3(0.,0.,1.),t=normalize(up-N*dot(up,N));
  vec3 n=normalize(N+t*(q*.10+cl*.10)),R=reflect(-V,n);R=normalize(R+(wp-vec3(0.,385.,60.))*vec3(.0011,.0032,.0035));
  vec3 c=room(R)*.5+.25*(room(normalize(R+t*.22))+room(normalize(R-t*.22)));float nv=max(dot(N,V),0.);vec3 H=normalize(LD+V);float hs=pow(max(1.-pow(dot(normalize(t*1.+N*.0),H),2.),0.),40.)*max(dot(N,LD),0.)*s;
- return c*vec3(.60,.595,.585)*(1.+q*.28+cl*.16)*mix(.62,1.,s)*(1.+.35*pow(1.-nv,4.))+hs*.05;}
+ return c*vec3(.38,.377,.371)*(1.+q*.28+cl*.16)*mix(.62,1.,s)*(1.+.35*pow(1.-nv,4.))+hs*.05;}
 // 흐린 날 바닥 그림자: 넓게 번진 옅은 그늘
 float soft(){float a=0.;vec3 c=sp.xyz/sp.w*.5+.5,e=(L2*vec4(wp,1.)).xyz*.5+.5;for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){vec2 k=vec2(i,j)+vec2(bh(gl_FragCoord.xy),bh(gl_FragCoord.yx+37.))-.5;vec3 p=vec3(c.xy+k*13./2048.,c.z-.001),q=vec3(e.xy+k*9./2048.,e.z-.001);
  a+=min(any(lessThan(p,vec3(0)))||any(greaterThan(p,vec3(1)))?1.:texture(sh,p),any(lessThan(q,vec3(0)))||any(greaterThan(q,vec3(1)))?1.:texture(sh2,q));}return a/49.;}

@@ -38,7 +38,7 @@ vec3 steel(vec3 N,vec3 V,float s){vec3 m=normalize(ln);bool sd=abs(m.x)>.7;vec3 
  float q=ln1(v,u,5.,w)*.9+ln1(v+31.,u,1.7,w)*.7+ln1(v+77.,u,.5,w)*.45,cl=vn(lp*.035+5.)-.5;vec3 up=abs(N.z)>.9?vec3(0.,1.,0.):vec3(0.,0.,1.),t=normalize(up-N*dot(up,N));
  vec3 n=normalize(N+t*(q*.10+cl*.10)),R=reflect(-V,n);R=normalize(R+(wp-vec3(0.,480.,60.))*vec3(.0011,.0032,.0035));
  vec3 c=room(R)*.5+.25*(room(normalize(R+t*.22))+room(normalize(R-t*.22)));float nv=max(dot(N,V),0.);vec3 H=normalize(LD+V);float hs=pow(max(1.-pow(dot(normalize(t*1.+N*.0),H),2.),0.),40.)*max(dot(N,LD),0.)*s;
- return c*vec3(.60,.595,.585)*(1.+q*.28+cl*.16)*mix(.62,1.,s)*(1.+.35*pow(1.-nv,4.))+hs*.05;}
+ return c*vec3(.38,.377,.371)*(1.+q*.28+cl*.16)*mix(.62,1.,s)*(1.+.35*pow(1.-nv,4.))+hs*.05;}
 // 흐린 날 바닥 그림자: 넓게 번진 옅은 그늘
 float soft(){float a=0.;vec3 c=sp.xyz/sp.w*.5+.5,e=(L2*vec4(wp,1.)).xyz*.5+.5;for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){vec2 k=vec2(i,j)+vec2(bh(gl_FragCoord.xy),bh(gl_FragCoord.yx+37.))-.5;vec3 p=vec3(c.xy+k*13./2048.,c.z-.001),q=vec3(e.xy+k*9./2048.,e.z-.001);
  a+=min(any(lessThan(p,vec3(0)))||any(greaterThan(p,vec3(1)))?1.:texture(sh,p),any(lessThan(q,vec3(0)))||any(greaterThan(q,vec3(1)))?1.:texture(sh2,q));}return a/49.;}
@@ -52,7 +52,8 @@ void main(){vec3 N=normalize(wn),V=normalize(eye-wp);if(dot(N,V)<0.&&type!=5.)N=
  if(type==3.||type==4.){if(dot(normalize(ln),tn)>.55){vec3 d=lp-to;vec2 uv=vec2(dot(d,tu),dot(d,tv));if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){vec4 t=texture(tex,vec2(uv.x,1.-uv.y));vec3 tc=pow(t.rgb,vec3(2.2));c=mix(c,tc*(type==4.?.25:1.),t.a);if(type==4.)em=tc*emi;}}}
  float s=shadow(N),nl=max(dot(N,LD),0.)*s;vec3 R=reflect(-V,N);float nv=max(dot(N,V),.001);vec3 F0=mix(vec3(f0),c,me);vec3 F=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);
  vec3 H=normalize(LD+V);float a=ro*ro,a2=a*a,dn=max(dot(N,H),0.);float D=a2/(3.1416*pow(dn*dn*(a2-1.)+1.,2.));
- float occ=mix(.55,1.,s)*ao;vec3 dif=c*(1.-me)*(mix(vec3(.46,.455,.44),vec3(.98,1.01,1.06),N.z*.5+.5)*occ+nl*vec3(.60,.61,.62)+.28*nv);
+ float occ=mix(.55,1.,s)*ao;vec3 dif=c*(1.-me)*(mix(vec3(.46,.455,.44),vec3(.98,1.01,1.06),N.z*.5+.5)*occ+nl*vec3(.60,.61,.62)+.28*nv)*mix(1.,.5,smoothstep(.02,.2,dot(c,vec3(.33))));   // 밝은 재질은 노출을 낮춰 하얗게 날아가지 않게 한다(2027-01-02)
+
  vec3 spc=env(R,ro)*F*occ*mix(.9,1.,s)+F*min(D*.25,9.)*nl*.35*ao;vec3 x=dif+spc+em+glow;
  x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);o=vec4(pow(clamp(x,0.,1.),vec3(1./2.2)),alpha);if(alpha<1.)o.a=clamp(alpha+.13*pow(1.-nv,3.)+min(dot(spc,vec3(.10)),.5)+dot(glow,vec3(.3)),0.,1.);}`;
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
