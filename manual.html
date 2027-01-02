@@ -186,7 +186,7 @@ const IN=[
 ['cell',1,'18650 배터리 3개','보호회로 표기를 보고, 가장 굵은 곳의 지름과 전압을 잰다','보호회로 있음, 지름 <b>19.2 미만</b>, 길이 약 69, 세 개의 전압 차이 <b>0.1 V 이내</b>'],
 ['chg',1,'5 V 3 A 충전기','표기를 읽는다','5 V 3 A가 적혀 있음. DC 잭에 꽂는 것이면 5 V 전용이고 가운데가 +'],
 ['tp',0,'충전 모듈 TP4056','구멍 간격을 잰다','2027년 1월 2일에 재서 보드에 반영함'],
-['usb',1,'USB-C 패널 소켓','뒷면 패드 이름을 보고 판 크기를 잰다','<b>CC1, CC2가 둘 다 있음.</b> 판 20.1 x 6.8 x 1.5'],
+['usb',1,'USB-C 패널 소켓','패드 이름과 판 크기를 보고, 테스터로 CC1과 G, CC2와 G 사이 저항을 잰다','CC1, CC2가 둘 다 있음. 판 20.1 x 6.7 x 1.5. <b>저항이 5.1 kΩ 근처면 CC 선은 보드에 잇지 않음</b>(보드에도 같은 저항이 있음). 안 이어져 있으면 J17에 이음'],
 ['vm',0,'전압계','배터리 하나를 직접 이어 본다','켜지고, 테스터로 잰 값과 비슷함. 23 x 10 x 8'],
 ['rot',0,'로터리 스위치 S-2150','돌리면서 공통 단자와 각 단자를 테스터로 잰다','네 단이 하나씩 차례로 이어짐'],
 ['rad',0,'라디오 모듈과 SMA 단자','모듈 크기와, 단자 테 안쪽에서 나사 끝까지 잰다','모듈 11 x 11, 단자 간격 2.0. 나사 <b>11.15 이하</b>(넘으면 뒷면에서 튀어나옴)']]],
@@ -239,7 +239,7 @@ const AS=[
 ['play',0,'게임 한 판'+PG,'타임어택을 끝까지 한다','타겟 번호, 시간, 기록이 맞음'],
 ['long',0,'오래 켜기'+PG,'화면과 소리를 켜고 1시간 둔다','꺼지지 않고, 만지기 어렵게 뜨겁지 않음']]]];
 const CT=`<details><summary>2핀 커넥터가 가는 곳</summary><div class="tw"><table><tr><th>콘트롤 보드</th><th>1번 / 2번</th><th>가는 곳</th></tr>
-<tr><td>J2, J15, J16</td><td>셀 + / 셀 −</td><td>배터리 1, 2, 3</td></tr><tr><td>J8</td><td>전원 들어옴 / 나감</td><td>전원 스위치</td></tr><tr><td>J9</td><td>전압 / GND</td><td>윗면 전압계</td></tr><tr><td>J14</td><td>5 V / GND</td><td>USB-C 전원</td></tr><tr><td>J17</td><td>CC 두 선</td><td>USB-C의 CC</td></tr><tr><td>J6</td><td>3.3 V / 볼륨 신호</td><td rowspan="2">볼륨</td></tr><tr><td>J18</td><td>GND / GND</td></tr><tr><td>J19</td><td>2단 / GND</td><td rowspan="2">모드 선택 스위치</td></tr><tr><td>J20</td><td>3단 / 4단</td></tr><tr><td>J21</td><td>3.0 V / GND</td><td>쪽보드 J1</td></tr><tr><td>J22</td><td>SDA / SCL</td><td>쪽보드 J2</td></tr><tr><td>J23</td><td>소리 / GND</td><td>쪽보드 J3</td></tr></table></div>
+<tr><td>J2, J15, J16</td><td>셀 + / 셀 −</td><td>배터리 1, 2, 3</td></tr><tr><td>J8</td><td>전원 들어옴 / 나감</td><td>전원 스위치</td></tr><tr><td>J9</td><td>전압 / GND</td><td>윗면 전압계</td></tr><tr><td>J14</td><td>5 V / GND</td><td>USB-C 전원</td></tr><tr><td>J17</td><td>CC 두 선</td><td>USB-C의 CC. 소켓에 저항이 있으면 비워 둠</td></tr><tr><td>J6</td><td>3.3 V / 볼륨 신호</td><td rowspan="2">볼륨</td></tr><tr><td>J18</td><td>GND / GND</td></tr><tr><td>J19</td><td>2단 / GND</td><td rowspan="2">모드 선택 스위치</td></tr><tr><td>J20</td><td>3단 / 4단</td></tr><tr><td>J21</td><td>3.0 V / GND</td><td>쪽보드 J1</td></tr><tr><td>J22</td><td>SDA / SCL</td><td>쪽보드 J2</td></tr><tr><td>J23</td><td>소리 / GND</td><td>쪽보드 J3</td></tr></table></div>
 <div class="tw"><table><tr><th>타겟 보드</th><th>1번 / 2번</th><th>가는 곳</th></tr><tr><td>J1</td><td>+ / −</td><td>배터리</td></tr><tr><td>J2</td><td>배터리 쪽 / 보드 쪽</td><td>전원 스위치</td></tr><tr><td>J3</td><td>전압 / GND</td><td>전압표시기</td></tr><tr><td>J4 (3핀)</td><td>GND / 5 V / 신호</td><td>서보. 갈색 / 빨강 / 주황</td></tr><tr><td>J6</td><td>신호 / GND</td><td>리미트 스위치</td></tr></table></div></details>`;
 const KEY='gts-check';let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const sec=([id,n,l,q])=>`<section id="${id}"><h2>${n}</h2>${l?`<p>${l}</p>`:''}<table class="q"><thead><tr><th>끝</th><th>테스트</th><th>이러면 된 것</th><th>메모</th></tr></thead><tbody>${q.map(([k,m,a,b,g])=>`<tr><td><input type="checkbox" id="c-${k}" data-c="${k}"></td><td><label for="c-${k}"><b>${a}</b>${m?' <span class="must">꼭</span>':''}</label><span>${b}</span></td><td>${g}</td><td><input type="text" data-m="${k}" aria-label="메모" placeholder="메모"></td></tr>`).join('')}</tbody></table>${id=='as3'?CT:''}</section>`;
