@@ -934,7 +934,7 @@ function sw(v){try{auon()}catch(e){}clearTimeout(sw.t);if(v){if(!E||E.opened())r
 $('pwb').onclick=()=>{sw(!(pwr||wait));$('pwb').blur()};
 // ----- 3D 환경 결합: 엔진(id="ui")과 env3d/ 는 서로를 모른다. 둘 사이는 이 io 하나뿐이다
 let E=null,want=false,eid=0;
-const ENVSRC=['env3d/controller.js?v=ba53ebee','env3d/target.js?v=b0c3e1c5','env3d/env3d.js?v=c3289516'];
+const ENVSRC=['env3d/controller.js?v=2264dd4d','env3d/target.js?v=c5571614','env3d/env3d.js?v=8c0ba7ee'];
 const io={fb,W,H,stamp:()=>bl,on:()=>pwr,vol:()=>vol,
   up:i=>pwr&&T4[i].go==1,
   led:i=>!pwr?0:btns[i].classList.contains('hit')?1:btns[i].classList.contains('fnl')?.75:0,held:i=>btns[i].classList.contains('dn'),
