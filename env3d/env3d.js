@@ -98,7 +98,8 @@ void main(){vec3 N=normalize(wn),V=normalize(eye-wp);if(dot(N,V)<0.&&type!=5.)N=
 #endif
 clamp(1.-length(fwidth(lp))*s*.7,0.,1.);if(k>0.){vec3 g=vec3(vn(lp*s),vn(lp*s+17.),vn(lp*s+41.))-.5;N=normalize(N+g*.2*k);}}
  if(type==6.){vec3 x=steel(N,V,shadow(N));x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);o=vec4(pow(clamp(x,0.,1.),vec3(1./2.2)),1.);return;}
- if(type==7.){float w=length(fwidth(lp)),k=clamp(1.25-w*.9,0.,1.),n=vn(lp*1.6),e=vn(lp*.7+9.);c=mix(c*1.5,c*(.6+.9*n)+vec3(.075)*smoothstep(.66,.88,n)*smoothstep(.25,.7,e),k);ro=mix(ro,ro+.25*n,k);N=normalize(N+(vec3(n,vn(lp*1.6+19.),e)-.5)*.16*k);}
+ if(type==7.){float w=length(fwidth(lp)),k=clamp(1.25-w*.9,0.,1.),n=vn(lp*1.6),e=vn(lp*.7+9.);c=mix(c*1.1,c*(.6+.9*n)+vec3(.012)*smoothstep(.66,.88,n)*smoothstep(.25,.7,e),k);ro=mix(ro,ro+.25*n,k);N=normalize(N+(vec3(n,vn(lp*1.6+19.),e)-.5)*.16*k);
+  c*=.5;em=room(normalize(reflect(-V,normalize(wn))+(lp-vec3(0.,0.,130.))*vec3(.005,0.,.009)))*vec3(.02);}   // 표적판: 검은색에 주변 빛이 은은하게 비친다(사용자 지시 2027-01-02)
  if(type==2.){vec2 q=lp.xy/1.15;vec2 r=vec2(1.,1.7320508),hh=r*.5;vec2 a=mod(q,r)-hh,b=mod(q-hh,r)-hh;float d=min(length(a),length(b));float hole=1.-smoothstep(.33,.40,d);float k=clamp(1.3-length(fwidth(q))*1.1,0.,1.);hole=mix(.45,hole,k);c=mix(c*1.1,vec3(.002),hole);ao=1.-hole*.92;}
  if(type==3.||type==4.){if(dot(normalize(ln),tn)>.55){vec3 d=lp-to;vec2 uv=vec2(dot(d,tu),dot(d,tv));if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){vec4 t=texture(tex,vec2(uv.x,1.-uv.y));vec3 tc=pow(t.rgb,vec3(2.2));c=mix(c,tc*(type==4.?.25:1.),t.a);if(type==4.)em=tc*emi;}}}
  float s=shadow(N),nl=max(dot(N,LD),0.)*s;vec3 R=reflect(-V,N);float nv=max(dot(N,V),.001);vec3 F0=mix(vec3(f0),c,me);vec3 F=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);
@@ -126,7 +127,7 @@ const smap=()=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTextu
 // 그림자는 같은 묶음의 이어진 부품을 한 번에 그린다. 케이스는 불투명하다
 const runs=B=>{const R=[];for(const b of B){const l=R[R.length-1];if(l&&l.g===b.g&&l.i+l.c===b.i)l.c+=b.c;else R.push({g:b.g,i:b.i,c:b.c})}return R},CR=runs(CB),TR=runs(TB);
 // ---- 재질. mat: 거칠기, 반사, 금속, 표면 알갱이 ----
-const MAT={res:[.42,.045,0,2.4],cap:[.36,.045,0,0],top:[.42,.045,0,2.2],mt:[.3,.5,1,0],std:[.45,.045,0,0],lcd:[.12,.015,0,0],dig:[.4,.04,0,0],rub:[.75,.03,0,3],pad:[.5,.045,0,0],st:[.46,.045,0,0]};
+const MAT={res:[.42,.045,0,2.4],cap:[.36,.045,0,0],top:[.42,.045,0,2.2],mt:[.3,.5,1,0],std:[.45,.045,0,0],lcd:[.12,.015,0,0],dig:[.4,.04,0,0],rub:[.75,.03,0,3],pad:[.36,.03,0,0],st:[.46,.045,0,0]};
 for(const b of[...CB,...TB]){b.mat=MAT[b.k];b.ty=b.k==='top'?3:b.k==='st'?6:b.k==='pad'?7:b.k==='lcd'?4:0;if(b.k==='st')b.col=b.col.map(v=>v*.34);if(b.k==='res')b.col=b.col.map(v=>v*.62);if(b.k==='cap'||b.k==='top')b.col=b.col.map(v=>v*.8)}
 // ---- 기기 화면: 엔진의 RGB565 버퍼를 그대로 그래픽 메모리에 올린다 ----
 const lt=gl.createTexture(),an=gl.getExtension('EXT_texture_filter_anisotropic'),[lx,ly,lw,lh]=CT.lcd;let seen=-1;
