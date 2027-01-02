@@ -63,14 +63,14 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 .env.tall #ctl{grid-area:c;min-width:0}.env.tall #ctl .btn{height:44px}.env.tall #ctl .vk{flex:1 1 0}.env.tall #pwb{flex:none;min-width:0;width:44px;padding:0;border-radius:50%}.env.tall #pwb svg{width:22px;height:22px}.env.tall #pwb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root.env.tall .lid{--u:var(--eu);grid-area:l;width:calc(97.5*var(--u));height:calc(64.5*var(--u));user-select:none;-webkit-user-select:none}:root.env.tall .base{--u:var(--ek);grid-area:k;width:calc(97.25*var(--u));height:calc(78.2*var(--u));user-select:none;-webkit-user-select:none}
 #msg{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:6;background:#1d1f23;color:#fff;padding:7px 13px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw}#msg.on{opacity:1}#load{position:fixed;left:40%;top:40%;color:var(--sub)}#load[hidden]{display:none}
-/* 첫 화면으로, 실시간 동작화면 끄기는 3D를 켠 화면(.env)에서만 숨기고 빈 곳을 누르면 보인다 */
-header .home,#e3{transition:opacity .18s}.env body:not(.menu) :is(header .home,#e3):not(:focus-visible){opacity:0;pointer-events:none}
+/* 첫 화면으로, 실시간 화면 끄기는 3D를 켠 화면(.env)에서만 숨기고 빈 곳을 누르면 보인다 */
+header .home,#e3{font-size:13px;transition:opacity .18s}.env body:not(.menu) :is(header .home,#e3):not(:focus-visible){opacity:0;pointer-events:none}
 </style></head><body>
 <header><a class="btn home" href="new.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2h2.7V20h5v-5.6h3.6V20h5v-8.8h2.7z"/></svg>첫 화면으로</a>
 <button class="btn" id="pwb" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg><span>전원 켜기</span></button>
 <div class="btn vk" title="볼륨 노브"><button id="snd" type="button" aria-label="소리" title="소리 끄기/켜기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><input id="vr" type="range" min="0" max="100" step="1" aria-label="볼륨"></div>
 <button class="btn" id="szb" type="button" aria-label="실물 크기 맞추기" title="실물 크기 맞추기" aria-expanded="false" aria-controls="sz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h19v8.500h-19zM7 8v3.500M12 8v4.500M17 8v3.500"/></svg><span>실물 크기</span></button>
-<button class="btn" id="e3" type="button">실시간 동작화면 끄기</button></header>
+<button class="btn" id="e3" type="button">실시간 화면 끄기</button></header>
 <div id="msg" role="status"></div><div id="load" role="status" hidden>3D 화면을 불러오는 중입니다</div>
 <section id="sz" aria-label="실물 크기 맞추기" hidden><p>실물 자를 모니터에 대고, 화면 아래쪽 자와 눈금이 맞을 때까지 조절하세요. 0은 움직이지 않으며, 화면의 자를 옆으로 끌어도 됩니다.</p>
 <div><button class="btn ic pm" id="szm" type="button" aria-label="조금 작게">−</button><input id="szr" type="range" min="0" max="2.773" step=".002" aria-label="기기 크기"><button class="btn ic pm" id="szp" type="button" aria-label="조금 크게">+</button></div>
@@ -943,12 +943,12 @@ const io={fb,W,H,stamp:()=>bl,on:()=>pwr,vol:()=>vol,
   lcdDown:(x,y)=>{if(!pwr)return note_('전원이 꺼져 있습니다');step(performance.now());tap(x,y);flush()},lcdUp:()=>{if(pwr){lift();flush()}},
   hit:i=>{if(!pwr)return note_('전원이 꺼져 있습니다');step(performance.now());if(!hit(i))note_('지금은 맞힐 수 없는 타겟입니다');flush()},
   power:sw,setVol:turn,blank:()=>blank()};
-// ---- 위쪽 단추(첫 화면으로, 실시간 동작화면 끄기)는 3D를 켠 화면에서만 숨겨 두고, 빈 곳을 누르면 나타난다. 3D를 끈 화면에서는 늘 보인다(사용자 지시 2027-01-02). 4초 뒤나 빈 곳을 다시 누르면 숨는다. 키보드(Tab)로는 바로 보인다
+// ---- 위쪽 단추(첫 화면으로, 실시간 화면 끄기)는 3D를 켠 화면에서만 숨겨 두고, 빈 곳을 누르면 나타난다. 3D를 끈 화면에서는 늘 보인다(사용자 지시 2027-01-02). 4초 뒤나 빈 곳을 다시 누르면 숨는다. 키보드(Tab)로는 바로 보인다
 const topBar=v=>{clearTimeout(topBar.t);document.body.classList.toggle('menu',v);if(v)topBar.t=setTimeout(()=>topBar(false),4000)},blank=()=>topBar(!document.body.classList.contains('menu'));
 document.addEventListener('click',e=>{if(want&&e.target.matches('html,body,header,main,#ctl,#dev,.lid,.base,.hinge'))blank()});
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();no(Error(u))};document.head.append(s)}),drop=()=>{for(const k of['ENV_CTRL','ENV_TGT','ENV3D','VIEW'])delete window[k]};
 // 끄면 숨기는 것이 아니라 그래픽 메모리와 모델 자료를 모두 내려놓는다. 꺼진 채로 시작하면 3D 파일을 받지도 않는다
-async function env(v){want=v;const id=++eid;envOn=v;document.documentElement.classList.toggle('env',v);if(!v)document.documentElement.classList.remove('tall');$('e3').textContent=v?'실시간 동작화면 끄기':'실시간 동작화면 켜기';relay();
+async function env(v){want=v;const id=++eid;envOn=v;document.documentElement.classList.toggle('env',v);if(!v)document.documentElement.classList.remove('tall');$('e3').textContent=v?'실시간 화면 끄기':'실시간 화면 켜기';relay();
   if(!v){if(E)E.dispose();E=null;const c=$('gl');if(c)c.remove();drop();$('load').hidden=true;if(wait)power(true);return}
   if(E)return;$('load').hidden=false;
   try{for(const u of ENVSRC){await script(u);if(id!=eid){if(!want)drop();return}}

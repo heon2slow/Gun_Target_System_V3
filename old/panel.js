@@ -21,7 +21,7 @@ $('#pw').onclick=()=>sw(!(S.on||pw));$('#vol').oninput=e=>{audio();setVol(e.targ
 key.forEach((b,i)=>{b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);kd(i)});for(const t of['pointerup','pointercancel'])b.addEventListener(t,()=>ku(i));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();kd(i)}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();ku(i)}})});
 tg.forEach((b,i)=>b.onclick=()=>shot(i));
 const KM={Backspace:0,Escape:0,ArrowUp:1,ArrowDown:2,Enter:3};addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,input,a'))return;if(e.key in KM){e.preventDefault();if(!e.repeat)kd(KM[e.key])}else if(/^[1-4]$/.test(e.key)){audio();S.hit(e.key-1)}});addEventListener('keyup',e=>{if(e.key in KM)ku(KM[e.key])});addEventListener('blur',()=>[0,1,2,3].forEach(ku));addEventListener('resize',()=>D&&D.touch());
-// ---- 위쪽 단추(첫 화면으로, 실시간 동작화면 끄기)는 3D를 켠 화면에서만 숨겨 두고, 빈 곳을 누르면 나타난다. 3D를 끈 화면에서는 늘 보인다(사용자 지시 2027-01-02). 4초 뒤나 빈 곳을 다시 누르면 숨는다. 키보드(Tab)로는 바로 보인다
+// ---- 위쪽 단추(첫 화면으로, 실시간 화면 끄기)는 3D를 켠 화면에서만 숨겨 두고, 빈 곳을 누르면 나타난다. 3D를 끈 화면에서는 늘 보인다(사용자 지시 2027-01-02). 4초 뒤나 빈 곳을 다시 누르면 숨는다. 키보드(Tab)로는 바로 보인다
 const menu=v=>{clearTimeout(menu.t);document.body.classList.toggle('menu',v);if(v)menu.t=setTimeout(()=>menu(false),4000)},blank=()=>menu(!document.body.classList.contains('menu'));
 document.addEventListener('click',e=>{if(want&&e.target.matches('html,body,header,.panel,.tgs,.ctl'))blank()});
 // ---- 3D 켜고 끄기 ----
@@ -29,7 +29,7 @@ const A={blank,$,S,held,msg,audio,sw,shot,kd,ku,setVol,vol:()=>vol,opened:()=>{i
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');if(u[0]==='#'){s.textContent=$(u).textContent;document.head.append(s);s.remove();return ok()}s.src=u;s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();no(Error(u))};document.head.append(s)});
 const drop=()=>{for(const k of['MODEL','TARGET','START3D','VIEW'])delete window[k]};
 const stop=()=>{if(D)D.dispose();D=null;const c=$('#gl');if(c)c.remove();drop();if(pw)power(true)};
-const set3d=async v=>{want=v;const id=++load;document.body.classList.toggle('off',!v);$('#solo').textContent=v?'실시간 동작화면 끄기':'실시간 동작화면 켜기';
+const set3d=async v=>{want=v;const id=++load;document.body.classList.toggle('off',!v);$('#solo').textContent=v?'실시간 화면 끄기':'실시간 화면 켜기';
  if(!v)return stop();
  if(D)return;$('#load').hidden=false;
  try{for(const u of window.SRC3D){await script(u);if(id!==load){if(!want)drop();return}}
