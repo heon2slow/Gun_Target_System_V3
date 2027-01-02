@@ -29,7 +29,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 #kb button.dn i{transform:translateY(calc(.7*var(--u)));box-shadow:0 0 1px #2a3a4a88}
 #kb button.red i{background:linear-gradient(#e63228,#d4261d);color:#fff}#kb button.gry i{background:linear-gradient(#a3a9af,#989ea4)}
 #kb b,#kb s{position:absolute;font-weight:inherit;text-decoration:none;white-space:nowrap}
-#kb b{left:0;right:0;top:54%;transform:translateY(-50%);text-align:center}#kb s{left:12%;top:9%;font-size:calc(3.7*var(--u))}
+#kb b{left:0;right:0;top:50%;transform:translateY(-50%);text-align:center}#kb i svg{position:absolute;left:50%;top:50%;width:calc(11*var(--u));height:calc(12.4*var(--u));transform:translate(-50%,-50%)}#kb s{left:12%;top:9%;font-size:calc(3.7*var(--u))}
 #kb .sm b{font-size:calc(3.8*var(--u));top:50%}#kb .esc b{top:36%}#kb .esc s{left:0;right:0;top:auto;bottom:14%;text-align:center}
 #kb .ent{grid-column:5;grid-row:3/5}#kb .ent b{top:auto;bottom:4%;transform:none}#kb .ent s{left:0;right:0;top:16%;text-align:center;font-size:calc(4.6*var(--u));white-space:pre;line-height:1.9}
 #kb button[aria-pressed=true]::after{content:"";position:absolute;right:calc(3.4*var(--u));top:calc(3*var(--u));width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;background:#0b6bcb;box-shadow:0 0 0 calc(.35*var(--u)) #fff}
@@ -883,8 +883,11 @@ function flush(){if(!DW)fit();cut();if(hushU){hushU=false;hush()}play();for(cons
   const say=!pwr?'전원 꺼짐':scr=='boot'?'켜지는 중':scr=='menu'?'전자타겟시스템 목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨'+(kids(cur)?', 하위 메뉴 '+kids(cur)+'개':''):scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+(cO>=0?calcSay()+'. ':'')+sN+'발 중 '+sc.length+'발'+(pad?'(Enter 로 0점 처리 '+pad+'발)':'')+', '+'총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?ITEMS[sg]+' 하위 목록, '+(sb+1)+'번 '+SL()[sb].n+' 선택됨':scr=='game'?gameSay():scr=='util'?utilSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
 // 키캡 글자는 실물 각인과 같다. [큰 글자, 작은 글자, 모양]
 const CAP=[['7','a'],['8','b'],['9','c'],['÷','√'],['ESC','←','red sm esc'],['4','['],['5','↑'],['6',']'],['×','^'],['Mod','','sm'],['1','←'],['2','↓'],['3','→'],['−','('],['Enter',':=\n=','gry sm ent'],['FN','','gry sm'],['0',''],['.','10'],['+',')']];
+// 방향키: 키캡과 같은 테두리 화살표(11 x 12.4 mm, 선 0.6). 기본 글자는 글꼴의 빈칸을 빼고 글자 모양 그대로 키 정중앙에 둔다
+const AW={'↑':'<svg viewBox="-5.5 -6.2 11 12.4" aria-hidden="true"><path fill="currentColor" d="M0-6.2L5.5-1.4H3.5V6.2H-3.5V-1.4H-5.5ZM0-5.4L-3.9-2H-2.9V5.6H2.9V-2H3.9Z"/></svg>','↓':'<svg viewBox="-5.5 -6.2 11 12.4" aria-hidden="true"><path fill="currentColor" d="M0-6.2L5.5-1.4H3.5V6.2H-3.5V-1.4H-5.5ZM0-5.4L-3.9-2H-2.9V5.6H2.9V-2H3.9Z" transform="scale(1,-1)"/></svg>','←':'<svg viewBox="-5.5 -6.2 11 12.4" aria-hidden="true"><path fill="currentColor" d="M-5.5 0L-1-6.2V-3.9H5.5V3.9H-1V6.2ZM-4.76 0L-1.6 4.35V3.3H4.9V-3.3H-1.6V-4.35Z"/></svg>','→':'<svg viewBox="-5.5 -6.2 11 12.4" aria-hidden="true"><path fill="currentColor" d="M-5.5 0L-1-6.2V-3.9H5.5V3.9H-1V6.2ZM-4.76 0L-1.6 4.35V3.3H4.9V-3.3H-1.6V-4.35Z" transform="scale(-1,1)"/></svg>'};
+const MC=document.createElement('canvas').getContext('2d'),mid=a=>{MC.font='500 100px Arial,"Malgun Gothic",sans-serif';const m=MC.measureText(a),x=(m.width-m.actualBoundingBoxRight+m.actualBoundingBoxLeft)/2,y=(m.fontBoundingBoxDescent-m.fontBoundingBoxAscent+m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;return`translate(${(x/100).toFixed(3)}em,calc(-50% + ${(y/100||0).toFixed(3)}em))`};
 const NM={'÷':'나누기','×':'곱하기','−':'빼기','+':'더하기','.':'점','FN':'Fn'},FI=15,EI=4,btns=CAP.map(([a,b,c],i)=>{const e=document.createElement('button');e.type='button';e.className=c||'';e.setAttribute('aria-label',(NM[a]||a)+(KEYS[i][1]?', Fn과 함께 '+b.split('\n')[0]:i==EI?', 메뉴에서는 윗메뉴로, 1초 누르면 나가기':''));
-  e.innerHTML='<i><s></s><b></b></i>';e.querySelector('s').textContent=b;e.querySelector('b').textContent=a;$('kb').append(e);
+  e.innerHTML='<i><s></s><b></b></i>';e.querySelector('s').textContent=AW[b]?'':b;const g=e.querySelector('b');g.textContent=a;if(!/esc|ent/.test(c||''))g.style.transform=mid(a);if(AW[b]&&i!=EI)e.querySelector('i').insertAdjacentHTML('afterbegin',AW[b]);if(i==EI)e.querySelector('s').textContent=b;$('kb').append(e);
   e.addEventListener('pointerdown',v=>{if(v.button)return;v.preventDefault();push(i);e.classList.add('dn')});e.addEventListener('pointerup',()=>{release(i);flush()});for(const n of['pointerup','pointerleave','pointercancel'])e.addEventListener(n,()=>{e.classList.remove('dn');if(i==EI)escT=-1}); // 누른 채 벗어나면 취소
   e.addEventListener('click',v=>{if(!v.detail){push(i);release(i);flush()}});e.addEventListener('contextmenu',v=>v.preventDefault());return e}); // detail 0: 화면 읽기 프로그램 등
 function push(i){if(!pwr)return note_('전원이 꺼져 있습니다');const e=btns[i];e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),90);press(i,performance.now());flush()}
@@ -915,7 +918,7 @@ function sw(v){try{auon()}catch(e){}clearTimeout(sw.t);if(v){if(!E||E.opened())r
 $('pwb').onclick=()=>{sw(!(pwr||wait));$('pwb').blur()};
 // ----- 3D 환경 결합: 엔진(id="ui")과 env3d/ 는 서로를 모른다. 둘 사이는 이 io 하나뿐이다
 let E=null,want=false,eid=0;const VK=document.querySelector('.vk'); // 3D 를 켜면 전원과 볼륨은 기기 화면 바로 위에, 끄면 머리줄에
-const ENVSRC=['env3d/controller.js?v=4442db68','env3d/target.js?v=b56ce9be','env3d/env3d.js?v=dd05de65'];
+const ENVSRC=['env3d/controller.js?v=79246b8a','env3d/target.js?v=b56ce9be','env3d/env3d.js?v=dd05de65'];
 const io={fb,W,H,stamp:()=>bl,on:()=>pwr,vol:()=>vol,
   up:i=>pwr&&(scr!='game'||T4[i].go==1), // 게임 밖에서는 네 개 모두 서 있다
   led:i=>!pwr?0:btns[i].classList.contains('hit')?1:btns[i].classList.contains('fnl')?.75:0,held:i=>btns[i].classList.contains('dn'),
