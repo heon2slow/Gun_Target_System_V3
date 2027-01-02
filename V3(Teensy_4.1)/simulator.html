@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>전자타겟시스템 - 전체 시스템 구성 살펴보기</title>
 <style>
 :root{color-scheme:light;--ink:#1d2329;--sub:#59636e;--acc:#0b6bcb;--vh:100vh;--u:min(calc((100vw - 16px)/120),calc((var(--vh) - 72px)/176))}
@@ -66,7 +66,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 /* 첫 화면으로, 실시간 화면 끄기는 3D를 켠 화면(.env)에서만 숨기고 빈 곳을 누르면 보인다 */
 header .home,#e3{font-size:13px;transition:opacity .18s}.env body:not(.menu) :is(header .home,#e3):not(:focus-visible){opacity:0;pointer-events:none}
 </style></head><body>
-<header><a class="btn home" href="new.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2h2.7V20h5v-5.6h3.6V20h5v-8.8h2.7z"/></svg>첫 화면으로</a>
+<header><a class="btn home" href="index.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2h2.7V20h5v-5.6h3.6V20h5v-8.8h2.7z"/></svg>첫 화면으로</a>
 <button class="btn" id="pwb" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg><span>전원 켜기</span></button>
 <div class="btn vk" title="볼륨 노브"><button id="snd" type="button" aria-label="소리" title="소리 끄기/켜기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><input id="vr" type="range" min="0" max="100" step="1" aria-label="볼륨"></div>
 <button class="btn" id="szb" type="button" aria-label="실물 크기 맞추기" title="실물 크기 맞추기" aria-expanded="false" aria-controls="sz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h19v8.500h-19zM7 8v3.500M12 8v4.500M17 8v3.500"/></svg><span>실물 크기</span></button>
