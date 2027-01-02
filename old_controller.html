@@ -30,6 +30,10 @@ body:not(.solo) .key{border-radius:7px;padding:5%}
 body:not(.solo) .key span{font-size:clamp(7.5px,calc(var(--w)*.021),11px);gap:1px}}
 /* 3D를 감추면 패널만 가운데에 크게 */
 body.solo #gl{display:none}body.solo .panel{--w:min(94vw,520px,max(180px,(100vh - 205px)*1.2));right:auto;left:50%;transform:translate(-50%,-50%)}
+/* 감춘 채 세로(휴대폰을 세움): 엄지가 닿는 아래쪽에 붙이고 타겟과 단추를 크게 */
+@media(orientation:portrait){body.solo .panel{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%)}body.solo .tg svg{height:clamp(calc(var(--w)*.15),calc(100vh - 205px - var(--w)*.68),calc(var(--w)*.34))}body.solo #pw{min-height:52px}}
+/* 감춘 채 낮은 가로(휴대폰을 눕힘): 왼쪽 타겟+화면, 오른쪽 전원+볼륨+버튼 */
+@media(orientation:landscape) and (max-height:500px){body.solo .panel{--w:min(94vw,780px,(100vh - 84px)*2.5);grid-template:"t p" auto "t v" 1fr "l k" auto/1fr 1fr;gap:10px 16px;padding:12px}body.solo .tgs{grid-area:t}body.solo #lcd2{grid-area:l}body.solo #pw{grid-area:p}body.solo .vol{grid-area:v}body.solo .keys{grid-area:k;padding:8px 8px 13px;gap:7px}body.solo .tg svg{height:calc(var(--w)*.11)}}
 #solo{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:2;pointer-events:auto;font-size:13px;min-height:36px}
 @media(max-width:640px),(max-height:480px){header p{display:none}h1{font-size:14px}}
 #home{display:inline-block;pointer-events:auto;background:#1f4e79;color:#fff;text-decoration:none;border-radius:20px;padding:8px 16px;margin-bottom:8px;font-weight:700}#home:focus-visible{outline:2px solid #2a5bd7;outline-offset:2px}
@@ -44,4 +48,4 @@ body.solo #gl{display:none}body.solo .panel{--w:min(94vw,520px,max(180px,(100vh 
 <label class="vol"><span>볼륨</span><input type="range" id="vol" min="0" max="100" value="67"></label>
 <div class="keys" role="group" aria-label="조작 버튼"><button class="key" data-k="0" aria-label="BACK (뒤로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5 3.5 12 9 16.5zM8 10.2h7.6c4.6 0 4.6 7.6 0 7.6H9.5v2.9h6.3c8.3 0 8.3-13.4 0-13.4H8z"/></svg>BACK</span></button><button class="key" data-k="1" aria-label="UP (위로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 11h-4.6v10H9.6V11H5z"/></svg>UP</span></button><button class="key" data-k="2" aria-label="DOWN (아래로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 5 13h4.6V3h4.8v10H19z"/></svg>DOWN</span></button><button class="key" data-k="3" aria-label="ENTER (확인)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.2 4v8.6H10V8L3 14.3l7 6.3V16h10.6V4z"/></svg>ENTER</span></button></div>
 </div>
-<script src="old/model.js?v=0e925ab2"></script><script src="old/target.js?v=6f5e8fa1"></script><script src="old/firmware.js?v=c6dc4f24"></script><script src="old/app.js?v=f1cf10a0"></script></body></html>
+<script src="old/model.js?v=0e925ab2"></script><script src="old/target.js?v=6f5e8fa1"></script><script src="old/firmware.js?v=c6dc4f24"></script><script src="old/app.js?v=5af667c5"></script></body></html>

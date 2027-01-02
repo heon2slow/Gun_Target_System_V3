@@ -148,6 +148,7 @@ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv
 // ---- 아래 패널과 키보드 ----
 // 3D를 감추고 패널만 보기: 그리지 않으므로 가볍고, 덮개가 열리기를 기다리지 않고 바로 켜진다
 let solo=false;$('#solo').onclick=()=>{solo=document.body.classList.toggle('solo');$('#solo').textContent=solo?'실시간 동작화면 보기':'실시간 동작화면 감추기';$('#solo').setAttribute('aria-pressed',solo);if(!solo)view('all')};
+if(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)$('#solo').onclick(); // 휴대폰은 처음부터 패널만
 $('#pw').onclick=()=>sw(!(S.on||go.pw));$('#vol').oninput=e=>{audio();setVol(e.target.value/100)};
 document.querySelectorAll('[data-k]').forEach(b=>{const i=+b.dataset.k;b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);kd(i)});for(const t of['pointerup','pointercancel'])b.addEventListener(t,()=>ku(i));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();kd(i)}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();ku(i)}})});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>shot(+b.dataset.t));
