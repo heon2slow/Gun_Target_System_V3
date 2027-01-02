@@ -27,6 +27,8 @@ const TUNE=(()=>{const hz=[659,659,0,659,0,523,659,0,784,0,392,0,523,0,392,0,330
 S.tuneList=TUNE;S.tune=()=>{};
 const tl=()=>S.t.map((v,i)=>!S.alive[i]?'X':v?'O':'-'), line=()=>`TARGETS: [ ${tl().join(' ')} ]`;
 const up=(n,a=0)=>{for(let i=a;i<a+n;i++)if(S.alive[i])S.t[i]=1}, down=()=>S.t.fill(0), left=(n,a=0)=>S.t.slice(a,a+n).filter((v,i)=>v&&S.alive[a+i]).length;
+// 게임에서 세우기: a번부터 w개 가운데 설정한 수 n개를 정확히 세운다. 다 세우는 것이 아니면 자리만 세트마다 무작위(펌웨어 1.3.0의 selectRandomTargets, raiseTargets, raiseTargetsForVS)
+const pickUp=(n,a=0,w=4)=>{const c=[0,1,2,3].filter(i=>i>=a&&i<a+w&&S.alive[i]);while(c.length>n)c.splice(Math.floor(Math.random()*c.length),1);c.forEach(i=>S.t[i]=1)};
 const f2=s=>s.toFixed(2).padStart(5,'0'), c20=s=>' '.repeat((20-[...s].length)>>1)+s;
 // 자동 세우기(AUTO RESET): 전원을 켠 직후, 메뉴, 제목, 게임이 끝난 뒤에는 늘 켜져 있고 READY부터 게임 중에만 꺼진다. 넘어진 타겟은 저마다 3초 뒤에 선다
 const RST=3000,fell=[0,0,0,0],autoUp=()=>{for(let i=0;i<4;i++){if(!S.auto||!S.alive[i]||S.t[i])fell[i]=0;else if(!fell[i])fell[i]=now();else if(now()-fell[i]>=RST){S.t[i]=1;fell[i]=0}}}, over=()=>{down();S.auto=true};
@@ -59,22 +61,22 @@ const start=async me=>{
    await tick()}}
  async function ready(fmt){S.auto=false;clear();P(6,1,'<READY>');down();P(0,3,fmt());snd.ready();return sleep(2000+Math.random()*5000)}
  async function timeAttack(){S.mode='Time Attack';const o=[{n:'TARGET',v:4,lo:1,hi:4},{n:'SET',v:1,lo:1,hi:4}];
-  while(await title('< TIME ATTACK >',2,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let set=0,t0=now(),t=0,q=false,out=false,w=false;gone.fill(0);up(n);snd.start();
-   for(;;){t=(now()-t0)/1000;if(!left(n)){if(!w){w=true;if(++set>=m)break}again(0,n,0,()=>{up(n);w=false})}if(t>=n*m*7){out=true;t=n*m*7;break}P(6,0,`SET:${set}/${m}`);P(5,1,'TIME:'+f2(t));P(0,3,line());if(quit()){q=true;break}await tick()}
+  while(await title('< TIME ATTACK >',2,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let set=0,t0=now(),t=0,q=false,out=false,w=false;gone.fill(0);pickUp(n);snd.start();
+   for(;;){t=(now()-t0)/1000;if(!left(4)){if(!w){w=true;if(++set>=m)break}again(0,4,0,()=>{pickUp(n);w=false})}if(t>=n*m*7){out=true;t=n*m*7;break}P(6,0,`SET:${set}/${m}`);P(5,1,'TIME:'+f2(t));P(0,3,line());if(quit()){q=true;break}await tick()}
    if(q)continue;over();P(0,0,' '.repeat(20));P(5,0,'<GAMEOVER>');P(5,1,'TIME:'+f2(t));P(0,3,line());out?snd.fail():snd.clear();if(await sleep(1200))continue;
    P(0,0,' '.repeat(20));P(6,0,`SET:${set}/${m}`);if(out)P(0,1,'      TIME OUT      ');await anyKey(s=>{P(2,2,PRESS(s));P(0,3,line())})}}
  async function versus(){S.mode='1vs1 Match';const o=[{n:'TARGET',v:2,lo:1,hi:2},{n:'SET',v:1,lo:1,hi:4}];let w=0,wn=0,rep=0;
   const l2=()=>{const t=tl();return ` [ ${t[0]} ${t[1]} ] VS [ ${t[2]} ${t[3]} ]`};
   const ex=()=>{P(10,3,wn?`${w}P WINS:${wn} `:'   WINS:0 ');for(const k of[1,2])if(S.btn[k]&&now()-S.btn[k]>2000&&now()-rep>400&&wn){rep=now();wn=Math.max(0,Math.min(99,wn+(k===1?1:-1)));snd.btn()}};
-  while(await title('< 1vs1 Match >',3,o,ex)){const n=o[0].v,m=o[1].v;if(await ready(l2))continue;clear();const s=[0,0],wt=[0,0];let t0=now(),t=0,q=false,win=0;gone.fill(0);up(n);up(n,2);snd.start();
-   for(;;){t=(now()-t0)/1000;for(const p of[0,1])if(!win&&!left(n,p*2)){if(!wt[p]){wt[p]=1;if(++s[p]>=m)win=p+1}if(!win)again(p,n,p*2,()=>{up(n,p*2);wt[p]=0})}
+  while(await title('< 1vs1 Match >',3,o,ex)){const n=o[0].v,m=o[1].v;if(await ready(l2))continue;clear();const s=[0,0],wt=[0,0];let t0=now(),t=0,q=false,win=0;gone.fill(0);pickUp(n,0,2);pickUp(n,2,2);snd.start();
+   for(;;){t=(now()-t0)/1000;for(const p of[0,1])if(!win&&!left(2,p*2)){if(!wt[p]){wt[p]=1;if(++s[p]>=m)win=p+1}if(!win)again(p,2,p*2,()=>{pickUp(n,p*2,2);wt[p]=0})}
     P(0,0,`${s[0]}/${m}`);P(6,0,'<FIGHT!>');P(17,0,`${s[1]}/${m}`);P(5,1,'TIME:'+f2(t));P(0,3,l2());if(win||t>=n*m*7)break;if(quit()){q=true;break}await tick()}
    if(q)continue;over();if(win){wn=w===win?wn+1:1;w=win;P(5,0,`<${win}P WINS!>`);snd.clear()}else{P(3,0,' <NO RESULT!> ');P(0,1,'      TIME OUT      ');snd.fail()}await anyKey(x=>{P(2,2,PRESS(x));P(0,3,l2())})}}
  async function high(){S.mode='High Score';const o=[{n:'TARGET',v:4,lo:1,hi:4},{n:'TIME',v:15,lo:5,hi:30}];
   while(await title('< HIGH SCORE >',3,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let sc=0,t0=now(),q=false;hits=[];gone.fill(0);
-   const rnd=()=>{const a=[0,1,2,3].slice(0,n).filter(i=>S.alive[i]).sort(()=>Math.random()-.5);a.slice(0,1+Math.floor(Math.random()*a.length)).forEach(i=>S.t[i]=1)};rnd();snd.start();
-   for(;;){const t=m-(now()-t0)/1000;sc+=hits.length;hits=[];if(!left(n))again(0,n,0,rnd);P(5,0,'TIME:'+f2(Math.max(0,t)));P(6,1,`SCORE: ${sc}`);P(0,3,line());if(t<=0)break;if(quit()){q=true;break}await tick()}
-   if(q)continue;over();P(0,1,'    TIME EXPIRED    ');snd.fail();if(await sleep(1200))continue;clear();P(5,0,'<GAMEOVER>');P(6,1,`SCORE: ${sc}`);await anyKey(x=>{P(2,2,PRESS(x));P(0,3,line())})}}
+   const rnd=()=>pickUp(n);rnd();snd.start();
+   for(;;){const t=m-(now()-t0)/1000;sc+=hits.length;hits=[];if(!left(4))again(0,4,0,rnd);P(5,0,'TIME:'+f2(Math.max(0,t)));P(6,1,`SCORE: ${sc}`);P(0,3,line());if(t<=0)break;if(quit()){q=true;break}await tick()}
+   if(q)continue;over();P(0,1,'    TIME EXPIRED    ');snd.clear();if(await sleep(1200))continue;clear();P(5,0,'<GAMEOVER>');P(6,1,`SCORE: ${sc}`);await anyKey(x=>{P(2,2,PRESS(x));P(0,3,line())})}}
  async function calc(){S.mode='Score Calc';let v=10,a=[],done=0;const g=x=>x===10?'\u0002':String(x);
   for(;;){clear();P(0,0,`Input:${v}`);P(10,0,`(Shots:${a.length})`);P(1,1,a.map(g).join('\u0003'));const s=a.reduce((x,y)=>x+y,0);P(0,3,`Total:${s} / AVG:${(a.length?s/a.length:0).toFixed(1).padStart(4,'0')}`);
    for(;;){if(long(1500)){eat();snd.back();return}if(long(500)&&!done){done=1;if(a.length){a=[];snd.back();break}}if(!S.btn[0])done=0;

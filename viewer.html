@@ -86,7 +86,7 @@ vec3 lcd(vec3 Q){vec2 u=(Q.xy-lr.xy)/lr.zw;return pow(texture(ld,u).rgb,vec3(2.2
 `;
 // V2 콘트롤러의 겉면 그림(키 글자, 화면, 명판, 스티커): 동작 화면과 같은 그림을 한 장에 모아 모델의 같은 자리에 입힌다
 const OA=OC&&await(async()=>{for(const f of['firmware','art'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src='old/'+f+'.js';s.onload=ok;s.onerror=()=>no('그림 파일이 없습니다');document.head.append(s)});
- const A=OLDART(SIM),at={tTop:[10,10],tSide:[1930,10],tK0:[2800,10],tK1:[3180,10],tK2:[2800,390],tK3:[3180,390],tRk:[3570,10],tP1:[1870,780],tL:[10,1050],tV:[1200,1050],tP2:[2160,1050]},c=document.createElement('canvas');c.width=4096;c.height=1500;const x=c.getContext('2d'),tx=gl.createTexture(),one=document.createElement('canvas');
+ const A=OLDART(SIM),at={tTop:[10,10],tK0:[2800,10],tK1:[3180,10],tK2:[2800,390],tK3:[3180,390],tRk:[3570,10],tP1:[1870,780],tL:[10,1050],tV:[1200,1050],tP2:[2160,1050]},c=document.createElement('canvas');c.width=4096;c.height=1500;const x=c.getContext('2d'),tx=gl.createTexture(),one=document.createElement('canvas');
  const put=k=>{const a=A[k],[X,Y]=at[k];one.width=a.w;one.height=a.h;a.f(one.getContext('2d'),a.w,a.h,one);x.clearRect(X-8,Y-8,a.w+16,a.h+16);if(k!='tRk')x.drawImage(one,X-8,Y-8,a.w+16,a.h+16);x.drawImage(one,X,Y)};
  const up=()=>{gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.activeTexture(gl.TEXTURE0)};
  for(const k in at)put(k);up();gl.activeTexture(gl.TEXTURE12);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.activeTexture(gl.TEXTURE0);
