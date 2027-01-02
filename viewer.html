@@ -150,7 +150,7 @@ function place(g){ // 이동량과 표시 여부
  g.rx=0;
  const gn=g.n;e??=cur.B;if(g.one)e=cur.B;let v=[0,1,2].map(i=>g.o[i]*o+gn[i]*e),vi=[0,0,0];if(g.b=='L'&&!g.one){vi=v;v=[0,0,0]} // vi: 덮개와 함께 기울어지는 이동. one: 고정부와 한 부품인 움직이는 조각(경첩 잎, 스위치 레버)은 고정부를 따라 펼친다
  if(TG){if(g.as){const y=[0,1,2].map(i=>g.o[i]*o+g.x[i]*e),z=[0,1,2].map(i=>gn[i]*e);if(g.b=='L'&&!g.one){v=y;vi=z}else{v=y.map((q,i)=>q+z[i]);vi=[0,0,0]}}return{v,vi,vis}} // 타겟: o 묶음, x 속까지 펼칠 때 묶음이 더 가는 거리, n 묶음 안에서 가는 거리. 묶음은 표적을 눕혀도 같은 쪽으로 간다
- if(g.b!='B')v[2]+=(OC?125:100)*a+(step>=0?0:OC?100*eB+75*eT:167*eB+113*eT);if(g.b=='L')v[2]+=(OC?70:105)*b+(step>=0?0:(208-113)*eT);
+ if(g.b!='B')v[2]+=(OC?125:100)*a+(step>=0?0:OC?100*eB+75*eT:167*eB+113*eT);if(g.b=='L')v[2]+=(OC?30:105)*b+(step>=0?0:(OC?110:208-113)*eT);
  if(/^(볼륨(?!나사)|4-3-2_볼륨|1-4_볼륨받침)/.test(g.k))v[1]-=5*Math.min(1,e*6);
  const q=slv(g);if(q)v=v.map((x,i)=>x+q[i]);if(g.fm!=null){const{u,d}=M.fm,k=g.fm*d*cur.e;v=v.map((x,i)=>x+u[i]*k+(i==1?60*(1-cur.p):0))}return{v,vi,vis}}
 const mul=(a,b)=>{const r=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)r[j*4+i]+=a[k*4+i]*b[j*4+k];return r};
