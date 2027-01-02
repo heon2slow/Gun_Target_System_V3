@@ -1,7 +1,7 @@
 // 동작테스트의 3D 환경: V3 콘트롤러와 타겟 4개를 그리고 누른 자리를 알려 준다.
 // 엔진(simulator.html 의 <script id="ui">)을 직접 부르지 않는다. 아래 io 로만 주고받으므로 이 폴더를 통째로 빼도 엔진과 패널은 그대로 돌아간다.
 //  읽기: io.fb, io.W, io.H (RGB565 화면 버퍼), io.stamp() (화면이 바뀌면 달라지는 수), io.on() 전원, io.up(i) 타겟 i가 서 있는지, io.led(i) 키 불빛 0~1, io.held(i) 눌린 키, io.vol() 0~100, io.cover() 패널이 가린 [오른쪽, 아래] 비율
-//  보내기: io.keyDown(i), io.keyUp(i), io.lcdDown(x, y), io.lcdUp(), io.hit(i), io.power(켜기), io.setVol(v)
+//  보내기: io.keyDown(i), io.keyUp(i), io.lcdDown(x, y), io.lcdUp(), io.hit(i), io.power(켜기), io.setVol(v), io.blank() 아무것도 없는 곳을 누름(없어도 된다)
 // 돌려주는 것: frame(ms), lid(0|1), opened(), view(이름), touch(), dispose()
 window.ENV3D=(io,cv,CT,TG)=>{'use strict';
 const gl=cv.getContext('webgl2',{antialias:true});if(!gl)throw Error('WebGL2 없음');
@@ -113,7 +113,7 @@ const pan=(x,y)=>{const s=cam.d*2*Math.tan(15*D2R)/H(),a=cam.a,se=Math.sin(cam.e
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p){const n=performance.now();if(e.pointerType==='mouse'&&!fly&&n-hov>70){hov=n;cv.classList.toggle('hit',!!pick(e.clientX,e.clientY))}return}const dx=e.clientX-p[0],dy=e.clientY-p[1];
  if(pts.size===2){const o=[...pts.entries()].find(v=>v[0]!==e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(b>5)far(cam.d*a/b);pan(dx/2,dy/2)}
  else if(dn&&dn.m==='vol')io.setVol(io.vol()+(dx-dy)*.5);else if(dn&&dn.m==='orbit'){mv+=Math.abs(dx)+Math.abs(dy);if(dn.b===2||e.shiftKey)pan(dx,dy);else{cam.a-=dx*.0065;cam.e=Math.max(-89*D2R,Math.min(89*D2R,cam.e+dy*.0065))}}p[0]=e.clientX;p[1]=e.clientY;dirty=1});
-const end=e=>{if(!pts.delete(e.pointerId)||pts.size||!dn)return;const d=dn;drop();dn=null;if(e.type==='pointercancel'||d.m!=='orbit'||mv>6||d.b||!d.h)return;const i=tno(d.h);if(d.h.g==='pw')io.power(!io.on());else if(i>=0)io.hit(i);else if(d.h.g==='lid')lid(go.lid?0:1)};
+const end=e=>{if(!pts.delete(e.pointerId)||pts.size||!dn)return;const d=dn;drop();dn=null;if(e.type==='pointercancel'||d.m!=='orbit'||mv>6||d.b)return;if(!d.h)return io.blank&&io.blank();const i=tno(d.h);if(d.h.g==='pw')io.power(!io.on());else if(i>=0)io.hit(i);else if(d.h.g==='lid')lid(go.lid?0:1)};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;far(cam.d*Math.exp(e.deltaY*.0011));dirty=1},{passive:false});
 // ---- 한 장 ----
 let last=0;const step=(o,k,g,r)=>{if(o[k]===g)return false;o[k]=g>o[k]?Math.min(g,o[k]+r):Math.max(g,o[k]-r);return true};
