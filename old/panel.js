@@ -25,15 +25,20 @@ const KM={Backspace:0,Escape:0,ArrowUp:1,ArrowDown:2,Enter:3};addEventListener('
 const menu=v=>{clearTimeout(menu.t);document.body.classList.toggle('menu',v);if(v)menu.t=setTimeout(()=>menu(false),4000)},blank=()=>menu(!document.body.classList.contains('menu'));
 document.addEventListener('click',e=>{if(want&&e.target.matches('html,body,header,.panel,.tgs,.ctl'))blank()});
 // ---- 3D 켜고 끄기 ----
-const A={blank,$,S,held,msg,audio,sw,shot,kd,ku,setVol,vol:()=>vol,opened:()=>{if(pw)power(true)}};
+const A={lost:()=>{set3d(false);msg('그래픽이 멈춰 패널만 보여 줍니다')},blank,$,S,held,msg,audio,sw,shot,kd,ku,setVol,vol:()=>vol,opened:()=>{if(pw)power(true)}};
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');if(u[0]==='#'){s.textContent=$(u).textContent;document.head.append(s);s.remove();return ok()}s.src=u;s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();no(Error(u))};document.head.append(s)});
 const drop=()=>{for(const k of['MODEL','TARGET','START3D','VIEW'])delete window[k]};
-const stop=()=>{if(D)D.dispose();D=null;const c=$('#gl');if(c)c.remove();drop();if(pw)power(true)};
+// 손가락으로 쓰는 기기: 3D를 보던 중에 기기가 꺼졌으면 다음에는 3D를 끈 채로 시작한다
+let off=-1e4;const LV='env3dLive',touch=matchMedia('(pointer:coarse)').matches,live=v=>{if(touch)try{v?localStorage.setItem(LV,1):localStorage.removeItem(LV)}catch{}};let died=false,bad=false;try{died=touch&&!!localStorage.getItem(LV);if(died)localStorage.setItem('env3dBad',1);bad=!!localStorage.getItem('env3dBad')}catch{}
+const weak=touch&&((navigator.deviceMemory||8)<=4||bad);   // 구형 기기: 3D를 끈 채로 시작하고, 켜면 가장 가볍게 그린다
+addEventListener('pagehide',()=>live(false));document.addEventListener('visibilitychange',()=>live(!document.hidden&&!!D));
+const stop=()=>{if(D){D.dispose();off=performance.now()}D=null;live(false);const c=$('#gl');if(c)c.remove();drop();if(pw)power(true)};
 const set3d=async v=>{want=v;const id=++load;document.body.classList.toggle('off',!v);$('#solo').textContent=v?'실시간 화면 끄기':'실시간 화면 켜기';
  if(!v)return stop();
  if(D)return;$('#load').hidden=false;
  try{for(const u of window.SRC3D){await script(u);if(id!==load){if(!want)drop();return}}
-  const c=document.createElement('canvas');c.id='gl';c.setAttribute('aria-label','콘트롤러와 타겟 4개의 3D 모델');document.body.prepend(c);D=window.START3D(A,c);drop();window.VIEW=D.dbg;msg('빈 곳을 누르면 메뉴 단추가 나타납니다')}
+  await new Promise(r=>setTimeout(r,Math.max(0,600-(performance.now()-off))));if(id!==load){if(!want)drop();return}   // 껐다 바로 켜면 앞의 그래픽 메모리가 비워질 틈을 준다
+  const c=document.createElement('canvas');c.id='gl';c.setAttribute('aria-label','콘트롤러와 타겟 4개의 3D 모델');document.body.prepend(c);D=window.START3D(A,c);drop();window.VIEW=D.dbg;live(true);msg('빈 곳을 누르면 메뉴 단추가 나타납니다')}
  catch(e){console.error(e);if(id===load){set3d(false);msg('이 기기에서는 3D를 켤 수 없어 패널만 보여 줍니다')}}
  finally{if(id===load||!want)$('#load').hidden=true}};
 $('#solo').onclick=()=>{menu(false);set3d(!want)};
@@ -43,5 +48,5 @@ const frame=n=>{if(S.ver!==ver){ver=S.ver;const k=S.on+S.rows.map(r=>r.join(''))
  for(let i=0;i<4;i++){const t=S.t[i]?1:0;if(T[i]!==t)tg[i].classList.toggle('up',!!(T[i]=t));if(K[i]!==held[i])key[i].classList.toggle('on',!!(K[i]=held[i]))}
  if(D)D.frame(n);requestAnimationFrame(frame)};
 ui();requestAnimationFrame(frame);
-set3d(!(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600));   // 휴대폰은 처음부터 3D를 받지 않는다
+set3d(!weak&&!(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600));if(weak&&!died)msg('이 기기에서는 3D를 끈 채로 시작합니다');if(died)msg('지난번 3D를 보던 중에 기기가 꺼져 패널만 켰습니다');   // 휴대폰은 처음부터 3D를 받지 않는다
 })();

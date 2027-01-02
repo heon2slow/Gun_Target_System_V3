@@ -859,7 +859,7 @@ for(const k in SIMFONT)FN[k]={...SIMFONT[k],d:un(SIMFONT[k].d)};
 // 480 x 320 을 보이는 크기의 실제 화소에 맞춰 면적 평균으로 옮긴다. 브라우저에 맡기면 줄일 때 가는 선과 간격이 한쪽만 얇아진다
 const cv=$('lcd'),cx=cv.getContext('2d');let im,out,DW=0,DH=0,WX,WY;
 const span=(n,N)=>Array.from({length:n},(_,i)=>{const a=i*N/n,b=(i+1)*N/n,q=[];for(let k=Math.floor(a);k<b-1e-6;k++)q.push(k,(Math.min(b,k+1)-Math.max(a,k))/(b-a));return q}); // 화소마다 [원본 자리, 몫, ...]
-function fit(){const w=Math.min(1440,Math.max(120,Math.round(cv.getBoundingClientRect().width*devicePixelRatio))),h=Math.round(w*H/W);if(w==DW)return;DW=cv.width=w;DH=cv.height=h;im=cx.createImageData(w,h);out=new Uint32Array(im.data.buffer);WX=span(w,W);WY=span(h,H);blit(0,0,W,H)}
+function fit(){const w=Math.min(matchMedia('(pointer:coarse)').matches?960:1440,Math.max(120,Math.round(cv.getBoundingClientRect().width*devicePixelRatio))),h=Math.round(w*H/W);if(w==DW)return;DW=cv.width=w;DH=cv.height=h;im=cx.createImageData(w,h);out=new Uint32Array(im.data.buffer);WX=span(w,W);WY=span(h,H);blit(0,0,W,H)}
 function blit(x0,y0,x1,y1){bl++;const a=Math.floor(x0*DW/W),b=Math.min(DW,Math.ceil(x1*DW/W)),c=Math.floor(y0*DH/H),d=Math.min(DH,Math.ceil(y1*DH/H));
   for(let y=c;y<d;y++){const v=WY[y];for(let x=a;x<b;x++){const u=WX[x];let R=0,G=0,B=0;for(let j=0;j<v.length;j+=2)for(let i=0;i<u.length;i+=2){const p=fb[v[j]*W+u[i]],m=v[j+1]*u[i+1];R+=(p>>11)*m;G+=(p>>5&63)*m;B+=(p&31)*m}
     out[y*DW+x]=0xff000000|Math.round(B*255/31)<<16|Math.round(G*255/63)<<8|Math.round(R*255/31)}}
@@ -934,7 +934,7 @@ function sw(v){try{auon()}catch(e){}clearTimeout(sw.t);if(v){if(!E||E.opened())r
 $('pwb').onclick=()=>{sw(!(pwr||wait));$('pwb').blur()};
 // ----- 3D 환경 결합: 엔진(id="ui")과 env3d/ 는 서로를 모른다. 둘 사이는 이 io 하나뿐이다
 let E=null,want=false,eid=0;
-const ENVSRC=['env3d/controller.js?v=2264dd4d','env3d/target.js?v=c5571614','env3d/env3d.js?v=8c0ba7ee'];
+const ENVSRC=['env3d/controller.js?v=2264dd4d','env3d/target.js?v=c5571614','env3d/env3d.js?v=3675da87'];
 const io={fb,W,H,stamp:()=>bl,on:()=>pwr,vol:()=>vol,
   up:i=>pwr&&T4[i].go==1,
   led:i=>!pwr?0:btns[i].classList.contains('hit')?1:btns[i].classList.contains('fnl')?.75:0,held:i=>btns[i].classList.contains('dn'),
@@ -942,20 +942,25 @@ const io={fb,W,H,stamp:()=>bl,on:()=>pwr,vol:()=>vol,
   keyDown:i=>{btns[i].classList.add('dn');push(i)},keyUp:i=>{btns[i].classList.remove('dn');if(pwr){release(i);flush()}},
   lcdDown:(x,y)=>{if(!pwr)return note_('전원이 꺼져 있습니다');step(performance.now());tap(x,y);flush()},lcdUp:()=>{if(pwr){lift();flush()}},
   hit:i=>{if(!pwr)return note_('전원이 꺼져 있습니다');step(performance.now());if(!hit(i))note_('지금은 맞힐 수 없는 타겟입니다');flush()},
-  power:sw,setVol:turn,blank:()=>blank()};
+  power:sw,setVol:turn,blank:()=>blank(),lost:()=>{env(false);note_('그래픽이 멈춰 기기 화면만 보여 줍니다')}};
 // ---- 위쪽 단추(첫 화면으로, 실시간 화면 끄기)는 3D를 켠 화면에서만 숨겨 두고, 빈 곳을 누르면 나타난다. 3D를 끈 화면에서는 늘 보인다(사용자 지시 2027-01-02). 4초 뒤나 빈 곳을 다시 누르면 숨는다. 키보드(Tab)로는 바로 보인다
 const topBar=v=>{clearTimeout(topBar.t);document.body.classList.toggle('menu',v);if(v)topBar.t=setTimeout(()=>topBar(false),4000)},blank=()=>topBar(!document.body.classList.contains('menu'));
 document.addEventListener('click',e=>{if(want&&e.target.matches('html,body,header,main,#ctl,#dev,.lid,.base,.hinge'))blank()});
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();no(Error(u))};document.head.append(s)}),drop=()=>{for(const k of['ENV_CTRL','ENV_TGT','ENV3D','VIEW'])delete window[k]};
 // 끄면 숨기는 것이 아니라 그래픽 메모리와 모델 자료를 모두 내려놓는다. 꺼진 채로 시작하면 3D 파일을 받지도 않는다
+// 손가락으로 쓰는 기기: 3D 를 보던 중에 기기가 꺼졌으면 다음에는 3D 를 끈 채로 시작한다
+let off_=-1e4;const LV='env3dLive',touch_=matchMedia('(pointer:coarse)').matches,live=v=>{if(touch_)try{v?localStorage.setItem(LV,1):localStorage.removeItem(LV)}catch(e){}};let died=false,bad=false;try{died=touch_&&!!localStorage.getItem(LV);if(died)localStorage.setItem('env3dBad',1);bad=!!localStorage.getItem('env3dBad')}catch(e){}
+const weak=touch_&&((navigator.deviceMemory||8)<=4||bad); // 구형 기기: 3D 를 끈 채로 시작하고, 켜면 가장 가볍게 그린다
+addEventListener('pagehide',()=>live(false));document.addEventListener('visibilitychange',()=>live(!document.hidden&&!!E));
 async function env(v){want=v;const id=++eid;envOn=v;document.documentElement.classList.toggle('env',v);if(!v)document.documentElement.classList.remove('tall');$('e3').textContent=v?'실시간 화면 끄기':'실시간 화면 켜기';relay();
-  if(!v){if(E)E.dispose();E=null;const c=$('gl');if(c)c.remove();drop();$('load').hidden=true;if(wait)power(true);return}
+  if(!v){if(E){E.dispose();off_=performance.now()}E=null;live(false);const c=$('gl');if(c)c.remove();drop();$('load').hidden=true;if(wait)power(true);return}
   if(E)return;$('load').hidden=false;
   try{for(const u of ENVSRC){await script(u);if(id!=eid){if(!want)drop();return}}
-    const c=document.createElement('canvas');c.id='gl';c.setAttribute('aria-label','콘트롤러와 타겟 4개의 3D 모델');document.body.prepend(c);E=window.ENV3D(io,c,window.ENV_CTRL,window.ENV_TGT);drop();window.VIEW=E.dbg;$('load').hidden=true;note_('빈 곳을 누르면 메뉴 단추가 나타납니다');
+    await new Promise(r=>setTimeout(r,Math.max(0,600-(performance.now()-off_))));if(id!=eid){if(!want)drop();return} // 껐다 바로 켜면 앞의 그래픽 메모리가 비워질 틈을 준다
+    const c=document.createElement('canvas');c.id='gl';c.setAttribute('aria-label','콘트롤러와 타겟 4개의 3D 모델');document.body.prepend(c);E=window.ENV3D(io,c,window.ENV_CTRL,window.ENV_TGT);drop();window.VIEW=E.dbg;live(true);$('load').hidden=true;note_('빈 곳을 누르면 메뉴 단추가 나타납니다');
     const go=n=>{if(!E||id!=eid)return;E.frame(n);if(wait&&E.opened())power(true);requestAnimationFrame(go)};requestAnimationFrame(go)}
   catch(e){console.error(e);if(id==eid){env(false);note_('이 기기에서는 3D를 켤 수 없어 기기 화면만 보여 줍니다')}}}
 $('e3').onclick=()=>{topBar(false);env(!want);$('e3').blur()};addEventListener('resize',()=>E&&E.touch());
-env(!(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)); // 휴대폰은 처음부터 3D 없이. 컴퓨터는 세로 화면이라도 3D 와 함께
+env(!weak&&!(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600));if(weak&&!died)note_('이 기기에서는 3D를 끈 채로 시작합니다');if(died)note_('지난번 3D를 보던 중에 기기가 꺼져 기기 화면만 켰습니다'); // 휴대폰은 처음부터 3D 없이. 컴퓨터는 세로 화면이라도 3D 와 함께
 })();
 </script></body></html>
