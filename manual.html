@@ -5,7 +5,7 @@
 <main>
 <h1>전자타겟시스템 매뉴얼</h1>
 <p class="lead">부품이 왔을 때, 조립할 때, 다 만들어 쓸 때 펴 보는 한 권입니다.</p>
-<div class="note"><b>아직 실물로 해 본 것은 없습니다.</b> 기준값은 설계값이고, 키 조작은 <a href="simulator.html">시뮬레이션</a>을 따랐습니다. <b class="pg">프로그램</b> 표시가 붙은 테스트는 기기용이나 시험용 프로그램을 만든 뒤에 할 수 있습니다. <span class="tbd">미정</span>은 아직 정하지 않은 것입니다.</div>
+<div class="note"><b>아직 실물로 해 본 것은 없습니다.</b> 기준값은 설계값이고, 키 조작은 <a href="simulator.html">전체 시스템 구성 살펴보기</a>와 같습니다. <b class="pg">프로그램</b> 표시가 붙은 테스트는 기기용이나 시험용 프로그램을 만든 뒤에 할 수 있습니다. <span class="tbd">미정</span>은 아직 정하지 않은 것입니다.</div>
 
 <figure class="intro noprint"><video id="iv" src="data/man_intro.mp4?h=1" poster="data/man_intro.webp?h=1" width="1280" height="720" controls muted playsinline preload="metadata" aria-label="콘트롤러와 타겟을 쓰는 순서를 보여 주는 1분 영상"></video>
 <figcaption>1분으로 보는 사용 순서: 안테나 끼우기, 덮개 열기, 전원 켜기, 게임 고르기, 사격, 기록 보기. 소리는 영상의 스피커 단추를 누르면 나옵니다. 설계 모델로 만든 영상이라 실물과 다를 수 있습니다.</figcaption></figure>
@@ -142,7 +142,7 @@
 <tr><td>랜덤 뽑기</td><td>1부터 정한 수(2~99)까지 <kbd>Enter</kbd>마다 하나씩 겹치지 않게 뽑습니다.</td></tr></table></div></section>
 
 <section id="radio"><h2>FM 라디오</h2>
-<div class="note"><b>시뮬레이션에는 화면과 조작만 있습니다.</b> 소리는 나지 않고, 잡히는 방송은 보기로 넣은 것입니다.</div>
+<div class="note"><b>전체 시스템 구성 살펴보기에는 라디오의 화면과 조작만 있습니다.</b> 소리는 나지 않고, 잡히는 방송은 보기로 넣은 것입니다.</div>
 <div class="fig"><img src="data/man_radio.webp" alt="FM 라디오 화면. 큰 주파수 숫자와 눈금, 저장한 방송 칸 여섯 개가 보인다" width="480" height="320"><div><p>첫 목록의 <b>5. FM 라디오</b>에서 씁니다.</p>
 <ul><li><kbd>Enter</kbd> 켜기와 끄기</li><li><kbd>Mod</kbd> 다음 방송 찾기. 화면의 양쪽 꺾쇠를 눌러도 됩니다.</li><li><kbd>+</kbd> <kbd>−</kbd> 0.1 MHz씩 바꾸기. 눈금을 눌러도 됩니다.</li><li><kbd>FN</kbd> <kbd>Mod</kbd> 다음 <kbd>1</kbd>~<kbd>6</kbd> 지금 방송 저장</li><li><kbd>1</kbd>~<kbd>6</kbd> 저장한 방송 듣기</li></ul></div></div>
 <ol><li>뒷면 위층 단자에 막대 안테나를 끼우고 마디를 끝까지 폅니다.</li><li>충전 케이블을 뺍니다. <b>라디오는 배터리로만 듣도록</b> 만들었습니다. 충전기를 꽂으면 잡음이 섞일 수 있습니다.</li><li>첫 목록에서 FM 라디오를 열고 <kbd>Enter</kbd>로 켠 다음 방송을 찾습니다.</li><li>나갈 때는 <kbd>ESC</kbd>를 1초 누릅니다. 라디오도 함께 꺼집니다.</li><li>다 들었으면 마디를 접고 안테나를 빼서 따로 보관합니다.</li></ol></section>
@@ -170,7 +170,7 @@
 
 <section id="tbd"><h2>남은 일</h2>
 <h3>내가 정할 것</h3><ul><li>모드 선택 손잡이 1~4단에 넣을 모드</li><li>타겟 번호(1~4)를 정하는 방법</li><li>쓸 총과 탄, 사격 거리</li></ul>
-<h3>만들 것</h3><ul><li>기기에 넣을 프로그램과 시험용 프로그램. 지금은 시뮬레이션만 있습니다.</li><li>설정 화면, 기록 저장, 라디오의 실제 수신</li></ul>
+<h3>만들 것</h3><ul><li>기기에 넣을 프로그램과 시험용 프로그램. 지금은 웹에서 써 보는 화면만 있습니다.</li><li>설정 화면, 기록 저장, 라디오의 실제 수신</li></ul>
 <h3>첫 기기로 재 볼 것</h3><ul><li>배터리로 쓰는 시간, 충전 시간, 통신되는 거리</li></ul></section>
 </main>
 <script>

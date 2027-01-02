@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>전자타겟시스템 - 소프트웨어 시뮬레이션</title>
+<title>전자타겟시스템 - 전체 시스템 구성 살펴보기</title>
 <style>
 :root{color-scheme:light;--ink:#1d2329;--sub:#59636e;--acc:#0b6bcb;--vh:100vh;--u:min(calc((100vw - 16px)/120),calc((var(--vh) - 72px)/176))}
 @supports(height:100dvh){:root{--vh:100dvh}}
@@ -45,13 +45,22 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 #sz{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(440px,calc(100vw - 16px));padding:12px 14px;border:1px solid #c3cad2;border-radius:16px;background:#fff;box-shadow:0 6px 24px #2a3a4a44}#sz[hidden]{display:none}
 #sz p{margin:0 0 8px;word-break:keep-all}#sz div{display:flex;gap:8px;align-items:center}#sz div+div,#szh+div{margin-top:8px;justify-content:flex-end}#sz label{font-weight:600;margin-right:auto}#sz #szh{margin:6px 0 0;font-size:13px;color:var(--sub)}#szn{width:96px;height:40px;padding:0 10px;border:1px solid #8a949f;border-radius:10px;background:#fff;color:var(--ink);font:600 17px/1 Arial,sans-serif;text-align:right}#szn:focus-visible{outline:3px solid var(--acc);outline-offset:1px}#szr{flex:1;min-width:0;height:32px;accent-color:var(--acc)}.btn.ic.pm{width:44px;justify-content:center;font-size:20px;touch-action:manipulation}
 .szon{scrollbar-gutter:stable}.szon .rule{pointer-events:auto;cursor:ew-resize;touch-action:none}.szon .rule rect{stroke:#0b6bcb;stroke-width:.5}
-@media(max-width:480px){header{gap:6px}header .btn{padding:0 11px}#szb span,#again span{display:none}}
+@media(max-width:480px){header{gap:6px}header .btn{padding:0 11px}#szb span{display:none}header .btn.vk{padding:0 9px 0 0}#vr{width:clamp(44px,calc(100vw - 305px),110px);flex:none}}
 @media(prefers-reduced-motion:reduce){#kb i,#kb button::before{transition:none}}
+#pwb{min-width:118px;justify-content:center}#pwb[aria-pressed=true]{background:#c81a22;border-color:#c81a22;color:#fff}
+@media(max-width:640px){header{flex-wrap:wrap;justify-content:center}header .btn{height:38px}:root:not(.side):not(.env){--u:min(calc((100vw - 16px)/120),calc((var(--vh) - 116px)/176))}}
+/* 3D 환경을 켰을 때(.env): 3D 가 화면 전체, 단추는 왼쪽 위, 기기 화면과 키패드는 오른쪽(가로 화면) 또는 아래(세로 화면). 크기 --eu 는 아래 스크립트의 eLay() 가 정한다 */
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#gl.hit{cursor:pointer}
+.env header{position:fixed;left:0;top:0;z-index:2;justify-content:flex-start}.env main{position:fixed;right:10px;top:50%;transform:translateY(-50%);padding:0;z-index:1}.env.tall main{right:auto;left:50%;top:auto;bottom:8px;transform:translateX(-50%)}.env #dev{--u:var(--eu)}
+.env #szb,.env .rule{display:none}.env #dev{gap:0}.env .lid,.env .base{box-shadow:0 2px 10px #2a3a4a33}.env:not(.side) .lid{height:calc(66*var(--u))}.env:not(.side) .base{height:calc(82*var(--u))}.env.side .lid,.env.side .base{height:calc(82*var(--u))}
+#msg{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:6;background:#1d1f23;color:#fff;padding:7px 13px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw}#msg.on{opacity:1}#load{position:fixed;left:40%;top:40%;color:var(--sub)}#load[hidden]{display:none}
 </style></head><body>
 <header><a class="btn home" href="new.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2h2.7V20h5v-5.6h3.6V20h5v-8.8h2.7z"/></svg>첫 화면으로</a>
-<button class="btn" id="again" type="button" aria-label="다시 켜기" title="다시 켜기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg><span>다시 켜기</span></button>
+<button class="btn" id="pwb" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg><span>전원 켜기</span></button>
 <div class="btn vk" title="볼륨 노브"><button id="snd" type="button" aria-label="소리" title="소리 끄기/켜기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><input id="vr" type="range" min="0" max="100" step="1" aria-label="볼륨"></div>
-<button class="btn" id="szb" type="button" aria-label="실물 크기 맞추기" title="실물 크기 맞추기" aria-expanded="false" aria-controls="sz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h19v8.500h-19zM7 8v3.500M12 8v4.500M17 8v3.500"/></svg><span>실물 크기</span></button></header>
+<button class="btn" id="szb" type="button" aria-label="실물 크기 맞추기" title="실물 크기 맞추기" aria-expanded="false" aria-controls="sz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h19v8.500h-19zM7 8v3.500M12 8v4.500M17 8v3.500"/></svg><span>실물 크기</span></button>
+<button class="btn" id="e3" type="button">실시간 동작화면 끄기</button></header>
+<div id="msg" role="status"></div><div id="load" role="status" hidden>3D 화면을 불러오는 중입니다</div>
 <section id="sz" aria-label="실물 크기 맞추기" hidden><p>실물 자를 모니터에 대고, 화면 아래쪽 자와 눈금이 맞을 때까지 조절하세요. 0은 움직이지 않으며, 화면의 자를 옆으로 끌어도 됩니다.</p>
 <div><button class="btn ic pm" id="szm" type="button" aria-label="조금 작게">−</button><input id="szr" type="range" min="0" max="2.773" step=".002" aria-label="기기 크기"><button class="btn ic pm" id="szp" type="button" aria-label="조금 크게">+</button></div>
 <div><label for="szn">크기 숫자</label><input id="szn" type="text" inputmode="decimal" autocomplete="off" maxlength="8" title="실물 1 mm 를 그리는 모니터 화소 수" aria-describedby="szh"><button class="btn" id="szg" type="button">적용</button></div><p id="szh">적어 두었다가 다음에 넣으면 같은 크기가 됩니다(같은 모니터).</p>
@@ -838,12 +847,13 @@ for(const k in SIMFONT)FN[k]={...SIMFONT[k],d:un(SIMFONT[k].d)};
 const cv=$('lcd'),cx=cv.getContext('2d');let im,out,DW=0,DH=0,WX,WY;
 const span=(n,N)=>Array.from({length:n},(_,i)=>{const a=i*N/n,b=(i+1)*N/n,q=[];for(let k=Math.floor(a);k<b-1e-6;k++)q.push(k,(Math.min(b,k+1)-Math.max(a,k))/(b-a));return q}); // 화소마다 [원본 자리, 몫, ...]
 function fit(){const w=Math.min(1440,Math.max(120,Math.round(cv.getBoundingClientRect().width*devicePixelRatio))),h=Math.round(w*H/W);if(w==DW)return;DW=cv.width=w;DH=cv.height=h;im=cx.createImageData(w,h);out=new Uint32Array(im.data.buffer);WX=span(w,W);WY=span(h,H);blit(0,0,W,H)}
-function blit(x0,y0,x1,y1){const a=Math.floor(x0*DW/W),b=Math.min(DW,Math.ceil(x1*DW/W)),c=Math.floor(y0*DH/H),d=Math.min(DH,Math.ceil(y1*DH/H));
+function blit(x0,y0,x1,y1){bl++;const a=Math.floor(x0*DW/W),b=Math.min(DW,Math.ceil(x1*DW/W)),c=Math.floor(y0*DH/H),d=Math.min(DH,Math.ceil(y1*DH/H));
   for(let y=c;y<d;y++){const v=WY[y];for(let x=a;x<b;x++){const u=WX[x];let R=0,G=0,B=0;for(let j=0;j<v.length;j+=2)for(let i=0;i<u.length;i+=2){const p=fb[v[j]*W+u[i]],m=v[j+1]*u[i+1];R+=(p>>11)*m;G+=(p>>5&63)*m;B+=(p&31)*m}
     out[y*DW+x]=0xff000000|Math.round(B*255/31)<<16|Math.round(G*255/63)<<8|Math.round(R*255/31)}}
   cx.putImageData(im,0,0,a,c,b-a,d-c)}
 new ResizeObserver(fit).observe(cv);addEventListener('resize',fit);
 // 크기: 처음에는 창에 맞추고, 그 상태에서 브라우저를 확대·축소하면 기기도 따라간다. 슬라이더로 맞추면 브라우저 배율과 상관없이 그 크기를 지킨다.
+let envOn=false,relay,bl=0; // envOn: 3D 환경을 켜 두었는지, relay: 배치를 다시 정하기, bl: 화면을 내보낸 횟수
 // 저장 값은 1 mm 의 모니터 화소 수라서, 브라우저 배율이 달라진 뒤 다시 열어도 모니터에서 같은 크기로 나온다
 {const RT=document.documentElement,dev=$('dev'),rule=document.querySelector('.rule'),KEY='simPxPerMm';let U=0,last=0,dpr=devicePixelRatio,Z=null,auto=false;
 const cur=()=>cv.getBoundingClientRect().width/83.52,zero=()=>{const b=rule.getBoundingClientRect();return[b.left+b.width*3/92+scrollX,b.top+scrollY]};
@@ -851,9 +861,11 @@ const anchor=()=>{dev.style.transform='';if(!Z)return;const z=zero();dev.style.t
 const show=()=>{last=cur();$('szr').value=Math.log(last);$('szn').value=((U||last)*devicePixelRatio).toFixed(3)};
 // 배치: 창에 맞출 때는 창 모양으로(가로가 세로의 1.4배부터 좌우 배치가 더 크게 들어간다) 정한다. 크기가 정해져 있으면(실물 크기, 브라우저 확대)
 // 좌우로 놓아 폭이 넘치면 위아래로 바꾼다. 둘 다 들어가면 창 모양을 따르고, 위아래가 높이를 넘치는데 좌우는 폭에 들어가면 좌우로 둔다
-const lay=()=>{const w=innerWidth,h=innerHeight,wide=w/h>=1.4,real=!!U&&!auto,bar=90*U+74>h?17:0,row=240*U+2<=w-bar,col=(real?238:172)*U+72<=h&&119*U<=w;RT.classList.toggle('side',U?row&&(wide||!col):wide)};
-function set(u,save=true){U=u&&Math.min(16,Math.max(.4,u));RT.classList.toggle('real',!!U&&!auto);lay();U?RT.style.setProperty('--u',U+'px'):RT.style.removeProperty('--u');anchor();show();if(save)try{U?localStorage.setItem(KEY,U*devicePixelRatio):localStorage.removeItem(KEY)}catch(e){}}
+const eLay=()=>{const w=innerWidth,h=innerHeight,tall=h>w,a=Math.min((w-16)/240,h*.40/83),b=Math.min((w-16)/120,h*.50/154),side=tall&&a>=b*.9;RT.classList.toggle('tall',tall);RT.classList.toggle('side',side);RT.style.setProperty('--eu',(tall?side?a:b:Math.min(w*.29/119,(h-70)/158,4.4))+'px')};
+const lay=()=>{if(envOn)return eLay();const w=innerWidth,h=innerHeight,wide=w/h>=1.4,real=!!U&&!auto,bar=90*U+74>h?17:0,row=240*U+2<=w-bar,col=(real?238:172)*U+72<=h&&119*U<=w;RT.classList.toggle('side',U?row&&(wide||!col):wide)};
+function set(u,save=true){U=u&&Math.min(16,Math.max(.4,u));RT.classList.toggle('real',!!U&&!auto&&!envOn);lay();U?RT.style.setProperty('--u',U+'px'):RT.style.removeProperty('--u');anchor();show();if(save)try{U?localStorage.setItem(KEY,U*devicePixelRatio):localStorage.removeItem(KEY)}catch(e){}}
 const open=on=>{$('sz').hidden=!on;$('szb').setAttribute('aria-expanded',on);RT.classList.toggle('szon',on);dev.style.transform='';Z=null;auto=false;if(on){set(U||cur());Z=zero()}show()};
+relay=()=>{if(!$('sz').hidden)open(false);RT.classList.toggle('real',!!U&&!auto&&!envOn);lay();fit();show()};
 let s=0;try{s=+localStorage.getItem(KEY)}catch(e){}set(s>0?s/devicePixelRatio:0,false);
 addEventListener('resize',()=>{if(devicePixelRatio!=dpr){const k=dpr/devicePixelRatio,u=U||last;dpr=devicePixelRatio;if(U&&!auto)set(U*k,false);else{auto=true;set(0,false);if(Math.abs(last/u-1)<.01)auto=false;else set(u,false)}}else{lay();show()}if(Z){Z=null;anchor();Z=zero()}}); // 배율이 처음으로 돌아오면 다시 창에 맞춘다
 const nud=d=>set(U+d/(80*devicePixelRatio)); // 한 번에 80 mm 자리에서 모니터 1화소
@@ -865,24 +877,25 @@ $('szb').onclick=()=>{open($('sz').hidden);$('szb').blur()};$('szo').onclick=()=
 for(const n of['keydown','keyup'])$('sz').addEventListener(n,v=>{v.stopPropagation();if(n=='keydown'&&v.key=='Escape'){open(false);$('szb').focus()}}); // 조절하는 키가 기기 키로 들어가지 않게
 let g=0;rule.addEventListener('pointerdown',v=>{if(!Z||v.button)return;const x=v.clientX+scrollX-Z[0];if(x<10*U)return;v.preventDefault();g=x/U;rule.setPointerCapture(v.pointerId)});
 rule.addEventListener('pointermove',v=>{if(g)set((v.clientX+scrollX-Z[0])/g)});for(const n of['pointerup','pointercancel'])rule.addEventListener(n,()=>g=0)}
-let said='';
+let said='',pwr=false,wait=false; // pwr: 전원, wait: 3D 덮개가 다 열리면 켠다
+const note_=s=>{const m=$('msg');m.textContent=s;m.classList.add('on');clearTimeout(note_.t);note_.t=setTimeout(()=>m.classList.remove('on'),1900)};
 function flush(){if(!DW)fit();cut();if(hushU){hushU=false;hush()}play();for(const[x0,y0,x1,y1]of D.q){blit(x0,y0,x1,y1);D.px+=(x1-x0)*(y1-y0)}D.q=[];
-  const say=scr=='boot'?'켜지는 중':scr=='menu'?'전자타겟시스템 목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨'+(kids(cur)?', 하위 메뉴 '+kids(cur)+'개':''):scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+(cO>=0?calcSay()+'. ':'')+sN+'발 중 '+sc.length+'발'+(pad?'(Enter 로 0점 처리 '+pad+'발)':'')+', '+'총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?ITEMS[sg]+' 하위 목록, '+(sb+1)+'번 '+SL()[sb].n+' 선택됨':scr=='game'?gameSay():scr=='util'?utilSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
+  const say=!pwr?'전원 꺼짐':scr=='boot'?'켜지는 중':scr=='menu'?'전자타겟시스템 목록, '+(cur+1)+'번 '+ITEMS[cur]+' 선택됨'+(kids(cur)?', 하위 메뉴 '+kids(cur)+'개':''):scr=='calc'?'일반 계산기. '+calcSay():scr=='score'?'사격점수 계산기. '+(cO>=0?calcSay()+'. ':'')+sN+'발 중 '+sc.length+'발'+(pad?'(Enter 로 0점 처리 '+pad+'발)':'')+', '+'총점 '+sc.reduce((a,b)=>a+b,0)+'점'+(ask?'. 점수를 모두 지울까요?':''):scr=='sub'?ITEMS[sg]+' 하위 목록, '+(sb+1)+'번 '+SL()[sb].n+' 선택됨':scr=='game'?gameSay():scr=='util'?utilSay():ITEMS[cur]+', 화면 준비 중';if(say!=said)$('lcd').setAttribute('aria-label',said=say);btns.forEach((b,i)=>b.classList.toggle('fnl',fn&&(i==FI||!!KEYS[i][1])||!fn&&keyLit(i)));btns[FI].setAttribute('aria-pressed',fn)}
 // 키캡 글자는 실물 각인과 같다. [큰 글자, 작은 글자, 모양]
 const CAP=[['7','a'],['8','b'],['9','c'],['÷','√'],['ESC','←','red sm esc'],['4','['],['5','↑'],['6',']'],['×','^'],['Mod','','sm'],['1','←'],['2','↓'],['3','→'],['−','('],['Enter',':=\n=','gry sm ent'],['FN','','gry sm'],['0',''],['.','10'],['+',')']];
 const NM={'÷':'나누기','×':'곱하기','−':'빼기','+':'더하기','.':'점','FN':'Fn'},FI=15,EI=4,btns=CAP.map(([a,b,c],i)=>{const e=document.createElement('button');e.type='button';e.className=c||'';e.setAttribute('aria-label',(NM[a]||a)+(KEYS[i][1]?', Fn과 함께 '+b.split('\n')[0]:i==EI?', 메뉴에서는 윗메뉴로, 1초 누르면 나가기':''));
   e.innerHTML='<i><s></s><b></b></i>';e.querySelector('s').textContent=b;e.querySelector('b').textContent=a;$('kb').append(e);
   e.addEventListener('pointerdown',v=>{if(v.button)return;v.preventDefault();push(i);e.classList.add('dn')});e.addEventListener('pointerup',()=>{release(i);flush()});for(const n of['pointerup','pointerleave','pointercancel'])e.addEventListener(n,()=>{e.classList.remove('dn');if(i==EI)escT=-1}); // 누른 채 벗어나면 취소
   e.addEventListener('click',v=>{if(!v.detail){push(i);release(i);flush()}});e.addEventListener('contextmenu',v=>v.preventDefault());return e}); // detail 0: 화면 읽기 프로그램 등
-function push(i){const e=btns[i];e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),90);press(i,performance.now());flush()}
+function push(i){if(!pwr)return note_('전원이 꺼져 있습니다');const e=btns[i];e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),90);press(i,performance.now());flush()}
 // 컴퓨터 자판: 숫자와 기호는 그대로, 방향키와 괄호, ^, a b c, S(루트), :(:=)는 Fn 조합, F 는 Fn
 const PC={'/':3,Escape:4,Backspace:4,'*':8,' ':9,'-':13,Enter:14,f:15,F:15,'.':17,'+':18,'=':14},AR={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',':':':=',s:'SQRT','(':'(',')':')','[':'[',']':']','^':'^',a:'a',b:'b',c:'c',A:'a',B:'b',C:'c'};
 addEventListener('keydown',v=>{if(v.ctrlKey||v.altKey||v.metaKey||v.isComposing||v.target.closest('.btn')&&(v.key=='Enter'||v.key==' '))return;let i=/^\d$/.test(v.key)?KEYS.findIndex(k=>k[0]==v.key):PC[v.key];
   if(AR[v.key]){i=KEYS.findIndex(k=>k[1]==AR[v.key]);if(!fn&&!atEnd())push(FI)}else if(i==null||v.repeat&&v.key!='Backspace'){if(i!=null)v.preventDefault();return}v.preventDefault();push(i);if(v.key=='Backspace'){release(i);flush()}});
 addEventListener('keyup',v=>{if(v.key=='Escape'){release(EI);flush()}});addEventListener('blur',()=>escT=-1);
-setInterval(()=>{const t=performance.now(),a=poll(t),b=step(t),c=volStep(t);if(a||b||c)flush()},33);
-$('lcd').addEventListener('pointerdown',v=>{if(v.button)return;const b=$('lcd').getBoundingClientRect();v.preventDefault();step(performance.now());tap((v.clientX-b.left)*W/b.width,(v.clientY-b.top)*H/b.height);flush();try{$('lcd').setPointerCapture(v.pointerId)}catch(e){}});
-$('lcd').addEventListener('pointerup',()=>{lift();flush()});$('lcd').addEventListener('pointercancel',()=>{escT=-1;tHold=false});$('lcd').addEventListener('contextmenu',v=>v.preventDefault());
+setInterval(()=>{if(!pwr)return;const t=performance.now(),a=poll(t),b=step(t),c=volStep(t);if(a||b||c)flush()},33);
+$('lcd').addEventListener('pointerdown',v=>{if(v.button)return;const b=$('lcd').getBoundingClientRect();v.preventDefault();if(!pwr)return note_('전원이 꺼져 있습니다');step(performance.now());tap((v.clientX-b.left)*W/b.width,(v.clientY-b.top)*H/b.height);flush();try{$('lcd').setPointerCapture(v.pointerId)}catch(e){}});
+$('lcd').addEventListener('pointerup',()=>{if(pwr){lift();flush()}});$('lcd').addEventListener('pointercancel',()=>{escT=-1;tHold=false});$('lcd').addEventListener('contextmenu',v=>v.preventDefault());
 // 소리: 기기의 스피커 대신 브라우저로 낸다
 let au=null,amp=null,on1=[];const vset=()=>{if(amp)amp.gain.setTargetAtTime(loud(),au.currentTime,.01)},auon=()=>{if(!au){au=new AudioContext();amp=au.createGain();amp.gain.value=loud();amp.connect(au.destination)}if(au.state=='suspended')au.resume()};function play(){if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)snds.length=0; // 아직 아무것도 누르지 않았으면 브라우저가 소리를 막는다. 밀렸다가 한꺼번에 나지 않게 버린다
   for(const[f,ms,at]of snds){try{auon();const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+at/1000;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.setValueAtTime(.2,t+ms/1000-.01);g.gain.linearRampToValueAtTime(0,t+ms/1000);o.connect(g).connect(amp);o.start(t);o.stop(t+ms/1000);on1.push(o);o.onended=()=>on1=on1.filter(x=>x!=o)}catch(e){}}snds.length=0}
@@ -893,6 +906,33 @@ let vol0=vol;const turn=v=>{knob(v,performance.now());$('vr').value=vol;$('snd')
 $('vr').value=vol;$('vr').oninput=e=>turn(+e.target.value);$('vr').onpointerup=()=>$('vr').blur();$('snd').onclick=()=>{if(vol){vol0=vol;turn(0)}else turn(vol0);$('snd').blur()};
 for(const n of['keydown','keyup'])$('vr').addEventListener(n,v=>{if(/^(Arrow|Home|End|Page)/.test(v.key))v.stopPropagation()}); // 노브를 돌리는 키가 기기 키로 들어가지 않게
 let tm=0;function on(n=0){clearTimeout(tm);const t=boot(n);flush();if(t)tm=setTimeout(on,t,n+1)}
-setInterval(()=>{tick();flush()},500);
-$('again').onclick=()=>{on();$('again').blur()};on();
+setInterval(()=>{if(pwr){tick();flush()}},500);
+(()=>{ // 엔진과 이름이 겹치지 않게 따로 가둔다
+// ----- 전원: 켜면 기기 프로그램을 처음부터 시작하고, 끄면 멈추고 화면을 검게 한다. 3D 가 켜져 있으면 덮개를 다 연 다음 켜고, 끈 다음 덮개를 닫는다
+const pui=()=>{const v=pwr||wait;$('pwb').setAttribute('aria-pressed',v);$('pwb').querySelector('span').textContent=v?'전원 끄기':'전원 켜기'};
+function power(v){wait=false;if(v!=pwr){pwr=v;if(v)on();else{clearTimeout(tm);hush();snds.length=0;scr='boot';escT=-1;fn=false;fb.fill(0);D.q=[];mark(0,0,W,H);flush()}if(E)E.touch()}pui()}
+function sw(v){try{auon()}catch(e){}clearTimeout(sw.t);if(v){if(!E||E.opened())return power(true);wait=true;E.lid(1);pui()}else{const o=pwr;power(false);if(E)sw.t=setTimeout(()=>E&&E.lid(0),o?450:0)}}
+$('pwb').onclick=()=>{sw(!(pwr||wait));$('pwb').blur()};
+// ----- 3D 환경 결합: 엔진(id="ui")과 env3d/ 는 서로를 모른다. 둘 사이는 이 io 하나뿐이다
+let E=null,want=false,eid=0;const ENVSRC=['env3d/controller.js?v=706fe3e6','env3d/target.js?v=b56ce9be','env3d/env3d.js?v=8041688f'];
+const io={fb,W,H,stamp:()=>bl,on:()=>pwr,vol:()=>vol,
+  up:i=>pwr&&(scr!='game'||T4[i].go==1), // 게임 밖에서는 네 개 모두 서 있다
+  led:i=>!pwr?0:btns[i].classList.contains('hit')?1:btns[i].classList.contains('fnl')?.75:0,held:i=>btns[i].classList.contains('dn'),
+  cover:()=>{const b=$('dev').getBoundingClientRect();return document.documentElement.classList.contains('tall')?[0,(b.height+12)/innerHeight]:[(b.width+14)/innerWidth,0]},
+  keyDown:i=>{btns[i].classList.add('dn');push(i)},keyUp:i=>{btns[i].classList.remove('dn');if(pwr){release(i);flush()}},
+  lcdDown:(x,y)=>{if(!pwr)return note_('전원이 꺼져 있습니다');step(performance.now());tap(x,y);flush()},lcdUp:()=>{if(pwr){lift();flush()}},
+  hit:i=>{if(!pwr)return note_('전원이 꺼져 있습니다');step(performance.now());if(!hit(i))note_(scr!='game'?'사격모드에서 게임을 시작하면 맞힐 수 있습니다':st=='set'?'Enter를 눌러 게임을 시작하세요':'지금은 맞힐 수 없는 타겟입니다');flush()},
+  power:sw,setVol:turn};
+const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();no(Error(u))};document.head.append(s)}),drop=()=>{for(const k of['ENV_CTRL','ENV_TGT','ENV3D','VIEW'])delete window[k]};
+// 끄면 숨기는 것이 아니라 그래픽 메모리와 모델 자료를 모두 내려놓는다. 꺼진 채로 시작하면 3D 파일을 받지도 않는다
+async function env(v){want=v;const id=++eid;envOn=v;document.documentElement.classList.toggle('env',v);if(!v)document.documentElement.classList.remove('tall');$('e3').textContent=v?'실시간 동작화면 끄기':'실시간 동작화면 켜기';relay();
+  if(!v){if(E)E.dispose();E=null;const c=$('gl');if(c)c.remove();drop();$('load').hidden=true;if(wait)power(true);return}
+  if(E)return;$('load').hidden=false;
+  try{for(const u of ENVSRC){await script(u);if(id!=eid){if(!want)drop();return}}
+    const c=document.createElement('canvas');c.id='gl';c.setAttribute('aria-label','콘트롤러와 타겟 4개의 3D 모델');document.body.prepend(c);E=window.ENV3D(io,c,window.ENV_CTRL,window.ENV_TGT);drop();window.VIEW=E.dbg;$('load').hidden=true;
+    const go=n=>{if(!E||id!=eid)return;E.frame(n);if(wait&&E.opened())power(true);requestAnimationFrame(go)};requestAnimationFrame(go)}
+  catch(e){console.error(e);if(id==eid){env(false);note_('이 기기에서는 3D를 켤 수 없어 기기 화면만 보여 줍니다')}}}
+$('e3').onclick=()=>{env(!want);$('e3').blur()};addEventListener('resize',()=>E&&E.touch());
+env(!(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)); // 휴대폰은 처음부터 3D 없이. 컴퓨터는 세로 화면이라도 3D 와 함께
+})();
 </script></body></html>
