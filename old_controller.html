@@ -44,7 +44,7 @@ body.off .tgs{grid-area:t}body.off #lcd2{grid-area:l}body.off .ctl{grid-area:c;a
 @media(max-width:640px),(max-height:480px){header p{display:none}h1{font-size:14px}}
 #home{display:inline-block;pointer-events:auto;background:#1f4e79;color:#fff;text-decoration:none;border-radius:20px;padding:8px 16px;margin-bottom:8px;font-weight:700}#home:focus-visible{outline:2px solid #2a5bd7;outline-offset:2px}
 /* 위쪽 단추는 3D를 켠 화면에서만 숨기고 빈 곳을 누르면 보인다. 3D를 끈 화면에서는 늘 보인다 */
-body:not(.off) header{display:flex;flex-direction:column;align-items:flex-start}body:not(.off) #home{order:3;margin:8px 0 0}
+body:not(.off) header{display:flex;flex-direction:column;align-items:flex-start}body:not(.off) #home{order:3;margin:8px 0 0}body:not(.off) header :is(h1,p){display:none}
 #solo,#home{transition:opacity .18s}body:not(.off):not(.menu) :is(#solo,#home):not(:focus-visible){opacity:0;pointer-events:none}
 </style></head><body>
 <header><a id="home" href="old.html">첫 화면으로</a><h1>V2 콘트롤러</h1><p>전원을 켜면 덮개가 열리고, 뒤쪽 타겟 4개가 함께 움직입니다</p><button id="solo">실시간 동작화면 끄기</button></header>
@@ -56,4 +56,4 @@ body:not(.off) header{display:flex;flex-direction:column;align-items:flex-start}
 <div class="ctl"><label class="vol"><span>볼륨</span><input type="range" id="vol" min="0" max="100" value="67"></label><button id="pw" aria-pressed="false" aria-label="전원 켜기" title="전원 켜기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.2a8 8 0 1 0 10 0"/></svg></button></div>
 <div class="keys" role="group" aria-label="조작 버튼"><button class="key" data-k="0" aria-label="BACK (뒤로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 2.6 2.4 8.5l7.1 5.9z"/><path d="M8.5 8.5h6.3a5.1 5.1 0 0 1 0 10.2H7.6" style="fill:none;stroke:#26282c;stroke-width:3.3"/></svg>BACK</span></button><button class="key" data-k="1" aria-label="UP (위로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 11h-4.6v10H9.6V11H5z"/></svg>UP</span></button><button class="key" data-k="2" aria-label="DOWN (아래로)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 5 13h4.6V3h4.8v10H19z"/></svg>DOWN</span></button><button class="key" data-k="3" aria-label="ENTER (확인)"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.2 4v8.6H10V8L3 14.3l7 6.3V16h10.6V4z"/></svg>ENTER</span></button></div>
 </div>
-<script>window.SRC3D=["old/model.js?v=956ead05","old/target.js?v=6f5e8fa1","old/app.js?v=b371b5f6"]</script><script src="old/firmware.js?v=3003a6c4"></script><script src="old/panel.js?v=b26ca265"></script></body></html>
+<script>window.SRC3D=["old/model.js?v=fd92f337","old/target.js?v=db4ef582","old/app.js?v=b371b5f6"]</script><script src="old/firmware.js?v=3003a6c4"></script><script src="old/panel.js?v=b26ca265"></script></body></html>
