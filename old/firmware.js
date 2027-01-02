@@ -8,7 +8,7 @@ const CU={'\u0001':rows('00100,00100,01110,11111,01110,00100,00100,0'),'\u0002':
 function glyph(ch){ if(CU[ch])return CU[ch]; const c=F5[ch.charCodeAt(0)-32]||F5[0],r=[0,0,0,0,0,0,0,0];
   for(let x=0;x<5;x++){const v=parseInt(c.substr(x*2,2),16); for(let y=0;y<8;y++) if(v>>y&1) r[y]|=16>>x;} return r; }
 class Off extends Error{}
-const S=window.SIM={on:false,rows:[],ver:0,t:[0,0,0,0],alive:[1,1,1,1],btn:[0,0,0,0],speed:1,mode:'',sound:()=>{},volts:3.46};
+const S=window.SIM={on:false,rows:[],ver:0,t:[0,0,0,0],alive:[1,1,1,1],btn:[0,0,0,0],speed:1,mode:'',sound:()=>{},volts:3.46,auto:false};
 const now=()=>performance.now()*S.speed; let run=0,queue=[],hits=[];
 const clear=()=>{S.rows=Array.from({length:4},()=>Array(20).fill(' '));S.ver++};
 const P=(c,r,s)=>{[...String(s)].forEach((ch,i)=>{if(c+i<20)S.rows[r][c+i]=ch});S.ver++}; clear();
@@ -21,48 +21,50 @@ const snd={btn:()=>T([200,65,0]),back:()=>T([100,150,0]),hit:()=>T([329,40,50],[
 const tl=()=>S.t.map((v,i)=>!S.alive[i]?'X':v?'O':'-'), line=()=>`TARGETS: [ ${tl().join(' ')} ]`;
 const up=(n,a=0)=>{for(let i=a;i<a+n;i++)if(S.alive[i])S.t[i]=1}, down=()=>S.t.fill(0), left=(n,a=0)=>S.t.slice(a,a+n).filter((v,i)=>v&&S.alive[a+i]).length;
 const f2=s=>s.toFixed(2).padStart(5,'0'), c20=s=>' '.repeat((20-[...s].length)>>1)+s;
+// 자동 세우기(AUTO RESET): 메뉴, 제목, 게임이 끝난 뒤에는 늘 켜져 있고 READY부터 게임 중에만 꺼진다. 넘어진 타겟은 저마다 3초 뒤에 선다
+const RST=3000,fell=[0,0,0,0],autoUp=()=>{for(let i=0;i<4;i++){if(!S.auto||!S.alive[i]||S.t[i])fell[i]=0;else if(!fell[i])fell[i]=now();else if(now()-fell[i]>=RST){S.t[i]=1;fell[i]=0}}}, over=()=>{down();S.auto=true};
 const start=async me=>{
  const wait=ms=>new Promise((ok,no)=>setTimeout(()=>run===me?ok():no(new Off),ms/S.speed));
- const tick=()=>wait(15*S.speed); const long=ms=>S.btn[0]&&!S.eaten&&now()-S.btn[0]>=ms;
+ const tick=async()=>{await wait(15*S.speed);autoUp()}; const long=ms=>S.btn[0]&&!S.eaten&&now()-S.btn[0]>=ms;
  const ev=()=>{let e;while((e=queue.shift())){if(e.up&&e.k===0&&S.eaten){S.eaten=0;continue}return e}return null};
  const eat=()=>{S.eaten=1;queue=[]};
  const quit=()=>{if(long(1000)){eat();snd.back();return true}return false};
  const sleep=async ms=>{const e=now()+ms;while(now()<e){if(quit())return true;await tick()}return false};
  async function anyKey(draw){queue=[];let t0=now();for(;;){draw((now()-t0)%900<600);if(long(1000)){eat();snd.back();return}const e=ev();if(e&&e.down&&e.k){snd.btn();return}if(e&&e.up&&!e.k){snd.btn();return}await tick()}}
  const PRESS=s=>s?'Press any button':'                ';
- async function diag(){S.mode='Diagnostics';clear();let auto=false,t=0;P(3,0,'<Diagnostics>');P(0,1,'QUIT: HOLD BACK KEY');
-  for(;;){P(0,2,`AUTO RESET: ${auto?'ON ':'OFF'}`);P(0,3,line());if(quit())return;const e=ev();
-   if(e&&e.down&&e.k){snd.btn();if(e.k===1)up(4);if(e.k===2)down();if(e.k===3)auto=!auto}
-   if(auto&&!left(4)){if(!t)t=now();else if(now()-t>1000){up(4);t=0}}else t=0;await tick()}}
- async function menu(){S.mode='메뉴';const it=['[1] Time Attack','[2] 1vs1 Match','[3] High Score','[4] Diagnostics','[5] Score Calc','[6] System Info'];
+ async function diag(){S.mode='Diagnostics';clear();S.auto=false;P(3,0,'<Diagnostics>');P(0,1,'QUIT: HOLD BACK KEY');
+  for(;;){P(0,2,`AUTO RESET: ${S.auto?'ON ':'OFF'}`);P(0,3,line());if(quit())return;const e=ev();
+   if(e&&e.down&&e.k){snd.btn();if(e.k===1)up(4);if(e.k===2)down();if(e.k===3)S.auto=!S.auto}
+   await tick()}}
+ async function menu(){S.mode='메뉴';S.auto=true;const it=['[1] Time Attack','[2] 1vs1 Match','[3] High Score','[4] Diagnostics','[5] Score Calc','[6] System Info'];
   for(;;){clear();P(0,0,'\u0001\u0001Pro Shooting Box\u0001\u0001');for(let i=0;i<3;i++)P(0,i+1,(i===S.cur?'→':' ')+it[S.top-1+i]);
    let e;while(!((e=ev())&&e.down&&e.k))await tick();snd.btn();
    if(e.k===1){if(S.cur)S.cur--;else if(S.top>1)S.top--}else if(e.k===2){if(S.cur<2)S.cur++;else if(S.top<4)S.top++}else return S.top-1+S.cur}}
  // 제목 화면: BACK 짧게=커서 이동, UP/DOWN=값 변경, ENTER=시작, BACK 길게=메뉴
- async function title(head,x,opts,extra){let c=0;const t0=now();clear();P(x,0,head);queue=[];
+ async function title(head,x,opts,extra){let c=0;const t0=now();S.auto=true;clear();P(x,0,head);queue=[];
   for(;;){P(0,1,((now()-t0)/1500|0)%2?' U/D key to opt +/- ':'  ENT key to start  ');opts.forEach((o,i)=>P(0,2+i,`${i===c?'*':' '}${o.n}=${o.v}`.padEnd(10)));if(extra)extra();
    if(quit())return false;const e=ev();if(e){if(e.up&&!e.k&&e.held<300){c=(c+1)%opts.length;snd.btn()}
     if(e.down&&e.k===3){snd.btn();return true}
     if(e.down&&(e.k===1||e.k===2)){const o=opts[c],n=Math.min(o.hi,Math.max(o.lo,o.v+(e.k===1?1:-1)));o.v=n;snd.btn()}}
    await tick()}}
- async function ready(fmt){clear();P(6,1,'<READY>');down();P(0,3,fmt());snd.ready();return sleep(2000+Math.random()*5000)}
+ async function ready(fmt){S.auto=false;clear();P(6,1,'<READY>');down();P(0,3,fmt());snd.ready();return sleep(2000+Math.random()*5000)}
  async function timeAttack(){S.mode='Time Attack';const o=[{n:'TARGET',v:4,lo:1,hi:4},{n:'SET',v:1,lo:1,hi:4}];
   while(await title('< TIME ATTACK >',2,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let set=0,t0=now(),t=0,q=false,out=false;up(n);snd.start();
    for(;;){t=(now()-t0)/1000;if(!left(n)){set++;if(set>=m)break;up(n)}if(t>=n*m*7){out=true;t=n*m*7;break}P(6,0,`SET:${set}/${m}`);P(5,1,'TIME:'+f2(t));P(0,3,line());if(quit()){q=true;break}await tick()}
-   if(q)continue;P(0,0,' '.repeat(20));P(5,0,'<GAMEOVER>');P(5,1,'TIME:'+f2(t));P(0,3,line());out?snd.fail():snd.clear();if(await sleep(1200))continue;
-   P(0,0,' '.repeat(20));P(6,0,`SET:${set}/${m}`);if(out)P(0,1,'      TIME OUT      ');await anyKey(s=>P(2,2,PRESS(s)))}}
+   if(q)continue;over();P(0,0,' '.repeat(20));P(5,0,'<GAMEOVER>');P(5,1,'TIME:'+f2(t));P(0,3,line());out?snd.fail():snd.clear();if(await sleep(1200))continue;
+   P(0,0,' '.repeat(20));P(6,0,`SET:${set}/${m}`);if(out)P(0,1,'      TIME OUT      ');await anyKey(s=>{P(2,2,PRESS(s));P(0,3,line())})}}
  async function versus(){S.mode='1vs1 Match';const o=[{n:'TARGET',v:2,lo:1,hi:2},{n:'SET',v:1,lo:1,hi:4}];let w=0,wn=0,rep=0;
   const l2=()=>{const t=tl();return ` [ ${t[0]} ${t[1]} ] VS [ ${t[2]} ${t[3]} ]`};
   const ex=()=>{P(10,3,wn?`${w}P WINS:${wn} `:'   WINS:0 ');for(const k of[1,2])if(S.btn[k]&&now()-S.btn[k]>2000&&now()-rep>400&&wn){rep=now();wn=Math.max(0,Math.min(99,wn+(k===1?1:-1)));snd.btn()}};
   while(await title('< 1vs1 Match >',3,o,ex)){const n=o[0].v,m=o[1].v;if(await ready(l2))continue;clear();const s=[0,0];let t0=now(),t=0,q=false,win=0;up(n);up(n,2);snd.start();
    for(;;){t=(now()-t0)/1000;for(const p of[0,1])if(!win&&!left(n,p*2)){if(++s[p]>=m)win=p+1;else up(n,p*2)}
     P(0,0,`${s[0]}/${m}`);P(6,0,'<FIGHT!>');P(17,0,`${s[1]}/${m}`);P(5,1,'TIME:'+f2(t));P(0,3,l2());if(win||t>=n*m*7)break;if(quit()){q=true;break}await tick()}
-   if(q)continue;if(win){wn=w===win?wn+1:1;w=win;P(5,0,`<${win}P WINS!>`);snd.clear()}else{P(3,0,' <NO RESULT!> ');P(0,1,'      TIME OUT      ');snd.fail()}await anyKey(x=>P(2,2,PRESS(x)))}}
+   if(q)continue;over();if(win){wn=w===win?wn+1:1;w=win;P(5,0,`<${win}P WINS!>`);snd.clear()}else{P(3,0,' <NO RESULT!> ');P(0,1,'      TIME OUT      ');snd.fail()}await anyKey(x=>{P(2,2,PRESS(x));P(0,3,l2())})}}
  async function high(){S.mode='High Score';const o=[{n:'TARGET',v:4,lo:1,hi:4},{n:'TIME',v:15,lo:5,hi:30}];
   while(await title('< HIGH SCORE >',3,o)){const n=o[0].v,m=o[1].v;if(await ready(line))continue;clear();let sc=0,t0=now(),q=false;hits=[];
    const rnd=()=>{const a=[0,1,2,3].slice(0,n).filter(i=>S.alive[i]).sort(()=>Math.random()-.5);a.slice(0,1+Math.floor(Math.random()*a.length)).forEach(i=>S.t[i]=1)};rnd();snd.start();
    for(;;){const t=m-(now()-t0)/1000;sc+=hits.length;hits=[];if(!left(n))rnd();P(5,0,'TIME:'+f2(Math.max(0,t)));P(6,1,`SCORE: ${sc}`);P(0,3,line());if(t<=0)break;if(quit()){q=true;break}await tick()}
-   if(q)continue;P(0,1,'    TIME EXPIRED    ');snd.fail();if(await sleep(1200))continue;clear();P(5,0,'<GAMEOVER>');P(6,1,`SCORE: ${sc}`);await anyKey(x=>{P(2,2,PRESS(x));P(0,3,line())})}}
+   if(q)continue;over();P(0,1,'    TIME EXPIRED    ');snd.fail();if(await sleep(1200))continue;clear();P(5,0,'<GAMEOVER>');P(6,1,`SCORE: ${sc}`);await anyKey(x=>{P(2,2,PRESS(x));P(0,3,line())})}}
  async function calc(){S.mode='Score Calc';let v=10,a=[],done=0;const g=x=>x===10?'\u0002':String(x);
   for(;;){clear();P(0,0,`Input:${v}`);P(10,0,`(Shots:${a.length})`);P(1,1,a.map(g).join('\u0003'));const s=a.reduce((x,y)=>x+y,0);P(0,3,`Total:${s} / AVG:${(a.length?s/a.length:0).toFixed(1).padStart(4,'0')}`);
    for(;;){if(long(1500)){eat();snd.back();return}if(long(500)&&!done){done=1;if(a.length){a=[];snd.back();break}}if(!S.btn[0])done=0;
@@ -72,7 +74,7 @@ const start=async me=>{
    for(;;){if(quit())return;const e=ev();if(e&&e.down&&(e.k===1||e.k===2)){snd.btn();p=1-p;break}await tick()}}}
  try{await wait(250);S.cur=0;S.top=1;await diag();const M=[timeAttack,versus,high,diag,calc,info];for(;;){queue=[];await M[await menu()]()}}catch(e){if(!(e instanceof Off))throw e}
 };
-S.power=v=>{if(v===S.on)return;S.on=v;run++;queue=[];hits=[];S.eaten=0;S.btn.fill(0);S.mode='';down();clear();if(v)start(run)};
+S.power=v=>{if(v===S.on)return;S.on=v;run++;queue=[];hits=[];S.eaten=0;S.btn.fill(0);S.mode='';S.auto=false;down();clear();if(v)start(run)};
 S.draw=(cv)=>{const g=cv.getContext('2d'),W=cv.width,H=cv.height;const l=g.createLinearGradient(0,0,0,H);
  if(S.on){l.addColorStop(0,'#1b2fe0');l.addColorStop(.5,'#2440f2');l.addColorStop(1,'#1a2cd2')}else{l.addColorStop(0,'#0c1046');l.addColorStop(1,'#090b32')}g.fillStyle=l;g.fillRect(0,0,W,H);
  const mx=W*.035,my=H*.09,cw=(W-2*mx)/20,rh=(H-2*my)/4,d=Math.min(cw/5.9,rh/9);
