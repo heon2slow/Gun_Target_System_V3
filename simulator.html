@@ -44,7 +44,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;justify-conte
 /* 실물 크기 맞추기 */
 #sz{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;width:min(440px,calc(100vw - 16px));padding:12px 14px;border:1px solid #c3cad2;border-radius:16px;background:#fff;box-shadow:0 6px 24px #2a3a4a44}#sz[hidden]{display:none}
 #sz p{margin:0 0 8px;word-break:keep-all}#sz div{display:flex;gap:8px;align-items:center}#sz div+div,#szh+div{margin-top:8px;justify-content:flex-end}#sz label{font-weight:600;margin-right:auto}#sz #szh{margin:6px 0 0;font-size:13px;color:var(--sub)}#szn{width:96px;height:40px;padding:0 10px;border:1px solid #8a949f;border-radius:10px;background:#fff;color:var(--ink);font:600 17px/1 Arial,sans-serif;text-align:right}#szn:focus-visible{outline:3px solid var(--acc);outline-offset:1px}#szr{flex:1;min-width:0;height:32px;accent-color:var(--acc)}.btn.ic.pm{width:44px;justify-content:center;font-size:20px;touch-action:manipulation}
-.szon{scrollbar-gutter:stable}/* 자는 실물 크기를 맞추는 동안에만 보인다(사용자 지시 2027-01-02) */:root:not(.szon) .rule{display:none}.szon .rule{pointer-events:auto;cursor:ew-resize;touch-action:none}.szon .rule rect{stroke:#0b6bcb;stroke-width:.5}
+.szon{scrollbar-gutter:stable}.szon .rule{pointer-events:auto;cursor:ew-resize;touch-action:none}.szon .rule rect{stroke:#0b6bcb;stroke-width:.5}
 @media(max-width:480px){header{gap:6px}header .btn{padding:0 11px}#szb span{display:none}header .btn.vk{padding:0 9px 0 0}#vr{width:clamp(44px,calc(100vw - 305px),110px);flex:none}}
 @media(prefers-reduced-motion:reduce){#kb i,#kb button::before{transition:none}}
 #pwb{min-width:118px;justify-content:center}#pwb[aria-pressed=true]{background:#c81a22;border-color:#c81a22;color:#fff}
