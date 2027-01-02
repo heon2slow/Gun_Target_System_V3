@@ -45,7 +45,7 @@ body.off .tgs{grid-area:t}body.off #lcd2{grid-area:l}body.off .ctl{grid-area:c;a
 #home{display:inline-block;pointer-events:auto;background:#1f4e79;color:#fff;text-decoration:none;border-radius:20px;padding:8px 16px;margin-bottom:8px;font-weight:700}#home:focus-visible{outline:2px solid #2a5bd7;outline-offset:2px}
 /* 위쪽 단추는 3D를 켠 화면에서만 숨기고 빈 곳을 누르면 보인다. 3D를 끈 화면에서는 늘 보인다 */
 body:not(.off) header{display:flex;flex-direction:column;align-items:flex-start}body:not(.off) #home{order:3;margin:8px 0 0}body:not(.off) header :is(h1,p){display:none}
-#solo,#home{transition:opacity .18s}body:not(.off):not(.menu) :is(#solo,#home):not(:focus-visible){opacity:0;pointer-events:none}
+#solo,#home{transition:opacity .18s}/* 숨기는 것은 작은 화면(휴대폰)만. 큰 화면에서는 늘 보인다(사용자 지시 2027-01-03) */@media(max-width:600px),(max-height:500px){body:not(.off):not(.menu) :is(#solo,#home):not(:focus-visible){opacity:0;pointer-events:none}}
 /* 도움말: 지금 누를 것을 조작 패널 바로 위에 띄운다(사용자 지시 2027-01-02). 3D를 켜면 패널 안에서 위쪽에 떠 있고, 끄면 패널 바로 앞 한 줄이다(panel.js가 옮긴다). 눌림은 뒤로 지나간다 */
 #tip{position:absolute;left:0;right:0;bottom:calc(100% + 8px);width:fit-content;min-height:32px;margin:0 auto;padding:5px 14px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#1d1f23e6;color:#fff;font-size:13.5px;font-weight:600;line-height:1.3;text-align:center;word-break:keep-all;text-wrap:balance;pointer-events:none}
 body.off #tip{position:static;flex:none;width:auto;height:30px;min-height:0;margin:6px 12px 0;padding:0;background:none;color:var(--ink)}
